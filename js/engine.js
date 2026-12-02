@@ -496,6 +496,8 @@
     const activeMeta = sceneRegistry[sceneId];
     const subEl = document.getElementById('caption-subtitle');
     if (subEl && beat.label) subEl.textContent = `${beat.label} · 12-FPS Boiling Line`;
+    if (activeMeta.unclePainting) activeMeta.unclePainting.visible = Boolean(beat.showScenePainting);
+    if (activeMeta.wallPainting) activeMeta.wallPainting.visible = beat.showScenePainting !== false;
 
     // Hide default 3 actors & unused pool actors
     character.mesh.visible = false;
@@ -960,6 +962,9 @@
         config.title = spec.title;
         const tEl = document.getElementById('caption-title');
         if (tEl) tEl.textContent = spec.title;
+      }
+      if (spec.brollSubject && broll) {
+        broll.renderSubject(spec.brollSubject, 404 + spec.brollSubject.length * 37);
       }
       // Register any custom preset scenes declared in spec.scenes!
       if (spec.scenes) {

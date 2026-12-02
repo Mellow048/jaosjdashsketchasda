@@ -31,14 +31,19 @@ def take_words(start_idx, count, overrides=None):
         out.append(w)
     return out
 
-# Verify total word count (82 after splitting "London street")
 assert len(raw_words) == 82, f"Expected 82 words, got {len(raw_words)}"
+
+# Note on 9:16 vertical frustum math:
+# Character height = 5.75m (street y=0.52 -> feet 0.52, head top 6.27, face ~5.1, chest ~3.9).
+# At fov=44, 1080x1920 vertical half-height at distance D is ~0.40*D, horizontal half-width is ~0.225*D.
+# Keep D >= 5.8m for MCU (headroom >= 6.8) and D >= 8.0m for full-body / multi-actor framing!
 
 storyboard = {
     "title": "The Watch That Stopped a Bullet",
     "fps": 24,
     "duration": 33.0,
     "aspect": "9:16",
+    "brollSubject": "watch",
     "scenes": {
         "street": { "preset": "street", "fx": "none" },
         "art_lab": { "preset": "art_lab", "fx": "none" }
@@ -54,34 +59,34 @@ storyboard = {
             "mood": "neutral",
             "colorProgress": 0.0,
             "camera": {
-                "from": [-4.4, 3.3, 0.4],
-                "to": [-4.0, 3.8, -0.5],
-                "lookFrom": [-7.0, 3.8, -4.8],
-                "lookTo": [-6.9, 3.9, -4.1],
+                "from": [-3.0, 3.8, 3.6],
+                "to": [-2.8, 4.1, 2.2],
+                "lookFrom": [-7.1, 3.9, -5.2],
+                "lookTo": [-6.9, 4.0, -4.4],
                 "fovFrom": 46,
-                "fovTo": 40
+                "fovTo": 43
             },
             "actors": [
                 {
                     "archetype": "detective",
-                    "from": [-7.4, 0.52, -6.2],
-                    "to": [-7.0, 0.52, -4.6],
-                    "forward": [0.38, 0, 0.92],
+                    "from": [-7.3, 0.52, -5.8],
+                    "to": [-6.9, 0.52, -4.4],
+                    "forward": [0.42, 0, 0.91],
                     "action": "walk",
                     "expr": "neutral"
                 },
                 {
                     "archetype": "vendor",
-                    "from": [-9.1, 0.52, -4.4],
-                    "to": [-9.1, 0.52, -4.4],
-                    "forward": [0.72, 0, 0.69],
+                    "from": [-9.1, 0.52, -4.8],
+                    "to": [-9.1, 0.52, -4.8],
+                    "forward": [0.70, 0, 0.71],
                     "action": "idle",
                     "expr": "neutral"
                 },
                 {
                     "archetype": "uncle",
                     "from": [-4.8, 0.52, -10.5],
-                    "to": [-3.6, 0.52, -8.5],
+                    "to": [-3.8, 0.52, -8.8],
                     "forward": [0.25, 0, 0.97],
                     "action": "walk",
                     "expr": "neutral"
@@ -98,27 +103,27 @@ storyboard = {
             "mood": "neutral",
             "colorProgress": 0.0,
             "camera": {
-                "from": [-1.8, 7.8, 3.2],
-                "to": [-4.6, 5.2, 0.4],
-                "lookFrom": [-6.8, 3.8, -4.2],
-                "lookTo": [-6.7, 3.9, -3.6],
+                "from": [-1.4, 7.6, 4.2],
+                "to": [-3.2, 5.4, 2.4],
+                "lookFrom": [-7.0, 3.8, -4.6],
+                "lookTo": [-6.8, 4.0, -4.0],
                 "fovFrom": 48,
-                "fovTo": 42
+                "fovTo": 44
             },
             "actors": [
                 {
                     "archetype": "detective",
-                    "from": [-7.0, 0.52, -4.6],
-                    "to": [-6.6, 0.52, -3.4],
-                    "forward": [0.38, 0, 0.92],
+                    "from": [-6.9, 0.52, -4.4],
+                    "to": [-6.6, 0.52, -3.5],
+                    "forward": [0.42, 0, 0.91],
                     "action": "walk",
                     "expr": "neutral"
                 },
                 {
                     "archetype": "vendor",
-                    "from": [-9.1, 0.52, -4.4],
-                    "to": [-9.1, 0.52, -4.4],
-                    "forward": [0.72, 0, 0.69],
+                    "from": [-9.1, 0.52, -4.8],
+                    "to": [-9.1, 0.52, -4.8],
+                    "forward": [0.70, 0, 0.71],
                     "action": "idle",
                     "expr": "neutral"
                 },
@@ -143,21 +148,21 @@ storyboard = {
             "colorProgress": 0.0,
             "flashAt": 5.38,
             "camera": {
-                "from": [-4.4, 4.2, -1.2],
-                "to": [-4.9, 4.4, -1.9],
-                "lookFrom": [-6.6, 4.0, -3.4],
-                "lookTo": [-6.6, 4.1, -3.4],
-                "fovFrom": 42,
-                "fovTo": 36,
-                "roll": 0.085,
-                "shake": 1.6
+                "from": [-2.8, 4.5, 2.2],
+                "to": [-3.4, 4.6, 1.4],
+                "lookFrom": [-6.6, 4.4, -3.5],
+                "lookTo": [-6.6, 4.5, -3.5],
+                "fovFrom": 44,
+                "fovTo": 40,
+                "roll": 0.075,
+                "shake": 1.4
             },
             "actors": [
                 {
                     "archetype": "detective",
-                    "from": [-6.6, 0.52, -3.4],
-                    "to": [-6.6, 0.52, -3.4],
-                    "forward": [0.45, 0, 0.89],
+                    "from": [-6.6, 0.52, -3.5],
+                    "to": [-6.6, 0.52, -3.5],
+                    "forward": [0.48, 0, 0.88],
                     "action": "idle",
                     "actionAt": 5.25,
                     "actionAfter": "hands_up",
@@ -167,9 +172,9 @@ storyboard = {
                 },
                 {
                     "archetype": "vendor",
-                    "from": [-9.1, 0.52, -4.4],
-                    "to": [-9.8, 0.52, -5.2],
-                    "forward": [0.65, 0, 0.76],
+                    "from": [-9.1, 0.52, -4.8],
+                    "to": [-9.8, 0.52, -5.8],
+                    "forward": [0.60, 0, 0.80],
                     "action": "run",
                     "expr": "shock"
                 }
@@ -185,35 +190,35 @@ storyboard = {
             "mood": "fear",
             "colorProgress": 0.0,
             "camera": {
-                "from": [-10.8, 3.6, 0.2],
-                "to": [-4.6, 4.2, -0.6],
-                "lookFrom": [-7.4, 3.7, -4.2],
-                "lookTo": [-6.6, 3.8, -3.6],
-                "fovFrom": 48,
-                "fovTo": 43,
-                "shake": 1.5
+                "from": [-2.4, 4.8, 4.2],
+                "to": [-4.2, 4.4, 2.8],
+                "lookFrom": [-7.4, 3.8, -5.0],
+                "lookTo": [-6.8, 3.9, -4.2],
+                "fovFrom": 50,
+                "fovTo": 46,
+                "shake": 1.3
             },
             "actors": [
                 {
                     "archetype": "detective",
-                    "from": [-6.6, 0.52, -3.4],
-                    "to": [-6.6, 0.52, -3.4],
-                    "forward": [0.35, 0, 0.94],
+                    "from": [-6.6, 0.52, -3.5],
+                    "to": [-6.6, 0.52, -3.5],
+                    "forward": [0.45, 0, 0.89],
                     "action": "crouch_reach",
                     "expr": "shock"
                 },
                 {
                     "archetype": "vendor",
-                    "from": [-9.2, 0.52, -4.8],
-                    "to": [-10.4, 0.52, -10.8],
-                    "forward": [0.35, 0, 0.94],
+                    "from": [-9.0, 0.52, -4.8],
+                    "to": [-10.0, 0.52, -10.5],
+                    "forward": [0.40, 0, 0.92],
                     "action": "run",
                     "expr": "shock"
                 },
                 {
                     "archetype": "aunt_young",
-                    "from": [-5.2, 0.52, -5.2],
-                    "to": [-4.6, 0.52, -11.5],
+                    "from": [-5.4, 0.52, -5.2],
+                    "to": [-4.8, 0.52, -11.2],
                     "forward": [0.35, 0, 0.94],
                     "action": "run",
                     "expr": "shock"
@@ -221,8 +226,8 @@ storyboard = {
                 {
                     "archetype": "uncle",
                     "from": [-8.0, 0.52, -6.2],
-                    "to": [-9.4, 0.52, -12.0],
-                    "forward": [0.35, 0, 0.94],
+                    "to": [-9.2, 0.52, -11.8],
+                    "forward": [0.38, 0, 0.92],
                     "action": "run",
                     "expr": "shock"
                 }
@@ -239,21 +244,21 @@ storyboard = {
             "colorProgress": 0.0,
             "flashAt": 9.88,
             "camera": {
-                "from": [-5.0, 4.1, -1.3],
-                "to": [-5.4, 3.9, -2.0],
-                "lookFrom": [-6.6, 3.9, -3.4],
-                "lookTo": [-6.6, 3.8, -3.6],
-                "fovFrom": 38,
-                "fovTo": 32,
-                "roll": -0.07,
-                "shake": 1.8
+                "from": [-3.0, 4.4, 1.8],
+                "to": [-3.6, 4.3, 1.0],
+                "lookFrom": [-6.6, 4.3, -3.6],
+                "lookTo": [-6.7, 4.3, -3.8],
+                "fovFrom": 42,
+                "fovTo": 38,
+                "roll": -0.06,
+                "shake": 1.6
             },
             "actors": [
                 {
                     "archetype": "detective",
-                    "from": [-6.6, 0.52, -3.4],
+                    "from": [-6.6, 0.52, -3.5],
                     "to": [-6.7, 0.52, -3.8],
-                    "forward": [0.42, 0, 0.91],
+                    "forward": [0.48, 0, 0.88],
                     "action": "stagger_chest",
                     "expr": "shock"
                 }
@@ -269,19 +274,19 @@ storyboard = {
             "mood": "sadness",
             "colorProgress": 0.0,
             "camera": {
-                "from": [-8.4, 3.0, -1.2],
-                "to": [-8.0, 3.6, -1.8],
-                "lookFrom": [-6.7, 3.8, -3.8],
-                "lookTo": [-6.7, 3.9, -3.8],
-                "fovFrom": 42,
-                "fovTo": 36
+                "from": [-3.6, 3.6, 1.8],
+                "to": [-3.2, 4.2, 1.0],
+                "lookFrom": [-6.7, 4.3, -3.8],
+                "lookTo": [-6.7, 4.4, -3.8],
+                "fovFrom": 43,
+                "fovTo": 39
             },
             "actors": [
                 {
                     "archetype": "detective",
                     "from": [-6.7, 0.52, -3.8],
                     "to": [-6.7, 0.52, -3.8],
-                    "forward": [-0.38, 0, 0.92],
+                    "forward": [0.52, 0, 0.85],
                     "action": "stagger_chest",
                     "expr": "sad"
                 }
@@ -297,19 +302,19 @@ storyboard = {
             "mood": "positive",
             "splashStart": 16.35,
             "camera": {
-                "from": [-5.2, 4.1, -1.5],
-                "to": [-5.7, 4.1, -2.2],
-                "lookFrom": [-6.7, 3.9, -3.8],
-                "lookTo": [-6.7, 3.95, -3.8],
-                "fovFrom": 40,
-                "fovTo": 33
+                "from": [-2.8, 4.4, 1.4],
+                "to": [-3.4, 4.4, 0.8],
+                "lookFrom": [-6.7, 4.3, -3.8],
+                "lookTo": [-6.7, 4.4, -3.8],
+                "fovFrom": 42,
+                "fovTo": 38
             },
             "actors": [
                 {
                     "archetype": "detective",
                     "from": [-6.7, 0.52, -3.8],
                     "to": [-6.7, 0.52, -3.8],
-                    "forward": [0.42, 0, 0.91],
+                    "forward": [0.52, 0, 0.85],
                     "action": "stagger_chest",
                     "actionAt": 15.50,
                     "actionAfter": "hold_watch",
@@ -331,19 +336,19 @@ storyboard = {
             "broll": "watch",
             "brollLabel": "1944 · Bullet-Dented Brass Pocket Watch",
             "camera": {
-                "from": [-5.7, 4.1, -2.2],
-                "to": [-5.9, 4.2, -2.4],
-                "lookFrom": [-6.7, 3.9, -3.8],
-                "lookTo": [-6.7, 3.9, -3.8],
-                "fovFrom": 34,
-                "fovTo": 32
+                "from": [-3.4, 4.4, 0.8],
+                "to": [-3.6, 4.4, 0.6],
+                "lookFrom": [-6.7, 4.4, -3.8],
+                "lookTo": [-6.7, 4.4, -3.8],
+                "fovFrom": 38,
+                "fovTo": 36
             },
             "actors": [
                 {
                     "archetype": "detective",
                     "from": [-6.7, 0.52, -3.8],
                     "to": [-6.7, 0.52, -3.8],
-                    "forward": [0.42, 0, 0.91],
+                    "forward": [0.52, 0, 0.85],
                     "action": "hold_watch",
                     "expr": "shock"
                 }
@@ -359,36 +364,36 @@ storyboard = {
             "mood": "positive",
             "colorProgress": 1.0,
             "camera": {
-                "from": [-4.4, 4.1, -1.2],
-                "to": [-8.4, 4.4, -1.4],
-                "lookFrom": [-6.9, 3.9, -4.0],
-                "lookTo": [-6.9, 4.0, -4.0],
-                "fovFrom": 44,
-                "fovTo": 40
+                "from": [-2.0, 4.6, 3.2],
+                "to": [-3.6, 4.8, 2.8],
+                "lookFrom": [-7.0, 4.0, -4.4],
+                "lookTo": [-7.0, 4.1, -4.4],
+                "fovFrom": 48,
+                "fovTo": 45
             },
             "actors": [
                 {
                     "archetype": "detective",
                     "from": [-6.7, 0.52, -3.8],
                     "to": [-6.7, 0.52, -3.8],
-                    "forward": [0.15, 0, 0.99],
+                    "forward": [0.42, 0, 0.91],
                     "action": "hold_watch",
                     "expr": "happy"
                 },
                 {
                     "archetype": "vendor",
-                    "from": [-9.0, 0.52, -4.5],
-                    "to": [-9.0, 0.52, -4.5],
-                    "forward": [0.58, 0, 0.81],
+                    "from": [-8.9, 0.52, -4.6],
+                    "to": [-8.9, 0.52, -4.6],
+                    "forward": [0.65, 0, 0.76],
                     "action": "cheer",
                     "expr": "happy"
                 },
                 {
                     "archetype": "aunt_young",
-                    "from": [-5.0, 0.52, -5.6],
-                    "to": [-5.2, 0.52, -5.2],
-                    "forward": [0.12, 0, 0.99],
-                    "action": "idle",
+                    "from": [-5.2, 0.52, -5.6],
+                    "to": [-5.4, 0.52, -5.2],
+                    "forward": [0.35, 0, 0.94],
+                    "action": "cheer",
                     "expr": "happy"
                 }
             ]
@@ -404,35 +409,35 @@ storyboard = {
             "colorProgress": 1.0,
             "calendarRange": [1944, 2024],
             "camera": {
-                "from": [3.8, 4.3, 2.4],
-                "to": [2.0, 4.6, 2.0],
-                "lookFrom": [0.8, 3.9, -1.2],
-                "lookTo": [0.6, 4.0, -1.4],
-                "fovFrom": 44,
-                "fovTo": 40
+                "from": [2.2, 5.2, 5.4],
+                "to": [1.4, 5.0, 4.6],
+                "lookFrom": [0.8, 4.1, -1.2],
+                "lookTo": [0.5, 4.2, -1.4],
+                "fovFrom": 48,
+                "fovTo": 45
             },
             "actors": [
                 {
                     "archetype": "expert",
-                    "from": [1.6, 0, -2.3],
-                    "to": [1.6, 0, -2.3],
-                    "forward": [-0.25, 0, 0.97],
+                    "from": [1.1, 0, -2.2],
+                    "to": [1.1, 0, -2.2],
+                    "forward": [-0.15, 0, 0.99],
                     "action": "inspect_magnifier",
                     "expr": "neutral"
                 },
                 {
                     "archetype": "ref_guy",
-                    "from": [-1.7, 0, -2.4],
-                    "to": [-1.7, 0, -2.4],
-                    "forward": [0.28, 0, 0.96],
+                    "from": [-1.2, 0, -2.3],
+                    "to": [-1.2, 0, -2.3],
+                    "forward": [0.22, 0, 0.98],
                     "action": "hold_watch",
                     "expr": "neutral"
                 },
                 {
                     "archetype": "artist",
-                    "from": [-4.6, 0, -4.5],
-                    "to": [-4.6, 0, -4.5],
-                    "forward": [0.42, 0, 0.91],
+                    "from": [-3.4, 0, -4.6],
+                    "to": [-3.4, 0, -4.6],
+                    "forward": [0.35, 0, 0.94],
                     "action": "idle",
                     "expr": "neutral"
                 }
@@ -448,19 +453,19 @@ storyboard = {
             "mood": "positive",
             "colorProgress": 1.0,
             "camera": {
-                "from": [-0.4, 4.6, 2.5],
-                "to": [0.4, 4.4, 1.9],
-                "lookFrom": [1.5, 4.0, -2.0],
-                "lookTo": [1.5, 4.05, -2.0],
-                "fovFrom": 38,
-                "fovTo": 34
+                "from": [-0.2, 4.8, 3.6],
+                "to": [0.4, 4.7, 3.0],
+                "lookFrom": [1.1, 4.2, -2.0],
+                "lookTo": [1.1, 4.25, -2.0],
+                "fovFrom": 42,
+                "fovTo": 38
             },
             "actors": [
                 {
                     "archetype": "expert",
-                    "from": [1.6, 0, -2.3],
-                    "to": [1.6, 0, -2.3],
-                    "forward": [-0.22, 0, 0.98],
+                    "from": [1.1, 0, -2.2],
+                    "to": [1.1, 0, -2.2],
+                    "forward": [-0.12, 0, 0.99],
                     "action": "inspect_magnifier",
                     "expr": "neutral",
                     "exprAt": 27.3,
@@ -468,9 +473,9 @@ storyboard = {
                 },
                 {
                     "archetype": "ref_guy",
-                    "from": [-1.7, 0, -2.4],
-                    "to": [-1.7, 0, -2.4],
-                    "forward": [0.28, 0, 0.96],
+                    "from": [-1.2, 0, -2.3],
+                    "to": [-1.2, 0, -2.3],
+                    "forward": [0.22, 0, 0.98],
                     "action": "hold_watch",
                     "expr": "neutral"
                 }
@@ -486,27 +491,27 @@ storyboard = {
             "mood": "positive",
             "colorProgress": 1.0,
             "camera": {
-                "from": [-0.3, 4.5, 4.8],
-                "to": [0.3, 4.4, 4.1],
-                "lookFrom": [0.0, 4.2, -2.2],
-                "lookTo": [0.0, 4.25, -2.2],
-                "fovFrom": 42,
-                "fovTo": 38
+                "from": [-0.4, 4.8, 6.4],
+                "to": [0.4, 4.7, 5.6],
+                "lookFrom": [0.0, 4.1, -2.2],
+                "lookTo": [0.0, 4.15, -2.2],
+                "fovFrom": 46,
+                "fovTo": 43
             },
             "actors": [
                 {
                     "archetype": "expert",
-                    "from": [1.6, 0, -2.3],
-                    "to": [1.6, 0, -2.3],
-                    "forward": [-0.25, 0, 0.97],
+                    "from": [1.0, 0, -2.2],
+                    "to": [1.0, 0, -2.2],
+                    "forward": [-0.15, 0, 0.99],
                     "action": "idle",
                     "expr": "shock"
                 },
                 {
                     "archetype": "ref_guy",
-                    "from": [-1.7, 0, -2.4],
-                    "to": [-1.7, 0, -2.4],
-                    "forward": [0.28, 0, 0.96],
+                    "from": [-1.0, 0, -2.3],
+                    "to": [-1.0, 0, -2.3],
+                    "forward": [0.18, 0, 0.98],
                     "action": "hands_up",
                     "expr": "shock"
                 }
@@ -524,35 +529,35 @@ storyboard = {
             "valuationFrom": 15000,
             "valuationTo": 250000,
             "camera": {
-                "from": [-2.0, 4.2, 5.6],
-                "to": [2.0, 4.7, 4.8],
-                "lookFrom": [0.0, 4.1, -1.8],
-                "lookTo": [0.0, 4.15, -1.8],
-                "fovFrom": 46,
-                "fovTo": 42
+                "from": [-1.6, 4.6, 6.8],
+                "to": [1.6, 4.9, 6.2],
+                "lookFrom": [0.0, 4.0, -2.0],
+                "lookTo": [0.0, 4.1, -2.0],
+                "fovFrom": 48,
+                "fovTo": 45
             },
             "actors": [
                 {
                     "archetype": "ref_guy",
-                    "from": [-1.7, 0, -2.4],
-                    "to": [-1.7, 0, -2.4],
-                    "forward": [0.22, 0, 0.98],
+                    "from": [-1.0, 0, -2.3],
+                    "to": [-1.0, 0, -2.3],
+                    "forward": [0.15, 0, 0.99],
                     "action": "cheer",
                     "expr": "happy"
                 },
                 {
                     "archetype": "expert",
-                    "from": [1.6, 0, -2.3],
-                    "to": [1.6, 0, -2.3],
-                    "forward": [-0.22, 0, 0.98],
+                    "from": [1.0, 0, -2.2],
+                    "to": [1.0, 0, -2.2],
+                    "forward": [-0.15, 0, 0.99],
                     "action": "hold_watch",
                     "expr": "happy"
                 },
                 {
                     "archetype": "artist",
-                    "from": [-4.4, 0, -4.4],
-                    "to": [-4.4, 0, -4.4],
-                    "forward": [0.38, 0, 0.92],
+                    "from": [-3.0, 0, -4.5],
+                    "to": [-3.0, 0, -4.5],
+                    "forward": [0.30, 0, 0.95],
                     "action": "cheer",
                     "expr": "happy"
                 }
