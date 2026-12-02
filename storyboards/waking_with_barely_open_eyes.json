@@ -1,0 +1,85 @@
+{
+  "title": "Waking Up — Timed Acting Example",
+  "fps": 24,
+  "duration": 2.5,
+  "aspect": "9:16",
+  "scenes": {
+    "bedroom": { "preset": "bedroom", "fx": "none" }
+  },
+  "beats": [
+    {
+      "start": 0.0,
+      "end": 1.5,
+      "scene": "bedroom",
+      "label": "Sleep → first groggy movement",
+      "mood": "neutral",
+      "colorProgress": 1.0,
+      "camera": {
+        "from": [0.2, 7.0, 8.5],
+        "to": [-0.6, 6.6, 6.9],
+        "lookFrom": [-3.2, 3.6, -1.8],
+        "lookTo": [-3.2, 3.6, -1.8],
+        "fovFrom": 47,
+        "fovTo": 43
+      },
+      "actors": [
+        {
+          "archetype": "ref_guy",
+          "from": [-3.2, 1.6, -1.8],
+          "to": [-3.2, 1.6, -1.8],
+          "forward": [0, 0, 1],
+          "performance": [
+            { "at": 0.0, "action": "sleep", "expr": "sleepy", "eyeState": "sleepy", "blendDuration": 0.12 },
+            { "at": 0.28, "action": "wake", "expr": "sleepy", "eyeState": "sleepy", "blendDuration": 0.24 },
+            { "at": 0.38, "eyeState": "blink" },
+            { "at": 0.48, "eyeState": "sleepy" },
+            { "at": 1.12, "eyeState": "blink" },
+            { "at": 1.24, "eyeState": "sleepy" }
+          ]
+        }
+      ],
+      "wordTimings": [
+        { "word": "I", "start": 0.05, "end": 0.22 },
+        { "word": "woke", "start": 0.23, "end": 0.49 },
+        { "word": "up", "start": 0.50, "end": 0.67 },
+        { "word": "with", "start": 0.68, "end": 0.82 },
+        { "word": "my", "start": 0.83, "end": 0.96 },
+        { "word": "eyes", "start": 0.97, "end": 1.20 },
+        { "word": "barely", "start": 1.21, "end": 1.68 }
+      ]
+    },
+    {
+      "start": 1.5,
+      "end": 2.5,
+      "scene": "bedroom",
+      "label": "Barely open → focus",
+      "mood": "neutral",
+      "colorProgress": 1.0,
+      "camera": {
+        "from": [-1.0, 7.3, 4.8],
+        "to": [-1.6, 7.0, 4.1],
+        "lookFrom": [-3.2, 6.7, -1.8],
+        "lookTo": [-3.2, 6.7, -1.8],
+        "fovFrom": 39,
+        "fovTo": 36
+      },
+      "actors": [
+        {
+          "archetype": "ref_guy",
+          "from": [-3.2, 1.6, -1.8],
+          "to": [-3.2, 1.6, -1.8],
+          "forward": [0, 0, 1],
+          "performance": [
+            { "at": 0.0, "action": "wake", "elapsed": 1.22, "expr": "sleepy", "eyeState": "sleepy", "blendDuration": 0.12 },
+            { "at": 0.2, "eyeState": "neutral", "expr": "neutral" },
+            { "at": 0.55, "eyeState": "blink" },
+            { "at": 0.68, "eyeState": "neutral" }
+          ]
+        }
+      ],
+      "wordTimings": [
+        { "word": "open.", "start": 1.71, "end": 2.12 }
+      ]
+    }
+  ]
+}

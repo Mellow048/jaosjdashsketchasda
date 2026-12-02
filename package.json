@@ -5,10 +5,14 @@
   "type": "module",
   "description": "Zero-asset deterministic 2.5D Three.js + Canvas procedural sketch animation engine for 9:16 & 16:9 Shorts.",
   "scripts": {
-    "check": "node --check js/*.js playwright_export_example.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test",
+    "validate:storyboards": "node scripts/validate_storyboard.mjs example_zelva_storyboard.json storyboards/watch_stopped_bullet.json storyboards/waking_with_barely_open_eyes.json storyboards/hypnic_jerk.json",
     "export": "node playwright_export_example.mjs"
   },
   "dependencies": {
-    "playwright": "^1.50.0"
+    "@fontsource-variable/inter": "5.3.0",
+    "playwright": "^1.50.0",
+    "three": "0.128.0"
   }
 }
