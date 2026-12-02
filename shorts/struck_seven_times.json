@@ -4,31 +4,77 @@
   "fps": 24,
   "aspect": "9:16",
   "scenes": {
-    "atelier": { "preset": "atelier", "fx": "none" },
-    "street": { "preset": "street", "fx": "none" },
-    "art_lab": { "preset": "art_lab", "fx": "none" }
+    "atelier": {
+      "preset": "atelier",
+      "fx": "none"
+    },
+    "street": {
+      "preset": "street",
+      "fx": "none"
+    },
+    "art_lab": {
+      "preset": "art_lab",
+      "fx": "none"
+    }
   },
   "beats": [
     {
       "audio": "audio/struck/beat_01.mp3",
       "text": "I've been struck by lightning seven times.",
       "scene": "atelier",
-      "label": "Hook · Seven Times",
+      "label": "Hook \u00b7 Seven Times",
       "highlight": "seven",
       "mood": "fear",
       "showScenePainting": false,
       "camera": {
-        "from": [1.9, 5.2, 3.0], "to": [1.5, 5.1, 2.6],
-        "lookFrom": [-1.2, 4.4, -2.2], "lookTo": [-1.2, 4.4, -2.2],
-        "fovFrom": 42, "fovTo": 38, "shake": 0.9
+        "from": [
+          2.2,
+          5.1,
+          2.4
+        ],
+        "to": [
+          1.6,
+          5.0,
+          2.0
+        ],
+        "lookFrom": [
+          -1.2,
+          4.15,
+          -1.7
+        ],
+        "lookTo": [
+          -1.2,
+          4.2,
+          -1.75
+        ],
+        "fovFrom": 44,
+        "fovTo": 40,
+        "shake": 0.9
       },
       "actors": [
         {
           "archetype": "ref_guy",
-          "from": [-1.2, 0, -2.2], "to": [-1.2, 0, -2.2],
-          "forward": [0.12, 0, 0.99],
-          "action": "idle", "actionAfter": "hands_up", "actionAtRel": 1.8,
-          "expr": "neutral", "exprAfter": "shock", "exprAtRel": 1.8
+          "from": [
+            -1.2,
+            0,
+            -2.2
+          ],
+          "to": [
+            -1.2,
+            0,
+            -2.2
+          ],
+          "forward": [
+            0.12,
+            0,
+            0.99
+          ],
+          "action": "idle",
+          "actionAfter": "hands_up",
+          "actionAtRel": 1.8,
+          "expr": "neutral",
+          "exprAfter": "shock",
+          "exprAtRel": 1.8
         }
       ]
     },
@@ -36,24 +82,62 @@
       "audio": "audio/struck/beat_02.mp3",
       "text": "The first one hit in 1942, and threw me off a fire tower.",
       "scene": "street",
-      "label": "1942 · The Fire Tower",
+      "label": "1942 \u00b7 The Fire Tower",
       "highlight": "tower",
       "mood": "fear",
       "showScenePainting": false,
       "speedLines": true,
       "flashAtRel": 0.06,
       "camera": {
-        "from": [-1.0, 4.8, 3.2], "to": [-2.2, 4.3, 2.2],
-        "lookFrom": [-4.4, 3.5, -2.6], "lookTo": [-4.4, 3.4, -2.6],
-        "fovFrom": 46, "fovTo": 43, "roll": 0.04, "shake": 1.4
+        "from": [
+          -1.0,
+          4.8,
+          3.2
+        ],
+        "to": [
+          -2.2,
+          4.3,
+          2.2
+        ],
+        "lookFrom": [
+          -4.4,
+          3.5,
+          -2.6
+        ],
+        "lookTo": [
+          -4.4,
+          3.4,
+          -2.6
+        ],
+        "fovFrom": 46,
+        "fovTo": 43,
+        "roll": 0.04,
+        "shake": 1.4
       },
       "actors": [
         {
           "archetype": "ref_guy",
-          "from": [-4.4, 0.52, -2.6], "to": [-4.4, 0.52, -2.6],
-          "forward": [0.52, 0, 0.85],
-          "action": "idle", "actionAfter": "hands_up", "actionAtRel": 2.15,
-          "expr": "neutral", "exprAfter": "shock", "exprAtRel": 2.15
+          "from": [
+            -4.4,
+            0.52,
+            -2.6
+          ],
+          "to": [
+            -4.4,
+            0.52,
+            -2.6
+          ],
+          "forward": [
+            0.52,
+            0,
+            0.85
+          ],
+          "action": "idle",
+          "actionAfter": "hands_up",
+          "actionAtRel": 2.15,
+          "expr": "neutral",
+          "exprAfter": "shock",
+          "exprAtRel": 2.15
         }
       ]
     },
@@ -67,16 +151,51 @@
       "showScenePainting": false,
       "flashAtRel": 0.04,
       "camera": {
-        "from": [2.2, 5.3, 2.9], "to": [1.6, 5.2, 2.5],
-        "lookFrom": [-1.2, 4.5, -2.2], "lookTo": [-1.2, 4.5, -2.2],
-        "fovFrom": 40, "fovTo": 36, "shake": 1.0
+        "from": [
+          2.2,
+          5.3,
+          2.4
+        ],
+        "to": [
+          1.7,
+          5.2,
+          2.0
+        ],
+        "lookFrom": [
+          -1.2,
+          4.6,
+          -1.9
+        ],
+        "lookTo": [
+          -1.2,
+          4.62,
+          -1.95
+        ],
+        "fovFrom": 40,
+        "fovTo": 36,
+        "shake": 1.0
       },
       "actors": [
         {
           "archetype": "ref_guy",
-          "from": [-1.2, 0, -2.2], "to": [-1.2, 0, -2.2],
-          "forward": [0.15, 0, 0.99],
-          "prevAction": "idle", "action": "hands_up", "blendDur": 0.28,
+          "from": [
+            -1.2,
+            0,
+            -2.2
+          ],
+          "to": [
+            -1.2,
+            0,
+            -2.2
+          ],
+          "forward": [
+            0.15,
+            0,
+            0.99
+          ],
+          "prevAction": "idle",
+          "action": "hands_up",
+          "blendDur": 0.28,
           "expr": "shock"
         }
       ]
@@ -85,22 +204,57 @@
       "audio": "audio/struck/beat_04.mp3",
       "text": "Six more came after that. A truck. A field. My own front yard.",
       "scene": "street",
-      "label": "Six More · Truck, Field, Yard",
+      "label": "Six More \u00b7 Truck, Field, Yard",
       "highlight": "yard",
       "mood": "neutral",
       "showScenePainting": false,
       "camera": {
-        "from": [-1.4, 4.6, 3.0], "to": [-2.8, 4.4, 2.2],
-        "lookFrom": [-7.4, 3.7, -3.6], "lookTo": [-4.2, 3.5, -2.4],
-        "fovFrom": 47, "fovTo": 45, "shake": 0.6
+        "from": [
+          -1.4,
+          4.6,
+          3.0
+        ],
+        "to": [
+          -2.8,
+          4.4,
+          2.2
+        ],
+        "lookFrom": [
+          -7.4,
+          3.7,
+          -3.6
+        ],
+        "lookTo": [
+          -4.2,
+          3.5,
+          -2.4
+        ],
+        "fovFrom": 47,
+        "fovTo": 45,
+        "shake": 0.6
       },
       "actors": [
         {
           "archetype": "ref_guy",
-          "from": [-8.6, 0.52, -4.1], "to": [-3.4, 0.52, -2.2],
-          "forward": [0.6, 0, 0.8],
+          "from": [
+            -8.6,
+            0.52,
+            -4.1
+          ],
+          "to": [
+            -3.4,
+            0.52,
+            -2.2
+          ],
+          "forward": [
+            0.6,
+            0,
+            0.8
+          ],
           "action": "walk",
-          "expr": "neutral", "exprAfter": "sad", "exprAtRel": 3.3
+          "expr": "neutral",
+          "exprAfter": "sad",
+          "exprAtRel": 3.3
         }
       ]
     },
@@ -108,28 +262,76 @@
       "audio": "audio/struck/beat_05.mp3",
       "text": "Doctors studied me for years, and never found a reason.",
       "scene": "art_lab",
-      "label": "The Doctors · No Reason",
+      "label": "The Doctors \u00b7 No Reason",
       "highlight": "reason",
       "mood": "neutral",
       "showScenePainting": false,
       "camera": {
-        "from": [-3.4, 5.2, 5.6], "to": [-1.8, 4.9, 4.4],
-        "lookFrom": [0.2, 3.8, -1.6], "lookTo": [0.3, 3.9, -1.8],
-        "fovFrom": 46, "fovTo": 43
+        "from": [
+          -3.6,
+          5.2,
+          5.4
+        ],
+        "to": [
+          -2.2,
+          5.0,
+          4.6
+        ],
+        "lookFrom": [
+          0.2,
+          3.9,
+          -1.6
+        ],
+        "lookTo": [
+          0.3,
+          4.0,
+          -1.7
+        ],
+        "fovFrom": 46,
+        "fovTo": 45
       },
       "actors": [
         {
           "archetype": "ref_guy",
-          "from": [-1.4, 0, -2.3], "to": [-1.4, 0, -2.3],
-          "forward": [0.32, 0, 0.95],
-          "action": "idle", "expr": "sad"
+          "from": [
+            -1.4,
+            0,
+            -2.3
+          ],
+          "to": [
+            -1.4,
+            0,
+            -2.3
+          ],
+          "forward": [
+            0.32,
+            0,
+            0.95
+          ],
+          "action": "idle",
+          "expr": "sad"
         },
         {
           "archetype": "expert",
-          "from": [1.4, 0, -2.2], "to": [1.4, 0, -2.2],
-          "forward": [-0.32, 0, 0.95],
+          "from": [
+            1.4,
+            0,
+            -2.2
+          ],
+          "to": [
+            1.4,
+            0,
+            -2.2
+          ],
+          "forward": [
+            -0.32,
+            0,
+            0.95
+          ],
           "action": "inspect_magnifier",
-          "expr": "neutral", "exprAfter": "shock", "exprAtRel": 2.9
+          "expr": "neutral",
+          "exprAfter": "shock",
+          "exprAtRel": 2.9
         }
       ]
     },
@@ -137,24 +339,59 @@
       "audio": "audio/struck/beat_06.mp3",
       "text": "The seventh hit while I was fishing. I just kept the fish.",
       "scene": "street",
-      "label": "Strike Seven · Fishing",
+      "label": "Strike Seven \u00b7 Fishing",
       "highlight": "fish",
       "mood": "fear",
       "showScenePainting": false,
       "speedLines": true,
       "flashAtRel": 0.28,
       "camera": {
-        "from": [-2.4, 4.6, 3.4], "to": [-3.0, 4.0, 2.6],
-        "lookFrom": [-4.6, 2.6, -3.0], "lookTo": [-4.6, 2.4, -3.0],
-        "fovFrom": 50, "fovTo": 46, "shake": 1.5
+        "from": [
+          -2.4,
+          4.6,
+          3.4
+        ],
+        "to": [
+          -3.0,
+          4.0,
+          2.6
+        ],
+        "lookFrom": [
+          -4.6,
+          2.6,
+          -3.0
+        ],
+        "lookTo": [
+          -4.6,
+          2.4,
+          -3.0
+        ],
+        "fovFrom": 50,
+        "fovTo": 46,
+        "shake": 1.5
       },
       "actors": [
         {
           "archetype": "ref_guy",
-          "from": [-4.6, 0.52, -3.0], "to": [-4.6, 0.52, -3.0],
-          "forward": [0.3, 0, 0.95],
+          "from": [
+            -4.6,
+            0.52,
+            -3.0
+          ],
+          "to": [
+            -4.6,
+            0.52,
+            -3.0
+          ],
+          "forward": [
+            0.3,
+            0,
+            0.95
+          ],
           "action": "crouch_reach",
-          "expr": "shock", "exprAfter": "happy", "exprAtRel": 3.0
+          "expr": "shock",
+          "exprAfter": "happy",
+          "exprAtRel": 3.0
         }
       ]
     },
@@ -162,21 +399,56 @@
       "audio": "audio/struck/beat_07.mp3",
       "text": "Seven strikes. One man. Not one of them finished me.",
       "scene": "street",
-      "label": "Seven Strikes · One Man",
+      "label": "Seven Strikes \u00b7 One Man",
       "highlight": "finished",
       "mood": "fear",
       "showScenePainting": false,
       "camera": {
-        "from": [-1.2, 4.4, 3.2], "to": [-2.2, 4.6, 2.4],
-        "lookFrom": [-4.0, 3.4, -2.6], "lookTo": [-4.0, 3.3, -2.6],
-        "fovFrom": 46, "fovTo": 43, "roll": -0.03
+        "from": [
+          -1.2,
+          4.4,
+          3.2
+        ],
+        "to": [
+          -2.2,
+          4.6,
+          2.4
+        ],
+        "lookFrom": [
+          -4.0,
+          3.4,
+          -2.6
+        ],
+        "lookTo": [
+          -4.0,
+          3.3,
+          -2.6
+        ],
+        "fovFrom": 46,
+        "fovTo": 43,
+        "roll": -0.03
       },
       "actors": [
         {
           "archetype": "ref_guy",
-          "from": [-4.0, 0.52, -2.6], "to": [-4.0, 0.52, -2.6],
-          "forward": [0.2, 0, 0.98],
-          "prevAction": "crouch_reach", "action": "hands_up", "blendDur": 0.4,
+          "from": [
+            -4.0,
+            0.52,
+            -2.6
+          ],
+          "to": [
+            -4.0,
+            0.52,
+            -2.6
+          ],
+          "forward": [
+            0.2,
+            0,
+            0.98
+          ],
+          "prevAction": "crouch_reach",
+          "action": "hands_up",
+          "blendDur": 0.4,
           "expr": "shock"
         }
       ]
@@ -191,16 +463,50 @@
       "showScenePainting": false,
       "splashStartRel": 0.25,
       "camera": {
-        "from": [2.4, 5.0, 3.2], "to": [0.9, 4.9, 2.6],
-        "lookFrom": [-1.2, 4.2, -2.1], "lookTo": [-1.2, 4.2, -2.1],
-        "fovFrom": 46, "fovTo": 43
+        "from": [
+          2.2,
+          4.9,
+          2.4
+        ],
+        "to": [
+          1.2,
+          4.8,
+          1.8
+        ],
+        "lookFrom": [
+          -1.2,
+          4.05,
+          -1.7
+        ],
+        "lookTo": [
+          -1.2,
+          4.1,
+          -1.75
+        ],
+        "fovFrom": 46,
+        "fovTo": 42
       },
       "actors": [
         {
           "archetype": "ref_guy",
-          "from": [-1.2, 0, -2.1], "to": [-1.2, 0, -2.1],
-          "forward": [0.25, 0, 0.97],
-          "prevAction": "hands_up", "action": "cheer", "blendDur": 0.35,
+          "from": [
+            -1.2,
+            0,
+            -2.1
+          ],
+          "to": [
+            -1.2,
+            0,
+            -2.1
+          ],
+          "forward": [
+            0.25,
+            0,
+            0.97
+          ],
+          "prevAction": "hands_up",
+          "action": "cheer",
+          "blendDur": 0.35,
           "expr": "happy"
         }
       ]

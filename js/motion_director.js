@@ -204,37 +204,38 @@
     var fov0 = lerp(fA, fB, t0), fov1 = lerp(fA, fB, t1);
     if (!S) return { from: base0, to: base1, lookFrom: look0, lookTo: look1, fovFrom: fov0, fovTo: fov1 };
 
-    // Orbit the subject at the AUTHORED distance. Varying the angle (not the
-    // distance) gives real cut variety without ever cropping the head, diving
-    // into a prop, or turning a full-body shot into an unusable extreme close-up.
+    // Shot variety without new geometry risk: change the LENS, not the
+    // position. A narrower fov seen from the identical camera point can only
+    // remove what is in the way, so inserts never end up inside a desk or a
+    // wall (a real problem in the cluttered atelier set).
     var mid = lerp3(base0, base1, 0.5);
-    var radius = Math.max(3.6, dist(mid, S));
+    var radius = Math.max(2.6, dist(mid, S));
+    var variant = total === 1 ? 0 : (k % 3);
+
+    if (variant === 0) {                       // authored push
+      return { from: base0, to: base1, lookFrom: S, lookTo: S, fovFrom: fov0, fovTo: fov1 };
+    }
+    if (variant === 1) {                       // tight insert, same point
+      return {
+        from: base0, to: base1, lookFrom: S, lookTo: S,
+        fovFrom: fov0 * 0.78, fovTo: fov1 * 0.78
+      };
+    }
+    // low/high counter-angle: a gentle 7deg orbit at the same radius
     var flat = Math.hypot(mid[0] - S[0], mid[2] - S[2]) || 1;
     var azim = Math.atan2(mid[0] - S[0], mid[2] - S[2]);
     var elev = Math.atan2(mid[1] - S[1], flat);
-    var variant = total === 1 ? 0 : (k % 3);
-    var az = azim, el = elev, fovAdj = 0;
-
-    if (variant === 0) {            // authored angle, gentle push
-      return { from: base0, to: base1, lookFrom: S, lookTo: S, fovFrom: fov0, fovTo: fov1 };
-    } else if (variant === 1) {     // orbit right, a touch higher
-      az = azim + 0.40; el = elev + 0.10; fovAdj = -1.5;
-    } else {                        // orbit left, low hero angle
-      az = azim - 0.40; el = elev - 0.14; fovAdj = 1.0;
-    }
-    el = clamp(el, -0.12, 0.85);
+    var az = azim - 0.12;
+    var el = clamp(elev - 0.06, -0.05, 0.85);
     var cam = [
       S[0] + Math.sin(az) * Math.cos(el) * radius,
       S[1] + Math.sin(el) * radius,
       S[2] + Math.cos(az) * Math.cos(el) * radius
     ];
-    // never static inside a shot: a slow 0.35u push toward the subject
-    var toCam = [
-      cam[0] + (S[0] - cam[0]) * 0.055,
-      cam[1] + (S[1] - cam[1]) * 0.03,
-      cam[2] + (S[2] - cam[2]) * 0.055
-    ];
-    return { from: cam, to: toCam, lookFrom: S, lookTo: S, fovFrom: fov1 + fovAdj + 1, fovTo: fov1 + fovAdj };
+    return {
+      from: cam, to: cam, lookFrom: S, lookTo: S,
+      fovFrom: fov1 * 0.88, fovTo: fov1 * 0.92
+    };
   }
 
   function buildShots(beat, cfg) {

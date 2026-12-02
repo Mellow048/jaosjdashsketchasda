@@ -200,15 +200,16 @@ jobs:
         run: |
           set -euo pipefail
           SLUG="${{ steps.slug.outputs.slug }}"
+          rm -rf output/preview
           mkdir -p output/preview
-          for f in 00040 00230 00300 00500 00760; do
+          for f in 00030 00150 00250 00330 00470 00620 00780; do
             if [ -f "frames_out/frame_$f.png" ]; then
               cp "frames_out/frame_$f.png" "output/preview/frame_$f.png"
             fi
           done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f "output/$SLUG.mp4" output/preview/*.png
+          git add -Af output/
           git commit -m "chore(render): $SLUG.mp4 + preview stills [skip ci]" || echo "nothing to commit"
           git push origin "HEAD:${{ github.ref_name }}"
           echo "published to ${{ github.ref_name }}"
