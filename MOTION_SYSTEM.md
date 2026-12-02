@@ -104,7 +104,33 @@ Audit codes: `TELEPORT`, `GLIDE`, `WALK_IN_PLACE`, `OVERSPEED`, `DEAD_BEAT`,
 `NO_WORD_TIMINGS`. Issues the director resolves automatically are tagged
 `[auto]`; anything untagged blocks delivery.
 
-## 5. Authoring reference
+## 5. Framing — no cropped heads, no dives into the set
+
+Shots used to be framed by hand, and a hand-written camera can point at the
+floor, sit inside a desk, or slice the top of a head off — all of which
+survived two CI renders before anyone noticed.
+
+Two rules now hold:
+
+* **Variety comes from the lens, never from a new position.** Shot 1 of every
+  beat is the authored push, shot 2 is the same camera point on a 0.78x lens
+  (an insert can only *remove* what is in the way, so it can never end up
+  inside a prop), shot 3 is a 7-degree counter-angle at the same radius.
+* **The aim is solved, not guessed.** `fitLookY()` Newton-solves the look
+  height so the top of the 5.85u sprite lands at ~70% of the frame, and
+  single-actor beats ease the look target along the actor's own path so a
+  walking character can never slide out of frame.
+
+```
+npm run probe                 # 150 ms: projects every head/feet into camera space
+npm run probe -- <storyboard>
+```
+
+`scripts/probe_framing.mjs` exits non-zero if any shot pushes a head past the
+frame edge, so this class of bug fails locally instead of after a 10-minute
+render.
+
+## 6. Authoring reference
 
 ```jsonc
 {
