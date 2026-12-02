@@ -79,7 +79,7 @@ test('storyboard actor catalog matches the actual character rig', () => {
 });
 
 test('repository storyboards pass preflight validation', () => {
-  for (const file of ['example_zelva_storyboard.json', 'storyboards/watch_stopped_bullet.json', 'storyboards/waking_with_barely_open_eyes.json']) {
+  for (const file of ['example_zelva_storyboard.json', 'storyboards/watch_stopped_bullet.json', 'storyboards/waking_with_barely_open_eyes.json', 'storyboards/hypnic_jerk.json']) {
     const spec = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
     const result = validateStoryboard(spec);
     assert.deepEqual(result.errors, [], `${file}: ${result.errors.join('; ')}`);

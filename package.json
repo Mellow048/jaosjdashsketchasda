@@ -7,7 +7,7 @@
   "scripts": {
     "check": "node scripts/check.mjs",
     "test": "node --test",
-    "validate:storyboards": "node scripts/validate_storyboard.mjs example_zelva_storyboard.json storyboards/watch_stopped_bullet.json storyboards/waking_with_barely_open_eyes.json",
+    "validate:storyboards": "node scripts/validate_storyboard.mjs example_zelva_storyboard.json storyboards/watch_stopped_bullet.json storyboards/waking_with_barely_open_eyes.json storyboards/hypnic_jerk.json",
     "export": "node playwright_export_example.mjs"
   },
   "dependencies": {

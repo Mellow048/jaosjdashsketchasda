@@ -12,7 +12,7 @@ export const STORYBOARD_CATALOG = Object.freeze({
   moods: Object.freeze(['neutral', 'sadness', 'fear', 'positive']),
   fx: Object.freeze(['none', 'ocean_waves', 'underwater']),
   archetypes: Object.freeze(['ref_guy', 'detective', 'artist', 'aunt', 'aunt_young', 'uncle', 'vendor', 'expert', 'principal', 'student_boy', 'student_girl', 'police_chief', 'girlfriend', 'shooter']),
-  actions: Object.freeze(['idle', 'sleep', 'wake', 'walk', 'walk_hold', 'hang_painting', 'inspect_magnifier', 'trade_coins', 'admire_painting', 'hands_up', 'sit_chair', 'kneel_hostage', 'swim', 'pull_rope', 'cheer', 'hold_prop', 'hold_watch', 'stagger_chest', 'tuck_watch', 'pull_watch', 'kneel_impact', 'aim_pistol', 'run', 'jump', 'crouch_reach', 'hold_painting', 'point_desk', 'inspect_table']),
+  actions: Object.freeze(['idle', 'sleep', 'wake', 'lie_down', 'walk', 'walk_hold', 'hang_painting', 'inspect_magnifier', 'trade_coins', 'admire_painting', 'hands_up', 'sit_chair', 'kneel_hostage', 'swim', 'pull_rope', 'cheer', 'hold_prop', 'hold_watch', 'stagger_chest', 'tuck_watch', 'pull_watch', 'kneel_impact', 'aim_pistol', 'run', 'jump', 'crouch_reach', 'hold_painting', 'point_desk', 'inspect_table']),
   expressions: Object.freeze(['neutral', 'sleepy', 'happy', 'sad', 'shock', 'angry_vein', 'angry_steam']),
   eyeStates: Object.freeze(['neutral', 'sleepy', 'wide', 'squint', 'blink'])
 });

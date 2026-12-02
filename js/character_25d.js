@@ -275,6 +275,11 @@
       return p;
     },
 
+    /** Return from sitting to the same horizontal sleep pose with a continuous body turn. */
+    lie_down(t) {
+      return HumanAnimations.wake(Math.max(0, 1.5 - t));
+    },
+
     idle(t) {
       const b = Math.sin(t * 2.4) * 5;
       const sway = Math.sin(t * 1.2) * 4;
@@ -1413,8 +1418,9 @@
       }
       // Sleep is drawn horizontally low in the portrait canvas. Wake rotates and scales the
       // same rig upright over time so a storyboard can show eyes opening before the sit-up.
-      if (this.action === 'sleep' || this.action === 'wake') {
-        const wakeP = this.action === 'sleep' ? 0 : smoothstep(0.08, 1.05, this.actionTime || 0);
+      if (this.action === 'sleep' || this.action === 'wake' || this.action === 'lie_down') {
+        const t = this.actionTime || 0;
+        const wakeP = this.action === 'sleep' ? 0 : (this.action === 'lie_down' ? 1 - smoothstep(0, 1.5, t) : smoothstep(0.08, 1.05, t));
         const angle = lerp(-Math.PI / 2, 0, wakeP);
         const scale = lerp(0.48, 1, wakeP);
         const centerY = lerp(H * 0.94, H * 0.51, wakeP);
