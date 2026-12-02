@@ -54,6 +54,7 @@
   function add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
   function scale(a, s) { return [a[0] * s, a[1] * s, a[2] * s]; }
   function len(a) { return Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]); }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
   function dist(a, b) { return len(sub(a, b)); }
   function norm(a) { var l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
   function mix(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
@@ -197,6 +198,26 @@
     return [c[0], c[1] + 2.9, c[2]];   // chest height, not feet
   }
 
+  // Move a look target's HEIGHT until the subject's head lands at `fill` of
+  // the frame, solved against the real projection (4 Newton steps converge).
+  // Vertical-only, so a follow-camera keeps the authored horizontal framing.
+  function fitLookY(cam, look, fovDeg, headPt, fill) {
+    var half = Math.tan(fovDeg * Math.PI / 180 / 2);
+    var ly = look[1];
+    for (var i = 0; i < 4; i++) {
+      var p = [look[0], ly, look[2]];
+      var f = norm(sub(p, cam));
+      var up = [0, 1, 0];
+      var u = norm(sub(up, scale(f, dot(up, f))));
+      var v = sub(headPt, cam);
+      var z = dot(v, f);
+      if (z < 0.25) return ly;
+      var ndc = dot(v, u) / z / half;
+      ly += (ndc - fill) * z * half * 0.9;
+    }
+    return ly;
+  }
+
   function frameShot(k, total, A, B, LA, LB, fA, fB, S) {
     var t0 = k / total, t1 = (k + 1) / total;
     var base0 = lerp3(A, B, t0), base1 = lerp3(A, B, t1);
@@ -206,22 +227,27 @@
 
     // Shot variety without new geometry risk: change the LENS, not the
     // position. A narrower fov seen from the identical camera point can only
-    // remove what is in the way, so inserts never end up inside a desk or a
-    // wall (a real problem in the cluttered atelier set).
+    // remove what is in the way, so an insert never lands inside a desk or a
+    // wall. Every variant then re-aims vertically so the head is never cropped.
     var mid = lerp3(base0, base1, 0.5);
     var radius = Math.max(2.6, dist(mid, S));
     var variant = total === 1 ? 0 : (k % 3);
+    var headPt = [S[0], S[1] + 2.95, S[2]];
 
-    if (variant === 0) {                       // authored push
-      return { from: base0, to: base1, lookFrom: S, lookTo: S, fovFrom: fov0, fovTo: fov1 };
+    if (variant === 0) {                       // authored push, head-safe aim
+      var l0 = [look0[0], fitLookY(base0, look0, fov0, headPt, 0.74), look0[2]];
+      var l1 = [look1[0], fitLookY(base1, look1, fov1, headPt, 0.74), look1[2]];
+      return { from: base0, to: base1, lookFrom: l0, lookTo: l1, fovFrom: fov0, fovTo: fov1 };
     }
-    if (variant === 1) {                       // tight insert, same point
+    if (variant === 1) {                       // medium insert, same point
+      var f1a = fov0 * 0.78, f1b = fov1 * 0.78;
       return {
-        from: base0, to: base1, lookFrom: S, lookTo: S,
-        fovFrom: fov0 * 0.78, fovTo: fov1 * 0.78
+        from: base0, to: base1, fovFrom: f1a, fovTo: f1b,
+        lookFrom: [look0[0], fitLookY(base0, look0, f1a, headPt, 0.70), look0[2]],
+        lookTo: [look1[0], fitLookY(base1, look1, f1b, headPt, 0.70), look1[2]]
       };
     }
-    // low/high counter-angle: a gentle 7deg orbit at the same radius
+    // counter-angle: a gentle 7deg orbit at the same radius
     var flat = Math.hypot(mid[0] - S[0], mid[2] - S[2]) || 1;
     var azim = Math.atan2(mid[0] - S[0], mid[2] - S[2]);
     var elev = Math.atan2(mid[1] - S[1], flat);
@@ -232,10 +258,10 @@
       S[1] + Math.sin(el) * radius,
       S[2] + Math.cos(az) * Math.cos(el) * radius
     ];
-    return {
-      from: cam, to: cam, lookFrom: S, lookTo: S,
-      fovFrom: fov1 * 0.88, fovTo: fov1 * 0.92
-    };
+    var f2a = fov1 * 0.88, f2b = fov1 * 0.92;
+    var l2a = [look0[0], fitLookY(cam, look0, f2a, headPt, 0.72), look0[2]];
+    var l2b = [look1[0], fitLookY(cam, look1, f2b, headPt, 0.72), look1[2]];
+    return { from: cam, to: cam, lookFrom: l2a, lookTo: l2b, fovFrom: f2a, fovTo: f2b };
   }
 
   function buildShots(beat, cfg) {
