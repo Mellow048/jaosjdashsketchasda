@@ -6,16 +6,14 @@ import pathlib
 import edge_tts
 
 VOICE = "en-US-ChristopherNeural"
-RATE = "+6%"
+RATE = "+8%"
 TEXT = (
-    "In nineteen forty-four, a detective walked down a quiet London street. "
-    "Suddenly, gunfire erupted from the alley, and everyone bolted for cover. "
-    "One bullet struck straight into his chest. "
-    "He staggered back, bracing for the worst, "
-    "until he pulled out a shattered gold watch. "
+    "In nineteen forty-four, a detective slipped his gold watch into his coat and stepped into London. "
+    "Suddenly, gunfire erupted, and everyone bolted for cover. "
+    "One bullet struck his chest, until he pulled out a shattered gold watch! "
     "The heavy brass case had stopped the lead slug cold, saving his life by millimeters. "
     "Decades later, museum experts examined the dented timepiece under magnification, "
-    "and proved the wartime miracle was now worth two hundred fifty thousand dollars."
+    "and proved the wartime miracle was now worth two hundred fifty thousand dollars!"
 )
 
 OUT_DIR = pathlib.Path(__file__).resolve().parent.parent / "audio"
@@ -40,7 +38,7 @@ async def main():
                     "end": round(start_s + dur_s, 4),
                 })
 
-    total_duration = round((words[-1]["end"] + 0.8) if words else 30.0, 3)
+    total_duration = round((words[-1]["end"] + 0.9) if words else 28.0, 3)
     payload = {
         "voice": VOICE,
         "rate": RATE,

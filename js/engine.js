@@ -498,6 +498,19 @@
     if (subEl && beat.label) subEl.textContent = `${beat.label} · 12-FPS Boiling Line`;
     if (activeMeta.unclePainting) activeMeta.unclePainting.visible = Boolean(beat.showScenePainting);
     if (activeMeta.wallPainting) activeMeta.wallPainting.visible = beat.showScenePainting !== false;
+    if (activeMeta.paintingGroup) activeMeta.paintingGroup.visible = Boolean(beat.showScenePainting);
+    if (activeMeta.newspaperWrap) activeMeta.newspaperWrap.visible = Boolean(beat.showScenePainting);
+    if (activeMeta.atelierWatchGroup) activeMeta.atelierWatchGroup.visible = Boolean(beat.atelierProp === 'watch' || sb.atelierProp === 'watch');
+    if (activeMeta.labWatchGroup && activeMeta.labPainting) {
+      const useWatch = Boolean(beat.labProp === 'watch' || sb.labProp === 'watch');
+      activeMeta.labWatchGroup.visible = useWatch;
+      activeMeta.labPainting.visible = !useWatch;
+    }
+    if (activeMeta.doorPivot) {
+      activeMeta.doorPivot.rotation.y = beat.doorOpen
+        ? lerp(beat.doorOpen[0], beat.doorOpen[1], smoothstep(0.08, 0.82, p))
+        : 0;
+    }
 
     // Hide default 3 actors & unused pool actors
     character.mesh.visible = false;
@@ -550,12 +563,26 @@
       const fw = spec.forward || [0, 0, 1];
       a.setPlacement(lerp(af[0], at[0], p), lerp(af[1], at[1], p), lerp(af[2], at[2], p), new THREE.Vector3(fw[0], fw[1], fw[2]));
       const activeExpr = (spec.exprAfter && spec.exprAt !== undefined && wrapped >= spec.exprAt) ? spec.exprAfter : (spec.expr || 'neutral');
-      const activeAction = (spec.actionAfter && spec.actionAt !== undefined && wrapped >= spec.actionAt) ? spec.actionAfter : (spec.action || 'idle');
+      let prevAct = spec.action || 'idle';
+      let nextAct = prevAct;
+      let blendW = 1.0;
+      const bDur = spec.blendDur || 0.36;
+      if (spec.actionAfter && spec.actionAt !== undefined) {
+        if (wrapped >= spec.actionAt) {
+          prevAct = spec.action || 'idle';
+          nextAct = spec.actionAfter;
+          blendW = smoothstep(spec.actionAt, spec.actionAt + bDur, wrapped);
+        }
+      } else if (spec.prevAction) {
+        prevAct = spec.prevAction;
+        nextAct = spec.action || 'idle';
+        blendW = smoothstep(beat.start, beat.start + bDur, wrapped);
+      }
       a.update(camera, boilFrame, {
         time,
-        prevAction: activeAction,
-        action: activeAction,
-        blendWeight: 1.0,
+        prevAction: prevAct,
+        action: nextAct,
+        blendWeight: blendW,
         colorProgress,
         mouthState: spec.mouth || ((Math.floor(time * 7) % 2 === 0) ? 'talk' : 'closed'),
         eyeState: activeExpr === 'shock' ? 'wide' : 'neutral',

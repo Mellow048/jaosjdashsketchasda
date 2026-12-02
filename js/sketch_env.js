@@ -251,6 +251,84 @@
     });
   }
 
+  function create3DPocketWatchProp(seedBase = 1500) {
+    const g = new THREE.Group();
+    // Deep crimson museum velvet cushion
+    const cushion = createSketchProp(new THREE.BoxGeometry(1.75, 0.22, 1.75), {
+      passes: 3, opacity: 0.64, paperFill: 0xebe9e1, colorFill: 0x7c2d3b, seed: seedBase
+    });
+    cushion.position.set(0, 0.11, 0);
+    g.add(cushion);
+
+    // Brass pocket watch body
+    const bezel = createSketchProp(new THREE.CylinderGeometry(0.64, 0.66, 0.16, 20), {
+      passes: 4, opacity: 0.72, paperFill: 0xf4f4f0, colorFill: 0xd9a83e, seed: seedBase + 5
+    });
+    bezel.position.set(0, 0.30, 0);
+    g.add(bezel);
+
+    // Cracked dial CanvasTexture
+    const dCan = document.createElement('canvas');
+    dCan.width = 256; dCan.height = 256;
+    const dCtx = dCan.getContext('2d');
+    dCtx.fillStyle = '#f8f5ec'; dCtx.fillRect(0, 0, 256, 256);
+    dCtx.strokeStyle = '#9c6c24'; dCtx.lineWidth = 10;
+    dCtx.beginPath(); dCtx.arc(128, 128, 118, 0, Math.PI * 2); dCtx.stroke();
+    dCtx.strokeStyle = '#222228';
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      dCtx.lineWidth = i % 3 === 0 ? 7 : 3;
+      dCtx.beginPath();
+      dCtx.moveTo(128 + Math.cos(a) * 86, 128 + Math.sin(a) * 86);
+      dCtx.lineTo(128 + Math.cos(a) * 106, 128 + Math.sin(a) * 106);
+      dCtx.stroke();
+    }
+    // Frozen bent hands
+    dCtx.lineWidth = 8; dCtx.lineCap = 'round';
+    dCtx.beginPath(); dCtx.moveTo(128, 128); dCtx.lineTo(94, 78); dCtx.moveTo(128, 128); dCtx.lineTo(182, 102); dCtx.stroke();
+    // Bullet dent crater + shatter cracks
+    const dg = dCtx.createRadialGradient(148, 112, 4, 148, 112, 34);
+    dg.addColorStop(0, '#22242c'); dg.addColorStop(0.55, '#635c4e'); dg.addColorStop(1, 'rgba(92,61,21,0)');
+    dCtx.fillStyle = dg; dCtx.beginPath(); dCtx.arc(148, 112, 32, 0, Math.PI * 2); dCtx.fill();
+    dCtx.strokeStyle = '#18181f'; dCtx.lineWidth = 3;
+    [[74, 68], [62, 148], [202, 72], [198, 178], [136, 206], [104, 48]].forEach(([ex, ey]) => {
+      dCtx.beginPath(); dCtx.moveTo(148, 112); dCtx.lineTo(ex, ey); dCtx.stroke();
+    });
+    const dialTex = new THREE.CanvasTexture(dCan);
+    const dialMesh = new THREE.Mesh(
+      new THREE.CircleGeometry(0.54, 20),
+      new THREE.MeshBasicMaterial({ map: dialTex })
+    );
+    dialMesh.rotation.x = -Math.PI / 2;
+    dialMesh.position.set(0, 0.386, 0);
+    g.add(dialMesh);
+
+    // Top crown stem & bow ring
+    const crown = createSketchProp(new THREE.CylinderGeometry(0.09, 0.09, 0.16, 8), {
+      passes: 3, opacity: 0.68, colorFill: 0xe2b64a, seed: seedBase + 10
+    });
+    crown.rotation.x = Math.PI / 2;
+    crown.position.set(0, 0.30, -0.70);
+    g.add(crown);
+    const ring = createSketchProp(new THREE.TorusGeometry(0.14, 0.035, 6, 14), {
+      passes: 3, opacity: 0.68, colorFill: 0xe2b64a, seed: seedBase + 12
+    });
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(0, 0.30, -0.84);
+    g.add(ring);
+
+    // Curved brass chain resting on table
+    for (let c = 0; c < 6; c++) {
+      const link = createSketchProp(new THREE.TorusGeometry(0.09, 0.025, 5, 10), {
+        passes: 2, opacity: 0.62, colorFill: 0xd9a83e, seed: seedBase + 20 + c
+      });
+      link.rotation.x = Math.PI / 2;
+      link.position.set(0.18 + Math.sin(c * 0.7) * 0.22, 0.06, -0.92 - c * 0.16);
+      g.add(link);
+    }
+    return g;
+  }
+
   // =========================================================================
   // SCENE 1: RICHLY ILLUSTRATED INTERIOR — INVESTIGATOR'S STUDY
   // =========================================================================
@@ -529,6 +607,12 @@
     doorPivot.add(doorKnob);
     root.add(doorPivot);
 
+    const atelierWatchGroup = create3DPocketWatchProp(1450);
+    atelierWatchGroup.position.set(-1.1, 3.28, 0.25);
+    atelierWatchGroup.scale.setScalar(0.82);
+    atelierWatchGroup.visible = false;
+    root.add(atelierWatchGroup);
+
     return {
       root,
       type: 'INTERIOR',
@@ -537,6 +621,7 @@
       newspaperWrap,
       paintingGroup,
       paintingColorMat,
+      atelierWatchGroup,
       focusPoint: paintingGroup.position.clone(),
       characterPlacement: { x: -4.0, y: 0, z: 3.1, forward: new THREE.Vector3(0.65, 0, -0.75) }
     };
@@ -949,6 +1034,12 @@
     calGroup.rotation.y = -0.35;
     root.add(calGroup);
 
+    const labWatchGroup = create3DPocketWatchProp(1550);
+    labWatchGroup.position.set(-0.2, 3.28, 0.2);
+    labWatchGroup.scale.setScalar(1.18);
+    labWatchGroup.visible = false;
+    root.add(labWatchGroup);
+
     // Background Studio Easel
     const bgEasel = createSketchProp(new THREE.BoxGeometry(2.2, 2.8, 0.14), { passes: 3, opacity: 0.54, colorFill: 0xf4f4f0, seed: 1140 });
     bgEasel.position.set(-4.2, 4.6, -5.2); bgEasel.rotation.y = 0.25; root.add(bgEasel);
@@ -959,6 +1050,8 @@
       type: 'INTERIOR',
       label: 'Scene 5 · Art Authentication Lab',
       calGroup,
+      labPainting,
+      labWatchGroup,
       drawCalendarYear,
       focusPoint: labPainting.position.clone(),
       characterPlacement: { x: -1.6, y: 0, z: -2.4, forward: new THREE.Vector3(0.25, 0, 0.96) }
