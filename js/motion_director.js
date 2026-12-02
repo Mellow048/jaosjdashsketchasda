@@ -218,33 +218,45 @@
     return ly;
   }
 
-  function frameShot(k, total, A, B, LA, LB, fA, fB, S) {
+  // TR = [from, to] of the only actor in the beat. The camera then LOCKS onto
+  // the subject horizontally instead of trusting a hand-written look target,
+  // which is what used to let a walking character slide out of frame.
+  function frameShot(k, total, A, B, LA, LB, fA, fB, S, TR) {
     var t0 = k / total, t1 = (k + 1) / total;
     var base0 = lerp3(A, B, t0), base1 = lerp3(A, B, t1);
     var look0 = lerp3(LA, LB, t0), look1 = lerp3(LA, LB, t1);
     var fov0 = lerp(fA, fB, t0), fov1 = lerp(fA, fB, t1);
+    if (TR) {
+      var e0 = t0 * t0 * (3 - 2 * t0), e1 = t1 * t1 * (3 - 2 * t1);
+      look0 = [lerp(TR[0][0], TR[1][0], e0), look0[1], lerp(TR[0][2], TR[1][2], e0)];
+      look1 = [lerp(TR[0][0], TR[1][0], e1), look1[1], lerp(TR[0][2], TR[1][2], e1)];
+    }
     if (!S) return { from: base0, to: base1, lookFrom: look0, lookTo: look1, fovFrom: fov0, fovTo: fov1 };
 
     // Shot variety without new geometry risk: change the LENS, not the
     // position. A narrower fov seen from the identical camera point can only
     // remove what is in the way, so an insert never lands inside a desk or a
-    // wall. Every variant then re-aims vertically so the head is never cropped.
+    // wall. Each endpoint is then re-aimed so the head sits at `fill`.
     var mid = lerp3(base0, base1, 0.5);
     var radius = Math.max(2.6, dist(mid, S));
     var variant = total === 1 ? 0 : (k % 3);
-    var headPt = [S[0], S[1] + 2.95, S[2]];
+
+    function aim(cam, look, fovDeg, fill) {
+      var headPt = [look[0], S[1] + 2.95, look[2]];
+      return [look[0], fitLookY(cam, look, fovDeg, headPt, fill), look[2]];
+    }
 
     if (variant === 0) {                       // authored push, head-safe aim
-      var l0 = [look0[0], fitLookY(base0, look0, fov0, headPt, 0.74), look0[2]];
-      var l1 = [look1[0], fitLookY(base1, look1, fov1, headPt, 0.74), look1[2]];
-      return { from: base0, to: base1, lookFrom: l0, lookTo: l1, fovFrom: fov0, fovTo: fov1 };
+      return {
+        from: base0, to: base1, fovFrom: fov0, fovTo: fov1,
+        lookFrom: aim(base0, look0, fov0, 0.70), lookTo: aim(base1, look1, fov1, 0.70)
+      };
     }
     if (variant === 1) {                       // medium insert, same point
       var f1a = fov0 * 0.78, f1b = fov1 * 0.78;
       return {
         from: base0, to: base1, fovFrom: f1a, fovTo: f1b,
-        lookFrom: [look0[0], fitLookY(base0, look0, f1a, headPt, 0.70), look0[2]],
-        lookTo: [look1[0], fitLookY(base1, look1, f1b, headPt, 0.70), look1[2]]
+        lookFrom: aim(base0, look0, f1a, 0.66), lookTo: aim(base1, look1, f1b, 0.66)
       };
     }
     // counter-angle: a gentle 7deg orbit at the same radius
@@ -259,9 +271,10 @@
       S[2] + Math.cos(az) * Math.cos(el) * radius
     ];
     var f2a = fov1 * 0.88, f2b = fov1 * 0.92;
-    var l2a = [look0[0], fitLookY(cam, look0, f2a, headPt, 0.72), look0[2]];
-    var l2b = [look1[0], fitLookY(cam, look1, f2b, headPt, 0.72), look1[2]];
-    return { from: cam, to: cam, lookFrom: l2a, lookTo: l2b, fovFrom: f2a, fovTo: f2b };
+    return {
+      from: cam, to: cam, fovFrom: f2a, fovTo: f2b,
+      lookFrom: aim(cam, look0, f2a, 0.68), lookTo: aim(cam, look1, f2b, 0.68)
+    };
   }
 
   function buildShots(beat, cfg) {
@@ -272,6 +285,8 @@
     var fA = cam.fovFrom != null ? cam.fovFrom : (cam.fovTo != null ? cam.fovTo : 45);
     var fB = cam.fovTo != null ? cam.fovTo : fA;
     var S = subjectPoint(beat);
+    var TR = (beat.actors && beat.actors.length === 1 && beat.actors[0].from && beat.actors[0].to)
+      ? [beat.actors[0].from, beat.actors[0].to] : null;
 
     if (Array.isArray(beat.shots) && beat.shots.length) {
       var shots = beat.shots.map(function (s, i, arr) {
@@ -323,7 +338,7 @@
     }
     var out = [];
     for (var i = 0; i < bounds.length - 1; i++) {
-      var fr = frameShot(i, bounds.length - 1, A, B, LA, LB, fA, fB, S);
+      var fr = frameShot(i, bounds.length - 1, A, B, LA, LB, fA, fB, S, TR);
       fr.start = bounds[i]; fr.end = bounds[i + 1]; fr.snap = true;
       out.push(fr);
     }

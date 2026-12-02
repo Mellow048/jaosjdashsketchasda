@@ -23,7 +23,7 @@ const file = process.argv[2] || 'storyboards/struck_seven_times.json';
 const sb = JSON.parse(readFileSync(file, 'utf8'));
 
 const SPRITE_H = 5.85;          // character_25d.js default worldHeight
-const EPS = 0.97;               // keep a hair of margin inside the frame
+const EPS = 0.99;               // 1.0 is the frame edge; anything past it is a crop
 
 const dir = MD.prepare(sb, { fps: sb.fps || 24 });
 const problems = [];
