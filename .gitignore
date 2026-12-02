@@ -1,4 +1,5 @@
 node_modules/
+.venv/
 frames_out/
 output/
 *.mp4

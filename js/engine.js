@@ -577,15 +577,43 @@
     actors.forEach((spec, idx) => {
       const a = getPoolActor(idx, spec.archetype || 'ref_guy');
       a.mesh.visible = true;
-      const af = spec.from || [0, 0, 0], at = spec.to || af;
+      const actorTime = Math.max(0, wrapped - beat.start);
+      const performance = Array.isArray(spec.performance) ? spec.performance : [];
+      let cueIndex = -1;
+      for (let ci = 0; ci < performance.length; ci++) if (actorTime >= performance[ci].at) cueIndex = ci;
+      const cue = cueIndex >= 0 ? performance[cueIndex] : null;
+      const nextCue = cueIndex + 1 < performance.length ? performance[cueIndex + 1] : null;
+      const cueValue = (key, start = cueIndex, direction = -1) => {
+        for (let ci = start; ci >= 0 && ci < performance.length; ci += direction) {
+          if (performance[ci][key] !== undefined) return performance[ci][key];
+        }
+        return undefined;
+      };
+      const currentPositionCue = performance.slice(0, cueIndex + 1).reverse().find(entry => entry.position);
+      const nextPositionCue = performance.find((entry, ci) => ci > cueIndex && entry.position);
+      const currentPosition = currentPositionCue?.position || spec.from || [0, 0, 0];
+      const nextPosition = nextPositionCue?.position;
+      const af = currentPosition;
+      const at = nextPosition || spec.to || af;
+      const moveP = nextPositionCue ? smoothstep(currentPositionCue?.at || 0, nextPositionCue.at, actorTime) : (currentPositionCue ? 0 : p);
       const fw = spec.forward || [0, 0, 1];
-      a.setPlacement(lerp(af[0], at[0], p), lerp(af[1], at[1], p), lerp(af[2], at[2], p), new THREE.Vector3(fw[0], fw[1], fw[2]));
-      const activeExpr = (spec.exprAfter && spec.exprAt !== undefined && wrapped >= spec.exprAt) ? spec.exprAfter : (spec.expr || 'neutral');
-      let prevAct = spec.action || 'idle';
-      let nextAct = prevAct;
+      a.setPlacement(lerp(af[0], at[0], moveP), lerp(af[1], at[1], moveP), lerp(af[2], at[2], moveP), new THREE.Vector3(fw[0], fw[1], fw[2]));
+      const findCueIndex = (key, start = cueIndex) => {
+        for (let ci = start; ci >= 0; ci--) if (performance[ci][key] !== undefined) return ci;
+        return -1;
+      };
+      const actionCueIndex = findCueIndex('action');
+      const previousActionCueIndex = findCueIndex('action', actionCueIndex - 1);
+      const actionCue = actionCueIndex >= 0 ? performance[actionCueIndex] : null;
+      const fallbackExpr = (spec.exprAfter && spec.exprAt !== undefined && wrapped >= spec.exprAt) ? spec.exprAfter : (spec.expr || 'neutral');
+      const activeExpr = cueValue('expr') || fallbackExpr;
+      let prevAct = cueValue('action', previousActionCueIndex) || spec.action || 'idle';
+      let nextAct = cueValue('action') || prevAct;
       let blendW = 1.0;
-      const bDur = spec.blendDur || 0.36;
-      if (spec.actionAfter && spec.actionAt !== undefined) {
+      const bDur = actionCue?.blendDuration || spec.blendDur || 0.36;
+      if (actionCue) {
+        blendW = smoothstep(actionCue.at, actionCue.at + bDur, actorTime);
+      } else if (spec.actionAfter && spec.actionAt !== undefined) {
         if (wrapped >= spec.actionAt) {
           prevAct = spec.action || 'idle';
           nextAct = spec.actionAfter;
@@ -596,17 +624,18 @@
         nextAct = spec.action || 'idle';
         blendW = smoothstep(beat.start, beat.start + bDur, wrapped);
       }
+      const activeEye = cueValue('eyeState') || spec.eyeState || (activeExpr === 'shock' ? 'wide' : (activeExpr === 'sleepy' ? 'sleepy' : 'neutral'));
       a.update(camera, boilFrame, {
-        time,
-        beatProgress: p,
+        time: actionCue ? Math.max(0, actorTime - actionCue.at) + (actionCue.elapsed || 0) : time,
+        beatProgress: cue ? Math.max(0, Math.min(1, actorTime / dur)) : p,
         coatWatch: Boolean(spec.coatWatch),
         coatHole: Boolean(spec.coatHole),
         prevAction: prevAct,
         action: nextAct,
         blendWeight: blendW,
         colorProgress,
-        mouthState: spec.mouth || ((Math.floor(time * 7) % 2 === 0) ? 'talk' : 'closed'),
-        eyeState: activeExpr === 'shock' ? 'wide' : 'neutral',
+        mouthState: cueValue('mouth') || spec.mouth || ((Math.floor(time * 7) % 2 === 0) ? 'talk' : 'closed'),
+        eyeState: activeEye,
         expression: activeExpr
       });
     });
@@ -904,6 +933,70 @@
     rafId = requestAnimationFrame(animationLoop);
   }
 
+  function validateStoryboardForEngine(spec) {
+    if (!spec || typeof spec !== 'object' || !Array.isArray(spec.beats) || spec.beats.length === 0) return 'beats must be a non-empty array';
+    const fps = spec.fps === undefined ? config.fps : Number(spec.fps);
+    const duration = spec.duration === undefined ? config.duration : Number(spec.duration);
+    if (!Number.isFinite(fps) || fps <= 0 || fps > 120) return 'fps must be in the range (0, 120]';
+    if (!Number.isFinite(duration) || duration <= 0) return 'duration must be positive';
+    const scenes = new Set(Object.keys(spec.scenes || {}));
+    const knownScenes = new Set(['bedroom', 'atelier', 'street', 'childhood_wall', 'art_lab', 'observatory', 'hallway', 'classroom', 'beach', 'underwater', 'auditorium', 'stage', 'ocean', 'deep']);
+    let previousEnd = 0;
+    for (let index = 0; index < spec.beats.length; index++) {
+      const beat = spec.beats[index];
+      if (!beat || !Number.isFinite(beat.start) || !Number.isFinite(beat.end) || beat.start < 0 || beat.end <= beat.start || beat.end > duration + 1e-6) return `beats[${index}] has invalid start/end bounds`;
+      if (index > 0 && beat.start < previousEnd - 1e-6) return `beats[${index}] overlaps the preceding beat`;
+      previousEnd = beat.end;
+      if (beat.scene && !scenes.has(beat.scene) && !knownScenes.has(beat.scene)) return `beats[${index}] references unknown scene "${beat.scene}"`;
+      if (beat.actors !== undefined && !Array.isArray(beat.actors)) return `beats[${index}].actors must be an array`;
+    }
+      if (spec.scenes !== undefined && (!spec.scenes || typeof spec.scenes !== 'object' || Array.isArray(spec.scenes))) return 'scenes must be an object keyed by scene ID';
+      for (const [id, def] of Object.entries(spec.scenes || {})) {
+        if (!id || !def || typeof def !== 'object' || Array.isArray(def)) return `scenes.${id || '(empty)'} must be an object`;
+      }
+      const validExpressions = new Set(['neutral', 'sleepy', 'happy', 'sad', 'shock', 'angry_vein', 'angry_steam']);
+      const isVec3 = value => Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
+      for (let index = 0; index < spec.beats.length; index++) {
+        const beat = spec.beats[index];
+        if (beat.camera !== undefined) {
+          if (!beat.camera || typeof beat.camera !== 'object' || Array.isArray(beat.camera)) return `beats[${index}].camera must be an object`;
+          for (const key of ['from', 'to', 'lookFrom', 'lookTo']) if (beat.camera[key] !== undefined && !isVec3(beat.camera[key])) return `beats[${index}].camera.${key} must be a finite 3-number vector`;
+        }
+        const actors = beat.actors || [];
+        for (let actorIndex = 0; actorIndex < actors.length; actorIndex++) {
+          const actor = actors[actorIndex];
+          const actorPath = `beats[${index}].actors[${actorIndex}]`;
+          if (!actor || typeof actor !== 'object' || Array.isArray(actor)) return `${actorPath} must be an object`;
+          for (const key of ['from', 'to', 'forward']) if (actor[key] !== undefined && !isVec3(actor[key])) return `${actorPath}.${key} must be a finite 3-number vector`;
+          if (actor.archetype && global.HumanArchetypes && !Object.prototype.hasOwnProperty.call(global.HumanArchetypes, actor.archetype)) return `${actorPath} has unknown archetype "${actor.archetype}"`;
+          for (const key of ['action', 'actionAfter', 'prevAction']) {
+            if (actor[key] && global.HumanAnimations && !Object.prototype.hasOwnProperty.call(global.HumanAnimations, actor[key])) return `${actorPath} has unknown action "${actor[key]}"`;
+          }
+          for (const key of ['expr', 'exprAfter']) if (actor[key] && !validExpressions.has(actor[key])) return `${actorPath} has unknown expression "${actor[key]}"`;
+          const eyeStates = new Set(['neutral', 'sleepy', 'wide', 'squint', 'blink']);
+          if (actor.eyeState && !eyeStates.has(actor.eyeState)) return `${actorPath} has unknown eye state "${actor.eyeState}"`;
+          if (actor.performance !== undefined && !Array.isArray(actor.performance)) return `${actorPath}.performance must be an array`;
+          let previousAt = -Infinity;
+          for (let cueIndex = 0; cueIndex < (actor.performance || []).length; cueIndex++) {
+            const cue = actor.performance[cueIndex];
+            const cuePath = `${actorPath}.performance[${cueIndex}]`;
+            if (!cue || typeof cue !== 'object' || Array.isArray(cue)) return `${cuePath} must be an object`;
+            if (!Number.isFinite(cue.at) || cue.at < 0 || cue.at > beat.end - beat.start) return `${cuePath}.at must be within its beat`;
+            if (cue.at <= previousAt) return `${cuePath}.at must be strictly increasing`;
+            previousAt = cue.at;
+            if (cue.position !== undefined && !isVec3(cue.position)) return `${cuePath}.position must be a finite 3-number vector`;
+            if (cue.action && global.HumanAnimations && !Object.prototype.hasOwnProperty.call(global.HumanAnimations, cue.action)) return `${cuePath} has unknown action "${cue.action}"`;
+            if (cue.expr && !validExpressions.has(cue.expr)) return `${cuePath} has unknown expression "${cue.expr}"`;
+            if (cue.eyeState && !eyeStates.has(cue.eyeState)) return `${cuePath} has unknown eye state "${cue.eyeState}"`;
+            if (cue.blendDuration !== undefined && (!Number.isFinite(cue.blendDuration) || cue.blendDuration < 0)) return `${cuePath}.blendDuration must be non-negative`;
+            if (cue.elapsed !== undefined && (!Number.isFinite(cue.elapsed) || cue.elapsed < 0)) return `${cuePath}.elapsed must be non-negative`;
+          }
+        }
+        if (beat.wordTimings !== undefined && !Array.isArray(beat.wordTimings)) return `beats[${index}].wordTimings must be an array`;
+      }
+      return null;
+  }
+
   const Engine = {
     init(sceneData = {}) {
       ready = false;
@@ -1021,8 +1114,10 @@
       if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
       const playBtn = document.getElementById('btn-play-pause');
       if (playBtn) playBtn.textContent = 'Play';
-      const clamped = Math.max(0, Math.floor(Number(frameNumber) || 0));
-      return renderFrameAtTime(clamped / config.fps, clamped % config.totalFrames);
+      const requested = Number(frameNumber);
+      const finiteFrame = Number.isFinite(requested) ? Math.floor(requested) : 0;
+      const clamped = Math.max(0, Math.min(config.totalFrames - 1, finiteFrame));
+      return renderFrameAtTime(clamped / config.fps, clamped);
     },
 
     setScene(mode) {
@@ -1079,7 +1174,12 @@
     },
 
     loadStoryboard(spec) {
-      if (!ready || !spec || !Array.isArray(spec.beats) || spec.beats.length === 0) return false;
+      if (!ready) return false;
+      const validationError = validateStoryboardForEngine(spec);
+      if (validationError) {
+        console.warn(`Rejected storyboard: ${validationError}`);
+        return false;
+      }
       customStoryboard = spec;
       if (spec.fps) config.fps = Number(spec.fps);
       if (spec.duration) config.duration = Number(spec.duration);
@@ -1122,7 +1222,7 @@
 
     getMetadata() {
       return {
-        ready, fps: config.fps, duration: config.duration, totalFrames: config.totalFrames,
+        ready, title: config.title, fps: config.fps, duration: config.duration, totalFrames: config.totalFrames,
         currentFrame: config.currentFrame, moodMode: config.moodMode, angleMode: config.angleMode,
         actionMode: config.actionMode, archetype: config.archetype,
         sceneMode: config.sceneMode, activeSceneId: config.activeSceneId,

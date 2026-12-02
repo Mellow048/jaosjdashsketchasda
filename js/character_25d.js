@@ -249,6 +249,32 @@
   }
 
   const HumanAnimations = {
+    /** Lying down with a low breathing cycle; the renderer lays the billboard on its side. */
+    sleep(t) {
+      const p = HumanAnimations.idle(t);
+      const breath = Math.sin(t * 1.7) * 2.6;
+      p.hipY = 568 + breath;
+      p.shLY = 288 + breath; p.shRY = 288 + breath;
+      p.elLX = 211; p.elLY = 346 + breath; p.haLX = 250; p.haLY = 380 + breath;
+      p.elRX = 302; p.elRY = 348 + breath; p.haRX = 270; p.haRY = 382 + breath;
+      return p;
+    },
+
+    /** Wake-up has a readable lie-to-sit rise over time instead of an A-to-B pose snap. */
+    wake(t) {
+      const p = HumanAnimations.idle(t);
+      const rise = smoothstep(0.12, 0.95, t);
+      const settle = smoothstep(0.72, 1.5, t);
+      p.hipY = lerp(580, 556, rise) + Math.sin(t * 3.2) * 3 * (1 - settle);
+      p.shLY = lerp(294, 274, rise); p.shRY = lerp(294, 274, rise);
+      p.elLX = lerp(208, 160, rise); p.elLY = lerp(356, 398, rise);
+      p.haLX = lerp(250, 158, rise); p.haLY = lerp(390, 510, rise);
+      p.elRX = lerp(302, 358, rise); p.elRY = lerp(356, 398, rise);
+      p.haRX = lerp(270, 354, rise); p.haRY = lerp(390, 508, rise);
+      p.headOffY = -5 * rise;
+      return p;
+    },
+
     idle(t) {
       const b = Math.sin(t * 2.4) * 5;
       const sway = Math.sin(t * 1.2) * 4;
@@ -1207,9 +1233,10 @@
         drawGraphiteBezier(ctx, hx - 24 + shiftX, hy + 2, hx - 15 + shiftX, hy + 6, hx - 10 + shiftX, hy + 6, hx - 5 + shiftX, hy + 2, { passes: 3, width: 1.8, alpha: 0.80, steps: 5, rng });
         drawGraphiteBezier(ctx, hx + 8 + shiftX, hy + 2, hx + 15 + shiftX, hy + 6, hx + 22 + shiftX, hy + 6, hx + 27 + shiftX, hy + 2, { passes: 3, width: 1.8, alpha: 0.80, steps: 5, rng });
       } else {
-        const openH = this.eyeState === 'wide' ? 7.5 : (isFemale ? 5.6 : 4.6);
-        drawGraphiteBezier(ctx, hx - 24 + shiftX, hy + 2, hx - 16 + shiftX, hy + 2 - openH, hx - 10 + shiftX, hy + 2 - openH, hx - 5 + shiftX, hy + 2, { passes: 3, width: isFemale ? 2.1 : 1.9, alpha: 0.84, steps: 5, rng });
-        drawGraphiteBezier(ctx, hx + 8 + shiftX, hy + 2, hx + 15 + shiftX, hy + 2 - openH, hx + 22 + shiftX, hy + 2 - openH, hx + 27 + shiftX, hy + 2, { passes: 3, width: isFemale ? 2.1 : 1.9, alpha: 0.84, steps: 5, rng });
+        const openH = this.eyeState === 'wide' ? 7.5 : (this.eyeState === 'sleepy' ? 1.25 : (isFemale ? 5.6 : 4.6));
+        const lidWidth = this.eyeState === 'sleepy' ? 2.7 : (isFemale ? 2.1 : 1.9);
+        drawGraphiteBezier(ctx, hx - 24 + shiftX, hy + 2, hx - 16 + shiftX, hy + 2 - openH, hx - 10 + shiftX, hy + 2 - openH, hx - 5 + shiftX, hy + 2, { passes: 3, width: lidWidth, alpha: 0.84, steps: 5, rng });
+        drawGraphiteBezier(ctx, hx + 8 + shiftX, hy + 2, hx + 15 + shiftX, hy + 2 - openH, hx + 22 + shiftX, hy + 2 - openH, hx + 27 + shiftX, hy + 2, { passes: 3, width: lidWidth, alpha: 0.84, steps: 5, rng });
         if (isFemale) {
           drawGraphiteBezier(ctx, hx - 24 + shiftX, hy + 2, hx - 27 + shiftX, hy - 1, hx - 28 + shiftX, hy - 2, hx - 29 + shiftX, hy - 3, { passes: 2, width: 1.4, alpha: 0.78, steps: 3, rng });
           drawGraphiteBezier(ctx, hx + 27 + shiftX, hy + 2, hx + 30 + shiftX, hy - 1, hx + 31 + shiftX, hy - 2, hx + 32 + shiftX, hy - 3, { passes: 2, width: 1.4, alpha: 0.78, steps: 3, rng });
@@ -1383,6 +1410,18 @@
       if (mirrored) {
         ctx.translate(W, 0);
         ctx.scale(-1, 1);
+      }
+      // Sleep is drawn horizontally low in the portrait canvas. Wake rotates and scales the
+      // same rig upright over time so a storyboard can show eyes opening before the sit-up.
+      if (this.action === 'sleep' || this.action === 'wake') {
+        const wakeP = this.action === 'sleep' ? 0 : smoothstep(0.08, 1.05, this.actionTime || 0);
+        const angle = lerp(-Math.PI / 2, 0, wakeP);
+        const scale = lerp(0.48, 1, wakeP);
+        const centerY = lerp(H * 0.94, H * 0.51, wakeP);
+        ctx.translate(W * 0.5, centerY);
+        ctx.rotate(angle);
+        ctx.scale(scale, scale);
+        ctx.translate(-W * 0.5, -H * 0.49);
       }
 
       const footDir = isFrontWalk ? 0.35 : 1.0;
