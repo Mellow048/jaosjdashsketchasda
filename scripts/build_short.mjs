@@ -72,7 +72,7 @@ function wordTimings(text, start, dur) {
 }
 
 const src = process.argv[2];
-if (!src) { console.error('usage: node scripts/browser… build_short.mjs <short.json>'); process.exit(1); }
+if (!src) { console.error('usage: node scripts/build_short.mjs <short.json>'); process.exit(1); }
 const spec = JSON.parse(fs.readFileSync(src, 'utf8'));
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 
@@ -98,6 +98,8 @@ const beats = spec.beats.map((b, i) => {
 
   if (b.colorProgress !== undefined) out.colorProgress = b.colorProgress;
   if (b.speedLines) out.speedLines = true;
+  if (b.showScenePainting !== undefined) out.showScenePainting = Boolean(b.showScenePainting);
+  if (b.fx) out.fx = b.fx;
   if (b.fx) out.fx = b.fx;
 
   // relative cue times -> absolute (audio length is only known here)

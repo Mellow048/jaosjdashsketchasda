@@ -977,6 +977,11 @@
       const hud = document.getElementById('director-hud');
       if (hud) hud.classList.toggle('hidden', config.headless);
 
+      // the slate (title + beat/label strip) is a working overlay, not part of
+      // the picture: a headless export must never bake it into the frames.
+      const slate = document.getElementById('caption-overlay');
+      if (slate) slate.style.display = config.headless ? 'none' : '';
+
       const captionTitle = document.getElementById('caption-title');
       if (captionTitle) captionTitle.textContent = config.title;
 

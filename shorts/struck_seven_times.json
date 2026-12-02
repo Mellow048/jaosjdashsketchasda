@@ -16,18 +16,19 @@
       "label": "Hook · Seven Times",
       "highlight": "seven",
       "mood": "fear",
+      "showScenePainting": false,
       "camera": {
-        "from": [-0.4, 4.7, 1.3], "to": [-0.2, 4.8, 0.7],
-        "lookFrom": [-1.2, 4.3, -2.2], "lookTo": [-1.2, 4.4, -2.2],
-        "fovFrom": 36, "fovTo": 31, "shake": 0.9
+        "from": [1.9, 5.2, 3.0], "to": [1.5, 5.1, 2.6],
+        "lookFrom": [-1.2, 4.4, -2.2], "lookTo": [-1.2, 4.4, -2.2],
+        "fovFrom": 42, "fovTo": 38, "shake": 0.9
       },
       "actors": [
         {
           "archetype": "ref_guy",
           "from": [-1.2, 0, -2.2], "to": [-1.2, 0, -2.2],
           "forward": [0.12, 0, 0.99],
-          "action": "idle", "actionAfter": "stagger_chest", "actionAtRel": 1.85,
-          "expr": "neutral"
+          "action": "idle", "actionAfter": "hands_up", "actionAtRel": 1.8,
+          "expr": "neutral", "exprAfter": "shock", "exprAtRel": 1.8
         }
       ]
     },
@@ -38,19 +39,20 @@
       "label": "1942 · The Fire Tower",
       "highlight": "tower",
       "mood": "fear",
+      "showScenePainting": false,
       "speedLines": true,
       "flashAtRel": 0.06,
       "camera": {
-        "from": [-1.0, 5.0, 3.0], "to": [-2.0, 4.2, 1.6],
-        "lookFrom": [-4.4, 3.6, -2.6], "lookTo": [-4.4, 3.4, -2.6],
-        "fovFrom": 47, "fovTo": 41, "roll": 0.05, "shake": 1.5
+        "from": [-1.0, 4.8, 3.2], "to": [-2.2, 4.3, 2.2],
+        "lookFrom": [-4.4, 3.5, -2.6], "lookTo": [-4.4, 3.4, -2.6],
+        "fovFrom": 46, "fovTo": 43, "roll": 0.04, "shake": 1.4
       },
       "actors": [
         {
           "archetype": "ref_guy",
           "from": [-4.4, 0.52, -2.6], "to": [-4.4, 0.52, -2.6],
           "forward": [0.52, 0, 0.85],
-          "action": "idle", "actionAfter": "stagger_chest", "actionAtRel": 2.15,
+          "action": "idle", "actionAfter": "hands_up", "actionAtRel": 2.15,
           "expr": "neutral", "exprAfter": "shock", "exprAtRel": 2.15
         }
       ]
@@ -62,16 +64,17 @@
       "label": "Hat On Fire",
       "highlight": "fire",
       "mood": "fear",
+      "showScenePainting": false,
       "flashAtRel": 0.04,
       "camera": {
-        "from": [-1.6, 5.5, 1.1], "to": [-1.0, 5.3, 0.6],
-        "lookFrom": [-1.3, 5.0, -2.2], "lookTo": [-1.3, 5.0, -2.2],
-        "fovFrom": 35, "fovTo": 31, "shake": 1.1
+        "from": [2.2, 5.3, 2.9], "to": [1.6, 5.2, 2.5],
+        "lookFrom": [-1.2, 4.5, -2.2], "lookTo": [-1.2, 4.5, -2.2],
+        "fovFrom": 40, "fovTo": 36, "shake": 1.0
       },
       "actors": [
         {
           "archetype": "ref_guy",
-          "from": [-1.3, 0, -2.2], "to": [-1.3, 0, -2.2],
+          "from": [-1.2, 0, -2.2], "to": [-1.2, 0, -2.2],
           "forward": [0.15, 0, 0.99],
           "prevAction": "idle", "action": "hands_up", "blendDur": 0.28,
           "expr": "shock"
@@ -85,10 +88,11 @@
       "label": "Six More · Truck, Field, Yard",
       "highlight": "yard",
       "mood": "neutral",
+      "showScenePainting": false,
       "camera": {
-        "from": [-1.5, 4.6, 2.8], "to": [-2.8, 4.4, 2.0],
-        "lookFrom": [-7.6, 3.8, -3.8], "lookTo": [-3.8, 3.6, -2.2],
-        "fovFrom": 47, "fovTo": 44, "shake": 0.7
+        "from": [-1.4, 4.6, 3.0], "to": [-2.8, 4.4, 2.2],
+        "lookFrom": [-7.4, 3.7, -3.6], "lookTo": [-4.2, 3.5, -2.4],
+        "fovFrom": 47, "fovTo": 45, "shake": 0.6
       },
       "actors": [
         {
@@ -107,9 +111,10 @@
       "label": "The Doctors · No Reason",
       "highlight": "reason",
       "mood": "neutral",
+      "showScenePainting": false,
       "camera": {
-        "from": [-3.6, 5.2, 5.4], "to": [-1.8, 4.9, 4.2],
-        "lookFrom": [0.2, 3.9, -1.4], "lookTo": [0.3, 4.0, -1.6],
+        "from": [-3.4, 5.2, 5.6], "to": [-1.8, 4.9, 4.4],
+        "lookFrom": [0.2, 3.8, -1.6], "lookTo": [0.3, 3.9, -1.8],
         "fovFrom": 46, "fovTo": 43
       },
       "actors": [
@@ -117,7 +122,7 @@
           "archetype": "ref_guy",
           "from": [-1.4, 0, -2.3], "to": [-1.4, 0, -2.3],
           "forward": [0.32, 0, 0.95],
-          "action": "sit_chair", "expr": "sad"
+          "action": "idle", "expr": "sad"
         },
         {
           "archetype": "expert",
@@ -135,12 +140,13 @@
       "label": "Strike Seven · Fishing",
       "highlight": "fish",
       "mood": "fear",
+      "showScenePainting": false,
       "speedLines": true,
       "flashAtRel": 0.28,
       "camera": {
-        "from": [-2.6, 4.3, 1.9], "to": [-3.3, 3.6, 1.1],
-        "lookFrom": [-4.6, 2.8, -3.0], "lookTo": [-4.6, 2.5, -3.0],
-        "fovFrom": 44, "fovTo": 38, "shake": 1.6
+        "from": [-2.4, 4.6, 3.4], "to": [-3.0, 4.0, 2.6],
+        "lookFrom": [-4.6, 2.6, -3.0], "lookTo": [-4.6, 2.4, -3.0],
+        "fovFrom": 50, "fovTo": 46, "shake": 1.5
       },
       "actors": [
         {
@@ -159,10 +165,11 @@
       "label": "Seven Strikes · One Man",
       "highlight": "finished",
       "mood": "fear",
+      "showScenePainting": false,
       "camera": {
-        "from": [-1.2, 4.4, 3.2], "to": [-2.2, 4.7, 2.2],
-        "lookFrom": [-4.0, 3.7, -2.6], "lookTo": [-4.0, 3.6, -2.6],
-        "fovFrom": 45, "fovTo": 41, "roll": -0.035
+        "from": [-1.2, 4.4, 3.2], "to": [-2.2, 4.6, 2.4],
+        "lookFrom": [-4.0, 3.4, -2.6], "lookTo": [-4.0, 3.3, -2.6],
+        "fovFrom": 46, "fovTo": 43, "roll": -0.03
       },
       "actors": [
         {
@@ -181,18 +188,19 @@
       "label": "The Record Nobody Wants",
       "highlight": "record",
       "mood": "positive",
+      "showScenePainting": false,
       "splashStartRel": 0.25,
       "camera": {
-        "from": [-2.9, 4.6, 2.7], "to": [0.7, 4.7, 2.0],
-        "lookFrom": [-1.2, 4.0, -2.1], "lookTo": [-1.2, 4.1, -2.1],
-        "fovFrom": 47, "fovTo": 43
+        "from": [2.4, 5.0, 3.2], "to": [0.9, 4.9, 2.6],
+        "lookFrom": [-1.2, 4.2, -2.1], "lookTo": [-1.2, 4.2, -2.1],
+        "fovFrom": 46, "fovTo": 43
       },
       "actors": [
         {
           "archetype": "ref_guy",
           "from": [-1.2, 0, -2.1], "to": [-1.2, 0, -2.1],
           "forward": [0.25, 0, 0.97],
-          "prevAction": "hands_up", "action": "point_desk", "blendDur": 0.35,
+          "prevAction": "hands_up", "action": "cheer", "blendDur": 0.35,
           "expr": "happy"
         }
       ]

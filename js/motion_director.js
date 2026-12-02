@@ -197,39 +197,44 @@
     return [c[0], c[1] + 2.9, c[2]];   // chest height, not feet
   }
 
-  function frameShot(k, total, A, B, LA, LB, fA, fB, S, beatSpan) {
+  function frameShot(k, total, A, B, LA, LB, fA, fB, S) {
     var t0 = k / total, t1 = (k + 1) / total;
     var base0 = lerp3(A, B, t0), base1 = lerp3(A, B, t1);
     var look0 = lerp3(LA, LB, t0), look1 = lerp3(LA, LB, t1);
     var fov0 = lerp(fA, fB, t0), fov1 = lerp(fA, fB, t1);
-    var variant = total === 1 ? 0 : (k % 3);
-    var mid = lerp3(base0, base1, 0.5);
-    var viewDir = norm(sub(look1, mid));
-    var side = norm([-viewDir[2], 0, viewDir[0]]);   // horizontal perpendicular
-    var out;
+    if (!S) return { from: base0, to: base1, lookFrom: look0, lookTo: look1, fovFrom: fov0, fovTo: fov1 };
 
-    if (variant === 0) {
-      out = { from: base0, to: base1, lookFrom: look0, lookTo: look1, fovFrom: fov0, fovTo: fov1 };
-    } else if (variant === 1) {
-      // INSERT / TIGHT REVEAL — drop in close on the subject, slightly above
-      var tight = S ? add(S, scale(sub(mid, S), 0.42)) : add(mid, [0, 0, 0]);
-      out = {
-        from: add(tight, [0, 0.45, 0]),
-        to: add(tight, [0, 0.18, 0]),
-        lookFrom: S || look0, lookTo: S || look1,
-        fovFrom: Math.max(26, fov1 - 5), fovTo: Math.max(25, fov1 - 8)
-      };
-    } else {
-      // COUNTER / LOW HERO — opposite side, low angle, parallax drift
-      var sgn = (k % 2 === 0) ? 1 : -1;
-      out = {
-        from: add(add(base0, scale(side, sgn * 1.15)), [0, -0.35, 0]),
-        to: add(add(mid, scale(side, sgn * 0.55)), [0, -0.15, 0]),
-        lookFrom: S || look0, lookTo: S || look1,
-        fovFrom: Math.max(24, fov1 - 2), fovTo: Math.max(23, fov1 - 4)
-      };
+    // Orbit the subject at the AUTHORED distance. Varying the angle (not the
+    // distance) gives real cut variety without ever cropping the head, diving
+    // into a prop, or turning a full-body shot into an unusable extreme close-up.
+    var mid = lerp3(base0, base1, 0.5);
+    var radius = Math.max(3.6, dist(mid, S));
+    var flat = Math.hypot(mid[0] - S[0], mid[2] - S[2]) || 1;
+    var azim = Math.atan2(mid[0] - S[0], mid[2] - S[2]);
+    var elev = Math.atan2(mid[1] - S[1], flat);
+    var variant = total === 1 ? 0 : (k % 3);
+    var az = azim, el = elev, fovAdj = 0;
+
+    if (variant === 0) {            // authored angle, gentle push
+      return { from: base0, to: base1, lookFrom: S, lookTo: S, fovFrom: fov0, fovTo: fov1 };
+    } else if (variant === 1) {     // orbit right, a touch higher
+      az = azim + 0.40; el = elev + 0.10; fovAdj = -1.5;
+    } else {                        // orbit left, low hero angle
+      az = azim - 0.40; el = elev - 0.14; fovAdj = 1.0;
     }
-    return out;
+    el = clamp(el, -0.12, 0.85);
+    var cam = [
+      S[0] + Math.sin(az) * Math.cos(el) * radius,
+      S[1] + Math.sin(el) * radius,
+      S[2] + Math.cos(az) * Math.cos(el) * radius
+    ];
+    // never static inside a shot: a slow 0.35u push toward the subject
+    var toCam = [
+      cam[0] + (S[0] - cam[0]) * 0.055,
+      cam[1] + (S[1] - cam[1]) * 0.03,
+      cam[2] + (S[2] - cam[2]) * 0.055
+    ];
+    return { from: cam, to: toCam, lookFrom: S, lookTo: S, fovFrom: fov1 + fovAdj + 1, fovTo: fov1 + fovAdj };
   }
 
   function buildShots(beat, cfg) {
@@ -291,7 +296,7 @@
     }
     var out = [];
     for (var i = 0; i < bounds.length - 1; i++) {
-      var fr = frameShot(i, bounds.length - 1, A, B, LA, LB, fA, fB, S, D);
+      var fr = frameShot(i, bounds.length - 1, A, B, LA, LB, fA, fB, S);
       fr.start = bounds[i]; fr.end = bounds[i + 1]; fr.snap = true;
       out.push(fr);
     }

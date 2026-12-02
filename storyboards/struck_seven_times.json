@@ -64,18 +64,18 @@
       ],
       "camera": {
         "from": [
-          -0.4,
-          4.7,
-          1.3
+          1.9,
+          5.2,
+          3
         ],
         "to": [
-          -0.2,
-          4.8,
-          0.7
+          1.5,
+          5.1,
+          2.6
         ],
         "lookFrom": [
           -1.2,
-          4.3,
+          4.4,
           -2.2
         ],
         "lookTo": [
@@ -83,10 +83,11 @@
           4.4,
           -2.2
         ],
-        "fovFrom": 36,
-        "fovTo": 31,
+        "fovFrom": 42,
+        "fovTo": 38,
         "shake": 0.9
       },
+      "showScenePainting": false,
       "actors": [
         {
           "archetype": "ref_guy",
@@ -106,9 +107,11 @@
             0.99
           ],
           "action": "idle",
-          "actionAfter": "stagger_chest",
+          "actionAfter": "hands_up",
           "expr": "neutral",
-          "actionAt": 1.85,
+          "exprAfter": "shock",
+          "actionAt": 1.8,
+          "exprAt": 1.8,
           "speaks": false
         }
       ]
@@ -190,17 +193,17 @@
       "camera": {
         "from": [
           -1,
-          5,
-          3
+          4.8,
+          3.2
         ],
         "to": [
-          -2,
-          4.2,
-          1.6
+          -2.2,
+          4.3,
+          2.2
         ],
         "lookFrom": [
           -4.4,
-          3.6,
+          3.5,
           -2.6
         ],
         "lookTo": [
@@ -208,12 +211,13 @@
           3.4,
           -2.6
         ],
-        "fovFrom": 47,
-        "fovTo": 41,
-        "roll": 0.05,
-        "shake": 1.5
+        "fovFrom": 46,
+        "fovTo": 43,
+        "roll": 0.04,
+        "shake": 1.4
       },
       "speedLines": true,
+      "showScenePainting": false,
       "flashAt": 2.933,
       "actors": [
         {
@@ -234,7 +238,7 @@
             0.85
           ],
           "action": "idle",
-          "actionAfter": "stagger_chest",
+          "actionAfter": "hands_up",
           "expr": "neutral",
           "exprAfter": "shock",
           "actionAt": 5.023,
@@ -319,40 +323,41 @@
       ],
       "camera": {
         "from": [
-          -1.6,
-          5.5,
-          1.1
+          2.2,
+          5.3,
+          2.9
         ],
         "to": [
-          -1,
-          5.3,
-          0.6
+          1.6,
+          5.2,
+          2.5
         ],
         "lookFrom": [
-          -1.3,
-          5,
+          -1.2,
+          4.5,
           -2.2
         ],
         "lookTo": [
-          -1.3,
-          5,
+          -1.2,
+          4.5,
           -2.2
         ],
-        "fovFrom": 35,
-        "fovTo": 31,
-        "shake": 1.1
+        "fovFrom": 40,
+        "fovTo": 36,
+        "shake": 1
       },
+      "showScenePainting": false,
       "flashAt": 7.693,
       "actors": [
         {
           "archetype": "ref_guy",
           "from": [
-            -1.3,
+            -1.2,
             0,
             -2.2
           ],
           "to": [
-            -1.3,
+            -1.2,
             0,
             -2.2
           ],
@@ -445,29 +450,30 @@
       ],
       "camera": {
         "from": [
-          -1.5,
+          -1.4,
           4.6,
-          2.8
+          3
         ],
         "to": [
           -2.8,
           4.4,
-          2
+          2.2
         ],
         "lookFrom": [
-          -7.6,
-          3.8,
-          -3.8
+          -7.4,
+          3.7,
+          -3.6
         ],
         "lookTo": [
-          -3.8,
-          3.6,
-          -2.2
+          -4.2,
+          3.5,
+          -2.4
         ],
         "fovFrom": 47,
-        "fovTo": 44,
-        "shake": 0.7
+        "fovTo": 45,
+        "shake": 0.6
       },
+      "showScenePainting": false,
       "actors": [
         {
           "archetype": "ref_guy",
@@ -555,28 +561,29 @@
       ],
       "camera": {
         "from": [
-          -3.6,
+          -3.4,
           5.2,
-          5.4
+          5.6
         ],
         "to": [
           -1.8,
           4.9,
-          4.2
+          4.4
         ],
         "lookFrom": [
           0.2,
-          3.9,
-          -1.4
+          3.8,
+          -1.6
         ],
         "lookTo": [
           0.3,
-          4,
-          -1.6
+          3.9,
+          -1.8
         ],
         "fovFrom": 46,
         "fovTo": 43
       },
+      "showScenePainting": false,
       "actors": [
         {
           "archetype": "ref_guy",
@@ -595,7 +602,7 @@
             0,
             0.95
           ],
-          "action": "sit_chair",
+          "action": "idle",
           "expr": "sad",
           "speaks": false
         },
@@ -695,30 +702,31 @@
       ],
       "camera": {
         "from": [
-          -2.6,
-          4.3,
-          1.9
+          -2.4,
+          4.6,
+          3.4
         ],
         "to": [
-          -3.3,
-          3.6,
-          1.1
+          -3,
+          4,
+          2.6
         ],
         "lookFrom": [
           -4.6,
-          2.8,
+          2.6,
           -3
         ],
         "lookTo": [
           -4.6,
-          2.5,
+          2.4,
           -3
         ],
-        "fovFrom": 44,
-        "fovTo": 38,
-        "shake": 1.6
+        "fovFrom": 50,
+        "fovTo": 46,
+        "shake": 1.5
       },
       "speedLines": true,
+      "showScenePainting": false,
       "flashAt": 20.498,
       "actors": [
         {
@@ -813,23 +821,24 @@
         ],
         "to": [
           -2.2,
-          4.7,
-          2.2
+          4.6,
+          2.4
         ],
         "lookFrom": [
           -4,
-          3.7,
+          3.4,
           -2.6
         ],
         "lookTo": [
           -4,
-          3.6,
+          3.3,
           -2.6
         ],
-        "fovFrom": 45,
-        "fovTo": 41,
-        "roll": -0.035
+        "fovFrom": 46,
+        "fovTo": 43,
+        "roll": -0.03
       },
+      "showScenePainting": false,
       "actors": [
         {
           "archetype": "ref_guy",
@@ -942,28 +951,29 @@
       ],
       "camera": {
         "from": [
-          -2.9,
-          4.6,
-          2.7
+          2.4,
+          5,
+          3.2
         ],
         "to": [
-          0.7,
-          4.7,
-          2
+          0.9,
+          4.9,
+          2.6
         ],
         "lookFrom": [
           -1.2,
-          4,
+          4.2,
           -2.1
         ],
         "lookTo": [
           -1.2,
-          4.1,
+          4.2,
           -2.1
         ],
-        "fovFrom": 47,
+        "fovFrom": 46,
         "fovTo": 43
       },
+      "showScenePainting": false,
       "splashStart": 29.845,
       "actors": [
         {
@@ -984,7 +994,7 @@
             0.97
           ],
           "prevAction": "hands_up",
-          "action": "point_desk",
+          "action": "cheer",
           "blendDur": 0.35,
           "expr": "happy",
           "speaks": false
