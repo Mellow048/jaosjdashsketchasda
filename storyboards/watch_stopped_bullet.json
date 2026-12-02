@@ -73,7 +73,7 @@
           -1.7
         ],
         "fovFrom": 44,
-        "fovTo": 39
+        "fovTo": 40
       },
       "actors": [
         {
@@ -100,10 +100,11 @@
     },
     {
       "start": 1.55,
-      "end": 3.25,
+      "end": 3.3,
       "scene": "atelier",
       "atelierProp": "watch",
-      "label": "Pocketing the Gold Watch",
+      "atelierWatchHideAt": 1.55,
+      "label": "Slips Watch Into Coat Pocket",
       "wordTimings": [
         {
           "word": "detective",
@@ -141,27 +142,27 @@
       "colorProgress": 0.0,
       "camera": {
         "from": [
-          -3.9,
-          4.0,
-          2.9
+          -3.6,
+          4.1,
+          2.8
         ],
         "to": [
           -2.6,
           4.3,
-          2.4
+          2.2
         ],
         "lookFrom": [
-          -1.3,
+          -1.4,
           4.1,
-          -1.8
+          -2.1
         ],
         "lookTo": [
-          -1.2,
+          -1.4,
           4.1,
-          -1.8
+          -2.1
         ],
-        "fovFrom": 45,
-        "fovTo": 41
+        "fovFrom": 44,
+        "fovTo": 40
       },
       "actors": [
         {
@@ -177,39 +178,18 @@
             -2.3
           ],
           "forward": [
-            -0.52,
+            -0.45,
             0,
-            0.85
+            0.89
           ],
-          "prevAction": "inspect_table",
-          "action": "hold_watch",
-          "blendDur": 0.42,
-          "expr": "neutral"
-        },
-        {
-          "archetype": "artist",
-          "from": [
-            5.2,
-            0,
-            -4.6
-          ],
-          "to": [
-            5.2,
-            0,
-            -4.6
-          ],
-          "forward": [
-            -0.4,
-            0,
-            0.92
-          ],
-          "action": "idle",
+          "action": "tuck_watch",
+          "coatWatch": true,
           "expr": "neutral"
         }
       ]
     },
     {
-      "start": 3.25,
+      "start": 3.3,
       "end": 5.3,
       "scene": "atelier",
       "label": "Stepping Into 1944 London",
@@ -294,9 +274,8 @@
             0,
             0.52
           ],
-          "prevAction": "hold_watch",
-          "action": "walk_hold",
-          "blendDur": 0.35,
+          "action": "walk",
+          "coatWatch": true,
           "expr": "neutral"
         }
       ]
@@ -305,7 +284,7 @@
       "start": 5.3,
       "end": 7.55,
       "scene": "street",
-      "label": "London \u00b7 Gunfire Erupts",
+      "label": "Alley Ambush \u00b7 Shooter Fires!",
       "wordTimings": [
         {
           "word": "Suddenly,",
@@ -326,102 +305,79 @@
       "highlight": "gunfire",
       "mood": "fear",
       "colorProgress": 0.0,
-      "flashAt": 6.38,
+      "speedLines": true,
+      "muzzleAt": 6.22,
+      "muzzleScreen": [
+        0.64,
+        0.44
+      ],
+      "flashAt": 6.22,
       "camera": {
         "from": [
-          -1.2,
-          7.6,
-          4.8
+          -6.2,
+          4.2,
+          -1.8
         ],
         "to": [
-          -3.4,
-          5.1,
-          2.4
+          -7.0,
+          4.3,
+          -2.5
         ],
         "lookFrom": [
-          -7.4,
+          -9.6,
           4.1,
-          -4.4
+          -7.2
         ],
         "lookTo": [
-          -6.8,
-          4.2,
-          -4.2
+          -9.5,
+          4.15,
+          -7.1
         ],
-        "fovFrom": 48,
-        "fovTo": 44,
-        "shake": 1.35
+        "fovFrom": 44,
+        "fovTo": 39,
+        "roll": 0.06,
+        "shake": 1.5
       },
       "actors": [
         {
-          "archetype": "detective",
+          "archetype": "shooter",
           "from": [
-            -6.4,
+            -9.6,
             0.52,
-            -4.4
+            -7.2
           ],
           "to": [
-            -6.4,
+            -9.6,
             0.52,
-            -4.2
-          ],
-          "forward": [
-            -0.55,
-            0,
-            0.84
-          ],
-          "action": "walk",
-          "actionAt": 6.22,
-          "actionAfter": "hands_up",
-          "blendDur": 0.28,
-          "expr": "neutral",
-          "exprAt": 6.18,
-          "exprAfter": "shock"
-        },
-        {
-          "archetype": "vendor",
-          "from": [
-            -9.1,
-            0.52,
-            -4.8
-          ],
-          "to": [
-            -9.3,
-            0.52,
-            -5.0
+            -7.2
           ],
           "forward": [
             0.68,
             0,
             0.73
           ],
-          "action": "idle",
-          "actionAt": 6.22,
-          "actionAfter": "hands_up",
-          "expr": "neutral",
-          "exprAt": 6.2,
-          "exprAfter": "shock"
+          "action": "aim_pistol",
+          "expr": "angry_vein"
         },
         {
-          "archetype": "uncle",
+          "archetype": "detective",
           "from": [
-            -4.8,
+            -4.4,
             0.52,
-            -8.8
+            -2.6
           ],
           "to": [
             -4.4,
             0.52,
-            -9.8
+            -2.6
           ],
           "forward": [
-            0.4,
+            -0.62,
             0,
-            0.92
+            0.78
           ],
           "action": "walk",
-          "actionAt": 6.3,
-          "actionAfter": "run",
+          "coatWatch": true,
           "expr": "shock"
         }
       ]
@@ -430,7 +386,7 @@
       "start": 7.55,
       "end": 9.75,
       "scene": "street",
-      "label": "Crowd Bolts for Cover",
+      "label": "Crowd Bolts Forward for Cover",
       "wordTimings": [
         {
           "word": "and",
@@ -461,26 +417,27 @@
       "highlight": "bolted",
       "mood": "fear",
       "colorProgress": 0.0,
+      "speedLines": true,
       "camera": {
         "from": [
-          -10.4,
-          4.1,
-          2.8
+          -3.2,
+          5.2,
+          3.8
         ],
         "to": [
-          -4.8,
-          4.4,
-          1.8
+          -4.6,
+          4.8,
+          2.8
         ],
         "lookFrom": [
-          -7.4,
-          3.8,
-          -4.8
+          -6.2,
+          3.6,
+          -5.2
         ],
         "lookTo": [
-          -6.6,
-          3.9,
-          -4.2
+          -5.2,
+          3.7,
+          -4.6
         ],
         "fovFrom": 50,
         "fovTo": 46,
@@ -488,43 +445,21 @@
       },
       "actors": [
         {
-          "archetype": "detective",
-          "from": [
-            -6.4,
-            0.52,
-            -4.2
-          ],
-          "to": [
-            -6.4,
-            0.52,
-            -4.2
-          ],
-          "forward": [
-            0.55,
-            0,
-            0.84
-          ],
-          "prevAction": "hands_up",
-          "action": "crouch_reach",
-          "blendDur": 0.35,
-          "expr": "shock"
-        },
-        {
           "archetype": "vendor",
           "from": [
-            -9.2,
+            -6.4,
             0.52,
-            -5.0
+            -5.6
           ],
           "to": [
-            -10.2,
+            -0.8,
             0.52,
-            -10.8
+            -2.2
           ],
           "forward": [
-            0.45,
+            0.85,
             0,
-            0.89
+            0.52
           ],
           "action": "run",
           "expr": "shock"
@@ -534,19 +469,60 @@
           "from": [
             -5.2,
             0.52,
-            -5.6
+            -6.4
           ],
           "to": [
-            -4.6,
+            1.8,
             0.52,
-            -11.4
+            -2.4
           ],
           "forward": [
-            0.45,
+            0.87,
             0,
-            0.89
+            0.49
           ],
           "action": "run",
+          "expr": "shock"
+        },
+        {
+          "archetype": "shooter",
+          "from": [
+            -9.6,
+            0.52,
+            -7.2
+          ],
+          "to": [
+            -9.6,
+            0.52,
+            -7.2
+          ],
+          "forward": [
+            0.68,
+            0,
+            0.73
+          ],
+          "action": "aim_pistol",
+          "expr": "angry_vein"
+        },
+        {
+          "archetype": "detective",
+          "from": [
+            -4.4,
+            0.52,
+            -2.6
+          ],
+          "to": [
+            -4.4,
+            0.52,
+            -2.6
+          ],
+          "forward": [
+            -0.55,
+            0,
+            0.84
+          ],
+          "action": "hands_up",
+          "coatWatch": true,
           "expr": "shock"
         }
       ]
@@ -555,7 +531,7 @@
       "start": 9.75,
       "end": 11.65,
       "scene": "street",
-      "label": "Direct Hit \u00b7 Struck in Chest",
+      "label": "Bullet Strikes Chest Pocket!",
       "wordTimings": [
         {
           "word": "One",
@@ -586,63 +562,99 @@
       "highlight": "chest,",
       "mood": "fear",
       "colorProgress": 0.0,
-      "flashAt": 10.2,
-      "camera": {
+      "speedLines": true,
+      "bulletImpactAt": 10.35,
+      "flashAt": 10.35,
+      "bulletFlight": {
         "from": [
-          -2.2,
-          3.9,
-          1.6
+          -8.4,
+          4.05,
+          -6.2
         ],
         "to": [
-          -2.9,
-          4.2,
-          0.8
+          -4.4,
+          3.85,
+          -2.6
+        ],
+        "start": 9.8,
+        "end": 10.35
+      },
+      "camera": {
+        "from": [
+          -1.2,
+          4.3,
+          2.2
+        ],
+        "to": [
+          -1.8,
+          3.8,
+          1.4
         ],
         "lookFrom": [
-          -6.4,
-          4.2,
-          -4.2
+          -4.6,
+          3.9,
+          -2.8
         ],
         "lookTo": [
-          -6.4,
-          4.3,
-          -4.2
+          -4.4,
+          3.3,
+          -2.6
         ],
-        "fovFrom": 43,
-        "fovTo": 39,
-        "roll": -0.06,
-        "shake": 1.5
+        "fovFrom": 44,
+        "fovTo": 40,
+        "roll": -0.05,
+        "shake": 1.6
       },
       "actors": [
         {
           "archetype": "detective",
           "from": [
-            -6.4,
+            -4.4,
             0.52,
-            -4.2
+            -2.6
           ],
           "to": [
-            -6.4,
+            -4.4,
             0.52,
-            -4.2
+            -2.6
           ],
           "forward": [
-            -0.58,
+            0.55,
             0,
-            0.81
+            0.84
           ],
-          "prevAction": "crouch_reach",
-          "action": "stagger_chest",
-          "blendDur": 0.3,
+          "action": "kneel_impact",
+          "coatWatch": true,
+          "coatHole": true,
           "expr": "shock"
+        },
+        {
+          "archetype": "shooter",
+          "from": [
+            -9.6,
+            0.52,
+            -7.2
+          ],
+          "to": [
+            -9.6,
+            0.52,
+            -7.2
+          ],
+          "forward": [
+            0.68,
+            0,
+            0.73
+          ],
+          "action": "aim_pistol",
+          "expr": "angry_vein"
         }
       ]
     },
     {
       "start": 11.65,
-      "end": 14.3,
+      "end": 14.35,
       "scene": "street",
-      "label": "Color Splash \u00b7 Shattered Gold Watch!",
+      "label": "Pulls Watch Out \u00b7 Color Splash!",
       "wordTimings": [
         {
           "word": "until",
@@ -690,24 +702,24 @@
       "splashStart": 12.82,
       "camera": {
         "from": [
-          -9.6,
-          4.2,
-          1.8
-        ],
-        "to": [
-          -8.0,
-          4.4,
+          -7.4,
+          3.5,
           1.4
         ],
-        "lookFrom": [
+        "to": [
           -6.4,
-          4.2,
-          -4.2
+          3.7,
+          0.9
+        ],
+        "lookFrom": [
+          -4.4,
+          3.3,
+          -2.6
         ],
         "lookTo": [
-          -6.4,
-          4.3,
-          -4.2
+          -4.4,
+          3.4,
+          -2.6
         ],
         "fovFrom": 43,
         "fovTo": 39
@@ -716,35 +728,34 @@
         {
           "archetype": "detective",
           "from": [
-            -6.4,
+            -4.4,
             0.52,
-            -4.2
+            -2.6
           ],
           "to": [
-            -6.4,
+            -4.4,
             0.52,
-            -4.2
+            -2.6
           ],
           "forward": [
-            -0.32,
+            -0.48,
             0,
-            0.95
+            0.88
           ],
-          "action": "stagger_chest",
-          "actionAt": 11.95,
-          "actionAfter": "hold_watch",
-          "blendDur": 0.45,
+          "action": "pull_watch",
+          "coatWatch": true,
+          "coatHole": true,
           "expr": "sad",
-          "exprAt": 12.75,
+          "exprAt": 12.7,
           "exprAfter": "shock"
         }
       ]
     },
     {
-      "start": 14.3,
+      "start": 14.35,
       "end": 17.15,
       "scene": "street",
-      "label": "Sunlit 3D Watch \u00b7 Stopped Cold",
+      "label": "Brass Case Stopped the Slug \u00b7 Police Charge!",
       "wordTimings": [
         {
           "word": "The",
@@ -802,70 +813,93 @@
       "colorProgress": 1.0,
       "camera": {
         "from": [
-          -2.6,
-          4.4,
-          1.4
+          -1.4,
+          4.2,
+          2.2
         ],
         "to": [
-          -3.8,
-          4.5,
-          1.1
+          -2.4,
+          4.4,
+          1.8
         ],
         "lookFrom": [
-          -6.9,
-          4.2,
-          -4.3
+          -5.2,
+          3.9,
+          -3.4
         ],
         "lookTo": [
-          -6.9,
-          4.3,
-          -4.3
+          -5.4,
+          4.0,
+          -3.6
         ],
-        "fovFrom": 42,
-        "fovTo": 38
+        "fovFrom": 46,
+        "fovTo": 43
       },
       "actors": [
         {
           "archetype": "detective",
           "from": [
-            -6.4,
+            -4.4,
             0.52,
-            -4.2
+            -2.6
           ],
           "to": [
-            -6.4,
+            -4.4,
             0.52,
-            -4.2
+            -2.6
           ],
           "forward": [
-            -0.55,
+            0.48,
             0,
-            0.84
+            0.88
           ],
+          "prevAction": "pull_watch",
           "action": "hold_watch",
+          "blendDur": 0.35,
+          "coatHole": true,
           "expr": "shock",
           "exprAt": 16.0,
           "exprAfter": "happy"
         },
         {
-          "archetype": "vendor",
+          "archetype": "shooter",
           "from": [
-            -8.9,
+            -9.6,
             0.52,
-            -4.8
+            -7.2
           ],
           "to": [
-            -8.9,
+            -10.4,
             0.52,
-            -4.8
+            -7.8
           ],
           "forward": [
             0.68,
             0,
             0.73
           ],
-          "action": "admire_painting",
+          "action": "hands_up",
           "expr": "shock"
+        },
+        {
+          "archetype": "police_chief",
+          "from": [
+            -1.8,
+            0.52,
+            -10.8
+          ],
+          "to": [
+            -8.2,
+            0.52,
+            -7.2
+          ],
+          "forward": [
+            -0.88,
+            0,
+            0.48
+          ],
+          "action": "run",
+          "expr": "angry_vein"
         }
       ]
     },
@@ -873,7 +907,7 @@
       "start": 17.15,
       "end": 19.65,
       "scene": "street",
-      "label": "Saved by Millimeters",
+      "label": "Saved by Millimeters \u00b7 Shooter Caught",
       "wordTimings": [
         {
           "word": "saving",
@@ -906,24 +940,24 @@
       "colorProgress": 1.0,
       "camera": {
         "from": [
-          -9.6,
-          3.8,
+          -2.0,
+          4.4,
           2.6
         ],
         "to": [
-          -3.6,
-          4.4,
-          2.4
+          -3.0,
+          4.5,
+          2.2
         ],
         "lookFrom": [
-          -7.0,
+          -5.6,
           4.0,
-          -4.4
+          -3.8
         ],
         "lookTo": [
-          -6.9,
-          4.1,
-          -4.4
+          -5.8,
+          4.0,
+          -4.0
         ],
         "fovFrom": 48,
         "fovTo": 45
@@ -932,62 +966,63 @@
         {
           "archetype": "detective",
           "from": [
-            -6.4,
+            -4.4,
             0.52,
-            -4.2
+            -2.6
           ],
           "to": [
-            -6.4,
+            -4.4,
             0.52,
-            -4.2
+            -2.6
           ],
           "forward": [
-            -0.48,
+            0.45,
             0,
-            0.88
+            0.89
           ],
           "action": "hold_watch",
+          "coatHole": true,
           "expr": "happy"
         },
         {
-          "archetype": "vendor",
+          "archetype": "police_chief",
           "from": [
-            -9.0,
+            -8.2,
             0.52,
-            -4.8
+            -7.2
           ],
           "to": [
-            -9.0,
+            -8.8,
             0.52,
-            -4.8
+            -7.2
+          ],
+          "forward": [
+            0.62,
+            0,
+            0.78
+          ],
+          "action": "idle",
+          "expr": "angry_vein"
+        },
+        {
+          "archetype": "shooter",
+          "from": [
+            -10.4,
+            0.52,
+            -7.8
+          ],
+          "to": [
+            -10.4,
+            0.52,
+            -7.8
           ],
           "forward": [
             0.68,
             0,
             0.73
           ],
-          "action": "cheer",
-          "expr": "happy"
-        },
-        {
-          "archetype": "aunt_young",
-          "from": [
-            -4.8,
-            0.52,
-            -5.8
-          ],
-          "to": [
-            -5.0,
-            0.52,
-            -5.4
-          ],
-          "forward": [
-            -0.4,
-            0,
-            0.92
-          ],
-          "action": "cheer",
-          "expr": "happy"
+          "action": "hands_up",
+          "expr": "angry_steam"
         }
       ]
     },

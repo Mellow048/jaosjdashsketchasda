@@ -500,7 +500,25 @@
     if (activeMeta.wallPainting) activeMeta.wallPainting.visible = beat.showScenePainting !== false;
     if (activeMeta.paintingGroup) activeMeta.paintingGroup.visible = Boolean(beat.showScenePainting);
     if (activeMeta.newspaperWrap) activeMeta.newspaperWrap.visible = Boolean(beat.showScenePainting);
-    if (activeMeta.atelierWatchGroup) activeMeta.atelierWatchGroup.visible = Boolean(beat.atelierProp === 'watch' || sb.atelierProp === 'watch');
+    if (activeMeta.atelierWatchGroup) {
+      const showAw = Boolean(beat.atelierProp === 'watch' || sb.atelierProp === 'watch');
+      activeMeta.atelierWatchGroup.visible = showAw && (beat.atelierWatchHideAt === undefined || wrapped < beat.atelierWatchHideAt);
+    }
+    if (activeMeta.flyingBullet) {
+      const bf = beat.bulletFlight;
+      if (bf && wrapped >= bf.start && wrapped <= bf.end) {
+        const bp = Math.max(0, Math.min(1, (wrapped - bf.start) / Math.max(0.01, bf.end - bf.start)));
+        const inv = 1 / 1.85;
+        const bx = lerp(bf.from[0], bf.to[0], bp);
+        const by = lerp(bf.from[1], bf.to[1], bp);
+        const bz = lerp(bf.from[2], bf.to[2], bp);
+        activeMeta.flyingBullet.visible = true;
+        activeMeta.flyingBullet.position.set(bx * inv, by * inv, bz * inv);
+        activeMeta.flyingBullet.lookAt(bf.to[0], bf.to[1], bf.to[2]);
+      } else {
+        activeMeta.flyingBullet.visible = false;
+      }
+    }
     if (activeMeta.labWatchGroup && activeMeta.labPainting) {
       const useWatch = Boolean(beat.labProp === 'watch' || sb.labProp === 'watch');
       activeMeta.labWatchGroup.visible = useWatch;
@@ -580,6 +598,9 @@
       }
       a.update(camera, boilFrame, {
         time,
+        beatProgress: p,
+        coatWatch: Boolean(spec.coatWatch),
+        coatHole: Boolean(spec.coatHole),
         prevAction: prevAct,
         action: nextAct,
         blendWeight: blendW,
@@ -615,6 +636,84 @@
 
     const sceneSpec = (sb.scenes && sb.scenes[sceneId]) || {};
     renderEmotionFX(mood, colorProgress, splashAge, time, boilFrame, beat.fx || sceneSpec.fx || 'none');
+
+    if (fxCtx && fxCanvas) {
+      // 12-FPS hand-drawn boiling graphite border scribble effect
+      const W = fxCanvas.width, H = fxCanvas.height;
+      const scRng = createRNG(7701 + (boilFrame % 4) * 313);
+      fxCtx.save();
+      fxCtx.strokeStyle = colorProgress > 0.5 ? 'rgba(28, 28, 36, 0.14)' : 'rgba(22, 22, 28, 0.24)';
+      fxCtx.lineWidth = 1.4;
+      for (let i = 0; i < 28; i++) {
+        const side = i % 4;
+        const x = side < 2 ? scRng() * W : (side === 2 ? scRng() * 44 : W - scRng() * 44);
+        const y = side >= 2 ? scRng() * H : (side === 0 ? scRng() * 60 : H - scRng() * 60);
+        const len = 18 + scRng() * 34;
+        fxCtx.beginPath();
+        fxCtx.moveTo(x, y);
+        fxCtx.lineTo(x + (scRng() - 0.5) * len, y + (scRng() - 0.5) * len);
+        fxCtx.stroke();
+      }
+      if (beat.speedLines) {
+        const cx = W * 0.5, cy = H * 0.45;
+        fxCtx.strokeStyle = 'rgba(20, 20, 26, 0.36)';
+        fxCtx.lineWidth = 2.2;
+        for (let k = 0; k < 26; k++) {
+          const ang = (k / 26) * Math.PI * 2 + (boilFrame % 3) * 0.08;
+          const r0 = Math.min(W, H) * (0.34 + scRng() * 0.14);
+          const r1 = Math.max(W, H) * 0.78;
+          fxCtx.beginPath();
+          fxCtx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+          fxCtx.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+          fxCtx.stroke();
+        }
+      }
+      if (beat.muzzleAt !== undefined) {
+        const mAge = wrapped - beat.muzzleAt;
+        if (mAge >= 0 && mAge < 0.36) {
+          const mp = mAge / 0.36;
+          const mx = W * (beat.muzzleScreen ? beat.muzzleScreen[0] : 0.62);
+          const my = H * (beat.muzzleScreen ? beat.muzzleScreen[1] : 0.44);
+          if (mAge < 0.14) {
+            fxCtx.fillStyle = `rgba(255, 224, 110, ${(1 - mAge / 0.14) * 0.92})`;
+            fxCtx.strokeStyle = '#18181f'; fxCtx.lineWidth = 2.5;
+            fxCtx.beginPath();
+            for (let s = 0; s < 12; s++) {
+              const a = (s / 12) * Math.PI * 2;
+              const rr = s % 2 === 0 ? 78 * (1 - mAge * 2) : 24;
+              if (s === 0) fxCtx.moveTo(mx + Math.cos(a) * rr, my + Math.sin(a) * rr);
+              else fxCtx.lineTo(mx + Math.cos(a) * rr, my + Math.sin(a) * rr);
+            }
+            fxCtx.closePath(); fxCtx.fill(); fxCtx.stroke();
+          }
+          fxCtx.fillStyle = `rgba(220, 220, 226, ${(1 - mp) * 0.55})`;
+          for (let c = 0; c < 4; c++) {
+            const cr = (18 + c * 10) * (0.6 + mp);
+            fxCtx.beginPath();
+            fxCtx.arc(mx + c * 16 * mp, my - c * 14 * mp, cr, 0, Math.PI * 2);
+            fxCtx.fill();
+          }
+        }
+      }
+      if (beat.bulletImpactAt !== undefined) {
+        const iAge = wrapped - beat.bulletImpactAt;
+        if (iAge >= 0 && iAge < 0.34) {
+          const ip = iAge / 0.34;
+          const ix = W * 0.52, iy = H * 0.44;
+          fxCtx.strokeStyle = `rgba(255, 196, 56, ${1 - ip})`;
+          fxCtx.lineWidth = 4;
+          for (let r = 0; r < 10; r++) {
+            const a = (r / 10) * Math.PI * 2 + 0.2;
+            const r0 = 14 + ip * 28, r1 = 44 + ip * 92;
+            fxCtx.beginPath();
+            fxCtx.moveTo(ix + Math.cos(a) * r0, iy + Math.sin(a) * r0);
+            fxCtx.lineTo(ix + Math.cos(a) * r1, iy + Math.sin(a) * r1);
+            fxCtx.stroke();
+          }
+        }
+      }
+      fxCtx.restore();
+    }
 
     if (beat.flashAt !== undefined && fxCtx && fxCanvas) {
       const fAge = wrapped - beat.flashAt;

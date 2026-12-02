@@ -18,17 +18,23 @@
     const c = document.createElement('canvas'); c.width = 256; c.height = 256;
     const ctx = c.getContext('2d'); const rng = createRNG(4049);
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 48; i++) {
       const x = rng() * 256, y = rng() * 256, r = 18 + rng() * 44;
       const g = ctx.createRadialGradient(x, y, 2, x, y, r);
-      const s = 228 + Math.floor(rng() * 20);
-      g.addColorStop(0, `rgba(${s},${s - 2},${s - 5},0.22)`); g.addColorStop(1, 'rgba(255,255,255,0)');
+      const s = 220 + Math.floor(rng() * 24);
+      g.addColorStop(0, `rgba(${s},${s - 3},${s - 6},0.28)`); g.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
-    ctx.strokeStyle = 'rgba(38, 38, 45, 0.09)'; ctx.lineWidth = 1.0;
-    for (let i = 0; i < 150; i++) {
-      const x = rng() * 256, y = rng() * 256, l = 14 + rng() * 30;
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + l * 0.7, y + l * 0.7); ctx.stroke();
+    // Layered diagonal pencil cross-hatching
+    ctx.strokeStyle = 'rgba(28, 28, 34, 0.16)'; ctx.lineWidth = 1.1;
+    for (let i = 0; i < 240; i++) {
+      const x = rng() * 256, y = rng() * 256, l = 16 + rng() * 36;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + l * 0.72, y + l * 0.68); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(28, 28, 34, 0.09)';
+    for (let i = 0; i < 120; i++) {
+      const x = rng() * 256, y = rng() * 256, l = 14 + rng() * 28;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - l * 0.68, y + l * 0.72); ctx.stroke();
     }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2);
     return (texCache.paper = t);
@@ -42,19 +48,17 @@
     const c = document.createElement('canvas'); c.width = 256; c.height = 256;
     const ctx = c.getContext('2d'); const rng = createRNG(5101);
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 256, 256);
-    // Subtle vertical wallpaper stripes
     for (let x = 0; x < 256; x += 24) {
-      ctx.fillStyle = 'rgba(30, 34, 42, 0.05)';
+      ctx.fillStyle = 'rgba(28, 32, 40, 0.07)';
       ctx.fillRect(x, 0, 10, 256);
-      ctx.strokeStyle = 'rgba(30, 30, 36, 0.14)';
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + (rng() - 0.5) * 2, 256); ctx.stroke();
+      ctx.strokeStyle = 'rgba(26, 26, 32, 0.20)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + (rng() - 0.5) * 2.5, 256); ctx.stroke();
     }
-    // Fine graphite sketch cross-hatching
-    ctx.strokeStyle = 'rgba(35, 35, 42, 0.08)';
-    for (let i = 0; i < 180; i++) {
+    ctx.strokeStyle = 'rgba(30, 30, 38, 0.14)';
+    for (let i = 0; i < 240; i++) {
       const x = rng() * 256, y = rng() * 256;
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 18, y + 12); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 20, y + 14); ctx.stroke();
     }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 2);
     return (texCache.wallpaper = t);
@@ -69,33 +73,33 @@
     const ctx = c.getContext('2d'); const rng = createRNG(6202);
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 256, 256);
 
-    // Sketched horizontal brick courses
-    ctx.strokeStyle = 'rgba(30, 30, 36, 0.16)';
-    ctx.lineWidth = 1.0;
+    ctx.strokeStyle = 'rgba(24, 24, 30, 0.28)';
+    ctx.lineWidth = 1.2;
     for (let y = 0; y < 256; y += 16) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y + (rng() - 0.5) * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y + (rng() - 0.5) * 2.5); ctx.stroke();
       const offset = (y / 16) % 2 === 0 ? 0 : 18;
       for (let x = offset; x < 256; x += 36) {
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 16); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (rng() - 0.5) * 1.5, y + 16); ctx.stroke();
+        if (rng() > 0.65) {
+          ctx.fillStyle = 'rgba(28, 28, 34, 0.08)';
+          ctx.fillRect(x + 2, y + 2, 32, 12);
+        }
       }
     }
 
-    // Two detailed arched Victorian windows per tile with mullions & stone sills!
     [48, 176].forEach(wx => {
       [44, 172].forEach(wy => {
-        ctx.fillStyle = 'rgba(32, 36, 48, 0.14)';
+        ctx.fillStyle = 'rgba(28, 34, 48, 0.22)';
         ctx.fillRect(wx - 22, wy - 24, 44, 54);
-        ctx.strokeStyle = 'rgba(24, 24, 30, 0.62)';
-        ctx.lineWidth = 2.0;
+        ctx.strokeStyle = 'rgba(20, 20, 26, 0.78)';
+        ctx.lineWidth = 2.4;
         ctx.strokeRect(wx - 22, wy - 24, 44, 54);
-        // Window mullions
-        ctx.lineWidth = 1.3;
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(wx, wy - 24); ctx.lineTo(wx, wy + 30);
         ctx.moveTo(wx - 22, wy + 2); ctx.lineTo(wx + 22, wy + 2);
         ctx.stroke();
-        // Stone window sill & lintel
-        ctx.fillStyle = 'rgba(240, 238, 230, 0.85)';
+        ctx.fillStyle = 'rgba(240, 238, 230, 0.90)';
         ctx.fillRect(wx - 26, wy + 30, 52, 6);
         ctx.strokeRect(wx - 26, wy + 30, 52, 6);
         ctx.strokeRect(wx - 26, wy - 30, 52, 6);
@@ -114,11 +118,13 @@
     const c = document.createElement('canvas'); c.width = 256; c.height = 256;
     const ctx = c.getContext('2d'); const rng = createRNG(7303);
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 256, 256);
-    ctx.strokeStyle = 'rgba(32, 32, 38, 0.24)'; ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(26, 26, 32, 0.36)'; ctx.lineWidth = 1.4;
     for (let y = 0; y < 256; y += 22) {
       const off = (y / 22) % 2 === 0 ? 0 : 16;
       for (let x = off; x < 256; x += 32) {
-        ctx.strokeRect(x + 2, y + 2, 27 + (rng() - 0.5) * 3, 17 + (rng() - 0.5) * 2);
+        const w = 27 + (rng() - 0.5) * 3, h = 17 + (rng() - 0.5) * 2;
+        ctx.strokeRect(x + 2, y + 2, w, h);
+        ctx.beginPath(); ctx.moveTo(x + 4, y + h); ctx.lineTo(x + w, y + h); ctx.stroke();
       }
     }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 10);
@@ -785,8 +791,38 @@
     chalk.rotation.y = -0.28;
     root.add(chalk);
 
+    // Dark London Alleyway Props (Crates + Trash Barrel + Shadow Wall between left buildings)
+    const alleyCrate = createSketchProp(new THREE.BoxGeometry(1.1, 0.95, 1.1), { passes: 3, opacity: 0.66, colorFill: 0x8f6b48, seed: 659 });
+    alleyCrate.position.set(-7.6, 0.72, -6.2); root.add(alleyCrate);
+    const alleyBarrel = createSketchProp(new THREE.CylinderGeometry(0.42, 0.44, 1.15, 10), { passes: 3, opacity: 0.68, colorFill: 0x454a54, seed: 660 });
+    alleyBarrel.position.set(-6.6, 0.85, -6.6); root.add(alleyBarrel);
+
     // Scale entire London street up 1.85x so phone booth, cab, awnings & buildings tower realistically over the 5.85m character!
     root.scale.setScalar(1.85);
+
+    // 3D Flying Brass Bullet + Speed Trail (in world coordinates for bullet-time impact!)
+    const flyingBullet = new THREE.Group();
+    const bulletTip = createSketchProp(new THREE.ConeGeometry(0.14, 0.46, 8), {
+      passes: 3, opacity: 0.85, paperFill: 0xf4e2a0, colorFill: 0xd99b26, seed: 668
+    });
+    bulletTip.rotation.x = Math.PI / 2;
+    flyingBullet.add(bulletTip);
+    const bulletCasing = createSketchProp(new THREE.CylinderGeometry(0.14, 0.14, 0.42, 8), {
+      passes: 3, opacity: 0.85, paperFill: 0xe6c870, colorFill: 0xc2841e, seed: 669
+    });
+    bulletCasing.rotation.x = Math.PI / 2;
+    bulletCasing.position.z = -0.44;
+    flyingBullet.add(bulletCasing);
+    const bulletTrail = createSketchSegments([
+      0, 0, -0.65, 0, 0, -3.6,
+      0.1, 0.08, -0.7, 0.14, 0.12, -2.9,
+      -0.1, -0.08, -0.7, -0.14, -0.12, -2.9
+    ], { passes: 2, opacity: 0.78, jitterAmount: 0.05, seed: 670 });
+    flyingBullet.add(bulletTrail);
+    flyingBullet.visible = false;
+    // Compensate parent 1.85x scale so bullet is crisp world size
+    flyingBullet.scale.setScalar(1 / 1.85);
+    root.add(flyingBullet);
 
     // Uncle's Held Painting in WWII London (sized so his hands grip OUTER EDGES with zero canvas phasing!)
     // Note: street root is scaled 1.85x, so 0.72x0.94 local = 1.33x1.74 world!
@@ -811,6 +847,7 @@
       type: 'EXTERIOR',
       label: 'Exterior · WWII London Street',
       unclePainting,
+      flyingBullet,
       focusPoint: new THREE.Vector3(-7.7, 4.2, -4.4),
       characterPlacement: { x: -6.4, y: 0.52, z: -4.2, forward: new THREE.Vector3(-0.62, 0, 0.78) }
     };

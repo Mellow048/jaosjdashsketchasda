@@ -218,6 +218,16 @@
       hairGraphite: 0x9c563a, hairColor: 0xc45e38,
       skinGraphite: 0xf4f4f0, skinColor: 0xf4ccb2,
       bootGraphite: 0xcac8c0, bootColor: 0x4e3c32
+    },
+    shooter: {
+      name: 'Alley Shooter',
+      gender: 'male', flatCap: true, beard: false, stripedShirt: false,
+      jacketGraphite: 0x9ea0a8, jacketColor: 0x2e3038,
+      shirtGraphite: 0xc8c8cc, shirtColor: 0x3b3e47,
+      pantGraphite: 0x8a8c94, pantColor: 0x1e2028,
+      hairGraphite: 0x3a3b42, hairColor: 0x22232a,
+      skinGraphite: 0xf0efea, skinColor: 0xe4b89c,
+      bootGraphite: 0x767880, bootColor: 0x18181d
     }
   };
 
@@ -494,16 +504,114 @@
       });
     },
     stagger_chest(t) {
-      const jolt = Math.sin(t * 7.5) * 5;
+      const jolt = Math.sin(t * 7.5) * 4;
       return makePose({
-        hipX: 248 + jolt * 0.4, hipY: 590, torsoLean: -0.22,
-        lKneeX: 210, lKneeY: 758, lFootX: 192, lFootY: 952,
-        rKneeX: 304, rKneeY: 758, rFootX: 326, rFootY: 952,
-        shLX: 176 + jolt, shLY: 294, shRX: 322 + jolt, shRY: 290,
-        elLX: 148, elLY: 388, haLX: 236, haLY: 356 + jolt * 0.5,
-        elRX: 376, elRY: 366, haRX: 396, haRY: 298 - jolt,
-        headOffX: -12, headOffY: -4,
+        hipX: 256 + jolt * 0.3, hipY: 586, torsoLean: -0.06,
+        lKneeX: 214, lKneeY: 756, lFootX: 196, lFootY: 952,
+        rKneeX: 298, rKneeY: 756, rFootX: 320, rFootY: 952,
+        shLX: 184, shLY: 290, shRX: 328, shRY: 290,
+        elLX: 156, elLY: 388, haLX: 244, haLY: 356 + jolt * 0.4,
+        elRX: 374, elRY: 374, haRX: 392, haRY: 318 - jolt * 0.5,
+        headOffX: 0, headOffY: 2,
         gripMode: 1
+      });
+    },
+    tuck_watch(t, facing = 1, isFrontWalk = false, bp = 0.5) {
+      const u = Math.max(0, Math.min(1, bp));
+      if (u < 0.35) {
+        const s = smoothstep(0, 0.35, u);
+        return makePose({
+          hipX: 256, hipY: 566, torsoLean: 0.02,
+          shLX: 182, shLY: 274, shRX: 330, shRY: 274,
+          elLX: 146, elLY: 386, haLX: lerp(196, 218, s), haLY: lerp(388, 358, s),
+          elRX: 358, elRY: 396, haRX: 328, haRY: 465,
+          gripMode: 1,
+          handProp: 'pocket_watch'
+        });
+      } else if (u < 0.85) {
+        const s = smoothstep(0.35, 0.85, u);
+        return makePose({
+          hipX: 256, hipY: 566, torsoLean: 0.03,
+          shLX: 182, shLY: 274, shRX: 330, shRY: 274,
+          elLX: lerp(146, 178, s), elLY: lerp(386, 405, s),
+          haLX: lerp(218, 288, s), haLY: lerp(358, 368, s),
+          elRX: 358, elRY: 396, haRX: 328, haRY: 465,
+          gripMode: 1,
+          handProp: u < 0.72 ? 'pocket_watch' : null
+        });
+      }
+      const s = smoothstep(0.85, 1.0, u);
+      return makePose({
+        hipX: 256, hipY: 566, torsoLean: 0.02,
+        shLX: 182, shLY: 274, shRX: 330, shRY: 274,
+        elLX: lerp(178, 158, s), elLY: lerp(405, 398, s),
+        haLX: lerp(288, 170, s), haLY: lerp(368, 495, s),
+        elRX: 358, elRY: 396, haRX: 344, haRY: 495,
+        gripMode: 0
+      });
+    },
+    pull_watch(t, facing = 1, isFrontWalk = false, bp = 0.5) {
+      const u = Math.max(0, Math.min(1, bp));
+      if (u < 0.36) {
+        const s = smoothstep(0, 0.36, u);
+        return makePose({
+          hipX: 256, hipY: 720, torsoLean: 0.08,
+          lHipX: 228, rHipX: 284,
+          lKneeX: 222, lKneeY: 880, lFootX: 204, lFootY: 952,
+          rKneeX: 300, rKneeY: 850, rFootX: 312, rFootY: 952,
+          shLX: 186, shLY: 438, shRX: 326, shRY: 438,
+          elLX: lerp(156, 178, s), elLY: lerp(540, 562, s),
+          haLX: lerp(236, 288, s), haLY: lerp(522, 526, s),
+          elRX: 362, elRY: 552, haRX: 332, haRY: 610,
+          headOffX: 0, headOffY: 12,
+          gripMode: 1,
+          handProp: null
+        });
+      }
+      const s = smoothstep(0.36, 0.88, u);
+      return makePose({
+        hipX: 256, hipY: lerp(720, 680, s), torsoLean: 0.04,
+        lHipX: 228, rHipX: 284,
+        lKneeX: 222, lKneeY: lerp(880, 840, s), lFootX: 204, lFootY: 952,
+        rKneeX: 300, rKneeY: lerp(850, 820, s), rFootX: 312, rFootY: 952,
+        shLX: 186, shLY: lerp(438, 398, s), shRX: 326, shRY: lerp(438, 398, s),
+        elLX: lerp(178, 146, s), elLY: lerp(562, 502, s),
+        haLX: lerp(288, 206, s), haLY: lerp(526, 468, s),
+        elRX: 362, elRY: lerp(552, 514, s), haRX: 332, haRY: lerp(610, 570, s),
+        headOffX: 0, headOffY: lerp(12, 4, s),
+        gripMode: 1,
+        handProp: 'pocket_watch_smoking'
+      });
+    },
+    kneel_impact(t, facing = 1, isFrontWalk = false, bp = 0.5) {
+      const u = Math.max(0, Math.min(1, bp));
+      const drop = smoothstep(0.28, 0.72, u);
+      const jolt = Math.sin(u * Math.PI * 3) * (1 - drop) * 6;
+      return makePose({
+        hipX: 256 - drop * 6, hipY: lerp(566, 720, drop), torsoLean: 0.06,
+        lHipX: 228, rHipX: 284,
+        lKneeX: 220, lKneeY: lerp(748, 880, drop), lFootX: 204, lFootY: 952,
+        rKneeX: 298, rKneeY: lerp(748, 850, drop), rFootX: 312, rFootY: 952,
+        shLX: 184 + jolt, shLY: lerp(276, 438, drop), shRX: 328 + jolt, shRY: lerp(276, 438, drop),
+        elLX: 158, elLY: lerp(388, 540, drop), haLX: 268, haLY: lerp(368, 522, drop),
+        elRX: 368, elRY: lerp(394, 552, drop), haRX: 338, haRY: lerp(460, 610, drop),
+        headOffX: 0, headOffY: lerp(0, 12, drop),
+        gripMode: 1
+      });
+    },
+    aim_pistol(t, facing = 1, isFrontWalk = false, bp = 0.5) {
+      const kick = (bp > 0.42 && bp < 0.62) ? Math.sin(((bp - 0.42) / 0.2) * Math.PI) * 14 : 0;
+      return makePose({
+        hipX: 250, hipY: 576, torsoLean: 0.10,
+        lKneeX: 206, lKneeY: 752, lFootX: 186, lFootY: 952,
+        rKneeX: 304, rKneeY: 752, rFootX: 326, rFootY: 952,
+        shLX: 186, shLY: 284, shRX: 326, shRY: 284,
+        elLX: 268 - kick * 0.4, elLY: 328 - kick * 0.5,
+        haLX: 386 - kick, haLY: 316 - kick * 0.8,
+        elRX: 356, elRY: 352, haRX: 372 - kick, haRY: 328 - kick * 0.8,
+        headOffX: 6, headOffY: 4,
+        gripMode: 1,
+        handProp: 'pistol'
       });
     },
     run(t, facing = 1, isFrontWalk = false) {
@@ -801,7 +909,7 @@
           ctx.ellipse(hx + cx, hy + cy, 11, 7.5, -0.15, 0, Math.PI * 2);
           ctx.fill(); ctx.stroke();
         });
-      } else if (propType === 'pocket_watch') {
+      } else if (propType === 'pocket_watch' || propType === 'pocket_watch_smoking') {
         // Shattered Brass/Gold Pocket Watch gripped in palm with dangling chain
         ctx.translate(hx, hy - 14);
         ctx.strokeStyle = '#785618';
@@ -810,19 +918,15 @@
         ctx.moveTo(0, 26);
         ctx.quadraticCurveTo(18, 52, 6, 78);
         ctx.stroke();
-        // Top crown ring
         ctx.strokeStyle = '#b68928';
         ctx.lineWidth = 4.5;
         ctx.beginPath(); ctx.arc(0, -30, 8, 0, Math.PI * 2); ctx.stroke();
-        // Brass casing
         ctx.fillStyle = '#ecc85c';
         ctx.strokeStyle = '#18181f';
         ctx.lineWidth = 2.8;
         ctx.beginPath(); ctx.arc(0, 0, 25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        // Cracked dial
         ctx.fillStyle = '#f7f3e6';
         ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        // Bullet dent & hairline cracks
         ctx.fillStyle = '#3b3d45';
         ctx.beginPath(); ctx.arc(4, -3, 5.5, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#18181f';
@@ -832,6 +936,34 @@
         ctx.moveTo(4, -3); ctx.lineTo(-13, 8);
         ctx.moveTo(4, -3); ctx.lineTo(15, 10);
         ctx.stroke();
+        if (propType === 'pocket_watch_smoking') {
+          // Wedged brass/lead bullet tip + curling ink smoke wisps
+          ctx.fillStyle = '#a87d32';
+          ctx.beginPath(); ctx.ellipse(7, -6, 6.5, 4.5, 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = 'rgba(40,42,48,0.68)';
+          ctx.lineWidth = 2.2;
+          for (let s = 0; s < 2; s++) {
+            const ox = s * 10 - 4;
+            const wv = Math.sin(time * 5 + s) * 8;
+            ctx.beginPath();
+            ctx.moveTo(4 + ox, -16);
+            ctx.quadraticCurveTo(ox + wv, -38, ox - wv * 0.7, -62);
+            ctx.stroke();
+          }
+        }
+      } else if (propType === 'pistol') {
+        // Dark steel revolver gripped in shooter's hand
+        ctx.translate(hx, hy);
+        ctx.fillStyle = '#2d3038';
+        ctx.strokeStyle = '#141418';
+        ctx.lineWidth = 2.6;
+        // Grip
+        ctx.beginPath(); ctx.roundRect(-8, -4, 16, 26, 4); ctx.fill(); ctx.stroke();
+        // Barrel & receiver
+        ctx.beginPath(); ctx.roundRect(-6, -20, 56, 15, 3); ctx.fill(); ctx.stroke();
+        // Cylinder bulge
+        ctx.fillStyle = '#484c58';
+        ctx.beginPath(); ctx.roundRect(6, -18, 18, 13, 3); ctx.fill(); ctx.stroke();
       }
       ctx.restore();
     }
@@ -1239,7 +1371,8 @@
       const rng = createRNG(5501 + (boilFrame % 3) * 199);
       const fnA = HumanAnimations[this.prevAction] || HumanAnimations.idle;
       const fnB = HumanAnimations[this.action] || HumanAnimations.idle;
-      const p = blendPoses(fnA(this.actionTime, facing, isFrontWalk), fnB(this.actionTime, facing, isFrontWalk), this.blendWeight);
+      const bp = this.beatProgress !== undefined ? this.beatProgress : 0.5;
+      const p = blendPoses(fnA(this.actionTime, facing, isFrontWalk, bp), fnB(this.actionTime, facing, isFrontWalk, bp), this.blendWeight);
 
       const shMidX = (p.shLX + p.shRX) * 0.5;
       const shMidY = (p.shLY + p.shRY) * 0.5;
@@ -1359,6 +1492,19 @@
         drawGraphiteBezier(ctx, shMidX + 26 + sShift, shMidY - 12, shMidX + 46 + sShift, shMidY + 8, shMidX + 40 + sShift, shMidY + 24, shMidX + 26 + sShift, shMidY + 18, { passes: 3, width: 1.9, alpha: 0.74, steps: 5, rng });
       }
       drawGraphiteHatching(ctx, p.hipX - 42, (shMidY + p.hipY) * 0.5, 16, 80, -0.22, 14, { rng, alpha: 0.16, width: 1.1 });
+      if (this.coatWatch) {
+        const px = shMidX + 34, py = shMidY + 86;
+        ctx.save();
+        ctx.strokeStyle = '#c89b2c'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo(px + 14, py + 24, px + 4, py + 44); ctx.stroke();
+        ctx.fillStyle = '#e6be52'; ctx.beginPath(); ctx.arc(px + 4, py + 44, 4.5, 0, Math.PI * 2); ctx.fill();
+        if (this.coatHole) {
+          ctx.fillStyle = '#22242c'; ctx.beginPath(); ctx.arc(px - 2, py + 4, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(40,40,48,0.6)'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(px - 2, py); ctx.quadraticCurveTo(px - 10, py - 24, px + 6, py - 46); ctx.stroke();
+        }
+        ctx.restore();
+      }
 
       // 5. Sculpted Head (sits cleanly over the tucked neck!)
       this._drawHead(ctx, headX, headY, cView, arch, colors, rng);
@@ -1402,12 +1548,18 @@
       if (options.action) this.action = options.action;
       if (options.blendWeight !== undefined) this.blendWeight = options.blendWeight;
       if (options.time !== undefined) this.actionTime = options.time;
+      if (options.beatProgress !== undefined) this.beatProgress = options.beatProgress;
+      this.coatWatch = Boolean(options.coatWatch);
+      this.coatHole = Boolean(options.coatHole);
       if (options.colorProgress !== undefined) this.colorProgress = options.colorProgress;
       if (options.mouthState) this.mouthState = options.mouthState;
       if (options.eyeState) this.eyeState = options.eyeState;
       if (options.expression) this.expression = options.expression;
 
-      const renderKey = `${this.archetypeId}|${this.activeView}|${this.prevAction}>${this.action}:${Math.round(this.blendWeight * 10)}|${boilFrame}|${this.mouthState}|${this.eyeState}|${this.expression}|${Math.round(this.colorProgress * 20)}`;
+      const bpKey = (this.action === 'tuck_watch' || this.action === 'pull_watch' || this.action === 'kneel_impact' || this.action === 'aim_pistol')
+        ? Math.round((this.beatProgress || 0) * 24)
+        : 0;
+      const renderKey = `${this.archetypeId}|${this.activeView}|${this.prevAction}>${this.action}:${Math.round(this.blendWeight * 10)}:${bpKey}|${boilFrame}|${this.mouthState}|${this.eyeState}|${this.expression}|${this.coatWatch ? 1 : 0}${this.coatHole ? 1 : 0}|${Math.round(this.colorProgress * 20)}`;
       if (renderKey !== this.lastRenderedKey) {
         this._renderArticulatedFrame(boilFrame);
         this.lastRenderedKey = renderKey;
