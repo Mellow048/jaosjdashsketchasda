@@ -16,29 +16,65 @@ on:
 
 jobs:
   prepare:
-    name: Generate Edge TTS & Storyboard
+    name: Generate Audio & Storyboard
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
+      - name: Resolve storyboard slug
+        id: slug
+        run: |
+          SB="${{ github.event.inputs.storyboard || 'storyboards/watch_stopped_bullet.json' }}"
+          echo "slug=$(basename "$SB" .json)" >> "$GITHUB_OUTPUT"
+
+      # --- Path A: the storyboard is generated from Edge TTS (default pipeline) ---
       - name: Install edge-tts and generate narration + timings
+        if: hashFiles(format('shorts/{0}.json', steps.slug.outputs.slug)) == ''
         run: |
           pip install --no-cache-dir edge-tts
           python3 scripts/generate_tts.py
           python3 scripts/build_watch_storyboard.py
 
-      - name: Upload TTS audio & storyboard artifact
+      # --- Path B: narration is a set of committed Arena TTS clips ---
+      # shorts/<slug>.json lists one audio clip per beat, so beat boundaries are
+      # exact and no word-timing estimation is involved.
+      - name: Install ffmpeg
+        if: hashFiles(format('shorts/{0}.json', steps.slug.outputs.slug)) != ''
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg
+
+      - name: Build storyboard + concat narration clips
+        if: hashFiles(format('shorts/{0}.json', steps.slug.outputs.slug)) != ''
+        run: |
+          set -euo pipefail
+          SLUG="${{ steps.slug.outputs.slug }}"
+          node scripts/build_short.mjs "shorts/$SLUG.json"
+          : > /tmp/concat.txt
+          node -e "const s=require('./shorts/$SLUG.json');console.log(s.beats.map(b=>b.audio).join('\n'))" \
+            | while read -r f; do echo "file '$PWD/$f'" >> /tmp/concat.txt; done
+          cat /tmp/concat.txt
+          ffmpeg -y -f concat -safe 0 -i /tmp/concat.txt -c copy audio/narration.mp3
+          ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 audio/narration.mp3
+
+      - name: Upload audio & storyboard artifact
         uses: actions/upload-artifact@v4
         with:
           name: tts-and-storyboard
           path: |
             audio/narration.mp3
             audio/timings.json
-            storyboards/watch_stopped_bullet.json
+            storyboards/
+            shorts/
+          if-no-files-found: ignore
           retention-days: 3
 
   gate:
@@ -61,7 +97,7 @@ jobs:
         run: node scripts/test_motion_director.mjs
 
       - name: Storyboard gate (teleports / glides / cuts / detail coverage)
-        run: node scripts/audit_storyboard.mjs storyboards/watch_stopped_bullet.json
+        run: node scripts/audit_storyboard.mjs "${{ github.event.inputs.storyboard || 'storyboards/watch_stopped_bullet.json' }}"
 
       - name: Syntax check all modules
         run: node --check js/engine.js && node --check js/motion_director.js && node --check js/character_25d.js
@@ -110,11 +146,17 @@ jobs:
           retention-days: 1
 
   stitch:
-    name: Stitch Chunks & Mux Edge TTS
+    name: Stitch Chunks & Mux Narration
     needs: [prepare, render-chunk]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Resolve storyboard slug
+        id: slug
+        run: |
+          SB="${{ github.event.inputs.storyboard || 'storyboards/watch_stopped_bullet.json' }}"
+          echo "slug=$(basename "$SB" .json)" >> "$GITHUB_OUTPUT"
 
       - name: Download TTS audio & storyboard
         uses: actions/download-artifact@v4
@@ -133,15 +175,17 @@ jobs:
           command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
           ls frames_out/frame_*.png | wc -l
           mkdir -p output
+          SLUG="${{ steps.slug.outputs.slug }}"
           FPS=$(node -e "const fs=require('fs'); const sb=JSON.parse(fs.readFileSync('${{ github.event.inputs.storyboard || 'storyboards/watch_stopped_bullet.json' }}')); console.log(sb.fps || 24);")
           ffmpeg -y -framerate "$FPS" -i frames_out/frame_%05d.png -i audio/narration.mp3 \
             -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p \
-            -c:a aac -b:a 192k -shortest output/watch_stopped_bullet.mp4
-          ls -lh output/watch_stopped_bullet.mp4
+            -c:a aac -b:a 192k -movflags +faststart -shortest "output/$SLUG.mp4"
+          ls -lh "output/$SLUG.mp4"
+          ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "output/$SLUG.mp4"
 
       - name: Upload final rendered Short MP4
         uses: actions/upload-artifact@v4
         with:
           name: final-short-video
-          path: output/watch_stopped_bullet.mp4
-          retention-days: 7
+          path: output/*.mp4
+          retention-days: 14
