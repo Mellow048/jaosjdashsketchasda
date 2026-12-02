@@ -1,5 +1,8 @@
 name: Render Short (Chunked Matrix + Edge TTS)
 
+permissions:
+  contents: write
+
 on:
   push:
     branches: [main]
@@ -189,3 +192,24 @@ jobs:
           name: final-short-video
           path: output/*.mp4
           retention-days: 14
+
+      # Commit the finished short + a few stills back onto the branch that was
+      # rendered, so the video is directly linkable and reviewable in the repo.
+      - name: Commit MP4 + preview stills to branch
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          set -euo pipefail
+          SLUG="${{ steps.slug.outputs.slug }}"
+          mkdir -p output/preview
+          for f in 00040 00230 00300 00500 00760; do
+            if [ -f "frames_out/frame_$f.png" ]; then
+              cp "frames_out/frame_$f.png" "output/preview/frame_$f.png"
+            fi
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f "output/$SLUG.mp4" output/preview/*.png
+          git commit -m "chore(render): $SLUG.mp4 + preview stills [skip ci]" || echo "nothing to commit"
+          git push origin "HEAD:${{ github.ref_name }}"
+          echo "published to ${{ github.ref_name }}"
+
