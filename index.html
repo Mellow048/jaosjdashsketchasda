@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Procedural 2.5D Sketch Engine — The $25M Hidden Picasso (5-Scene Adaptation)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background-color: #18181b;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #1e1e23;
+    }
+    #stage-shell {
+      width: 100vw; height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; background: #1c1c20;
+    }
+    #viewport-frame {
+      position: relative; width: 100%; height: 100%;
+      background-color: #f4f4f0; overflow: hidden;
+      transition: width 0.25s ease, height 0.25s ease, border-radius 0.25s ease;
+    }
+    #viewport-frame.shorts-mode {
+      width: min(92vw, calc(92vh * 9 / 16));
+      height: min(92vh, calc(92vw * 16 / 9));
+      border-radius: 18px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+    #canvas-container { width: 100%; height: 100%; }
+    #canvas-container canvas { display: block; width: 100% !important; height: 100% !important; }
+    #fx-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+    #paper-grain {
+      position: absolute; inset: 0; pointer-events: none; z-index: 3;
+      background: radial-gradient(circle at 50% 45%, rgba(244, 244, 240, 0) 60%, rgba(180, 175, 162, 0.22) 100%);
+      mix-blend-mode: multiply;
+    }
+    #caption-overlay {
+      position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+      background: rgba(244, 244, 240, 0.88);
+      border: 1px solid rgba(30, 30, 35, 0.15);
+      border-radius: 999px; padding: 6px 18px; text-align: center;
+      pointer-events: none; backdrop-filter: blur(4px); max-width: 90%; z-index: 8;
+    }
+    #caption-title { margin: 0; font-size: 13px; font-weight: 700; color: #1e1e23; }
+    #caption-subtitle { margin: 2px 0 0 0; font-size: 10.5px; color: #52525b; }
+    #valuation-counter {
+      position: absolute; top: 82px; left: 50%; transform: translateX(-50%);
+      z-index: 12; pointer-events: none;
+      font-size: clamp(28px, 4.5vw, 48px); font-weight: 900; letter-spacing: -0.02em;
+      color: #fef08a;
+      text-shadow: -3px -3px 0 #18181b, 3px -3px 0 #18181b, -3px 3px 0 #18181b, 3px 3px 0 #18181b, 0 6px 18px rgba(0,0,0,0.45);
+    }
+    #valuation-counter.hidden { display: none; }
+    #narrator-subtitles {
+      position: absolute; bottom: 230px; left: 50%; transform: translateX(-50%);
+      z-index: 12; pointer-events: none; text-align: center;
+      font-size: clamp(19px, 2.8vw, 30px); font-weight: 800; letter-spacing: -0.02em;
+      color: #ffffff;
+      text-shadow: -2px -2px 0 #18181b, 2px -2px 0 #18181b, -2px 2px 0 #18181b, 2px 2px 0 #18181b, 0px 4px 12px rgba(0,0,0,0.45);
+      white-space: nowrap; max-width: 92%;
+    }
+    #narrator-subtitles .word-active { color: #fde047; transform: scale(1.08); display: inline-block; }
+    #narrator-subtitles .word-splash { color: #fb923c; transform: scale(1.16); display: inline-block; }
+    #broll-cutaway {
+      position: absolute; inset: 0; background: #f4f4f0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; z-index: 6;
+    }
+    #broll-cutaway.hidden { display: none; }
+    #broll-display-canvas {
+      max-width: 82%; max-height: 55%;
+      border: 1.5px solid rgba(30, 30, 35, 0.25); border-radius: 6px;
+      box-shadow: 0 12px 32px rgba(30, 30, 35, 0.12);
+    }
+    #broll-label { margin-top: 12px; font-size: 12px; font-weight: 600; color: #27272a; }
+    #director-hud {
+      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+      width: min(96vw, 920px);
+      background: rgba(24, 24, 28, 0.92); color: #e4e4e7;
+      border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px;
+      padding: 8px 12px; z-index: 20; backdrop-filter: blur(8px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35); font-size: 11px;
+    }
+    #director-hud.hidden { display: none; }
+    .hud-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+    .hud-group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .hud-btn {
+      background: #27272a; color: #f4f4f5;
+      border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 6px;
+      padding: 3px 7px; font-size: 10.5px; font-weight: 500; cursor: pointer;
+    }
+    .hud-btn:hover { background: #3f3f46; }
+    .hud-btn.active-chip { background: #f4f4f0; color: #18181b; border-color: #f4f4f0; font-weight: 600; }
+    .telemetry-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px;
+      background: rgba(255, 255, 255, 0.08); padding: 2.5px 6px; border-radius: 5px; color: #d4d4d8;
+    }
+    .telemetry-pill.accent { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .telemetry-pill.mood { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    #timeline-scrubber { width: 100%; accent-color: #f4f4f0; cursor: pointer; margin: 4px 0; }
+    #hud-body.hidden { display: none; }
+    .hud-divider { border-top: 1px solid rgba(255, 255, 255, 0.08); margin-top: 5px; padding-top: 5px; }
+    .hud-label { color: #a1a1aa; font-weight: 600; text-transform: uppercase; font-size: 9.5px; letter-spacing: 0.04em; }
+
+    /* 1-Word Kinetic Viral Captions (Zero multi-word overlap/bugs!) */
+    #narrator-subtitles {
+      font-size: clamp(26px, 4.2vw, 46px) !important;
+      font-weight: 900 !important;
+      letter-spacing: 0.04em !important;
+      text-transform: uppercase !important;
+      color: #ffffff !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 4px 12px !important;
+      text-shadow:
+        -2.5px -2.5px 0 #141418,
+         2.5px -2.5px 0 #141418,
+        -2.5px  2.5px 0 #141418,
+         2.5px  2.5px 0 #141418,
+         0px    5px   14px rgba(0, 0, 0, 0.55) !important;
+      will-change: transform;
+    }
+    @keyframes wordSpringBounce {
+      0%   { transform: translateX(-50%) translateY(8px) scale(0.74); }
+      52%  { transform: translateX(-50%) translateY(-6px) scale(1.16); }
+      78%  { transform: translateX(-50%) translateY(2px) scale(0.97); }
+      100% { transform: translateX(-50%) translateY(0px) scale(1.0); }
+    }
+    #narrator-subtitles.word-pop { transform: translateX(-50%) scale(0.92); }
+    #narrator-subtitles.word-pop-active {
+      animation: wordSpringBounce 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #narrator-subtitles.word-hero {
+      color: #ffd54f !important;
+      font-size: clamp(32px, 5vw, 56px) !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-shell">
+    <div id="viewport-frame">
+      <div id="canvas-container"></div>
+      <div id="paper-grain"></div>
+      <canvas id="fx-overlay"></canvas>
+
+      <div id="caption-overlay">
+        <h1 id="caption-title">The $25,000,000 Hidden Picasso</h1>
+        <p id="caption-subtitle">Scene 1 &middot; Aunt's Bedroom &middot; 12-FPS Boiling Line</p>
+      </div>
+
+      <div id="valuation-counter" class="hidden">$25,000,000</div>
+      <div id="narrator-subtitles"></div>
+
+      <div id="broll-cutaway" class="hidden">
+        <canvas id="broll-display-canvas"></canvas>
+        <div id="broll-label">Dynamic Luminance B-Roll</div>
+      </div>
+    </div>
+
+    <div id="director-hud">
+      <div class="hud-row">
+        <div class="hud-group">
+          <button id="btn-play-pause" class="hud-btn active-chip">Pause</button>
+          <button id="btn-step-frame" class="hud-btn" title="Calls window.Engine.seekToFrame(n+1)">+1 Frame (Seek)</button>
+          <button id="btn-aspect" class="hud-btn">9:16 Shorts</button>
+        </div>
+        <div class="hud-group">
+          <span id="hud-env" class="telemetry-pill accent">BEDROOM</span>
+          <span id="hud-mood" class="telemetry-pill mood">GRAPHITE</span>
+          <span id="hud-frame" class="telemetry-pill">0 / 816</span>
+          <span id="hud-view" class="telemetry-pill">3/4 FRONT-R</span>
+          <span id="hud-boil" class="telemetry-pill">B#0</span>
+          <span id="hud-mouth" class="telemetry-pill">IDLE</span>
+          <span id="hud-phase" class="telemetry-pill">Bedside Two-Shot</span>
+          <button id="btn-toggle-hud" class="hud-btn">Minimize</button>
+        </div>
+      </div>
+
+      <div id="hud-body">
+        <input id="timeline-scrubber" type="range" min="0" max="815" value="0" />
+
+        <!-- Scenes (Full 34s 5-Scene Story OR Lock Any Scene) -->
+        <div class="hud-row hud-divider">
+          <div class="hud-group">
+            <span class="hud-label">Scenes:</span>
+            <button data-scene="auto" class="hud-btn active-chip">Full Story (34s)</button>
+            <button data-scene="bedroom" class="hud-btn">1. Bedroom</button>
+            <button data-scene="atelier" class="hud-btn">2. Sewing Room</button>
+            <button data-scene="street" class="hud-btn">3. WWII London</button>
+            <button data-scene="childhood_wall" class="hud-btn">4. Childhood</button>
+            <button data-scene="art_lab" class="hud-btn">5. Art Lab</button>
+            <button data-scene="observatory" class="hud-btn">Terrace</button>
+          </div>
+          <div class="hud-group">
+            <span class="hud-label">Speed:</span>
+            <button data-speed="1.0" class="hud-btn active-chip">1.0x</button>
+            <button data-speed="1.3" class="hud-btn">1.3x</button>
+            <button data-speed="1.8" class="hud-btn">1.8x</button>
+          </div>
+        </div>
+
+        <div class="hud-row hud-divider">
+          <div class="hud-group">
+            <span class="hud-label">Human:</span>
+            <button data-char="ref_guy" class="hud-btn active-chip">Guy (Ref)</button>
+            <button data-char="detective" class="hud-btn">Detective</button>
+            <button data-char="artist" class="hud-btn">Artist</button>
+          </div>
+          <div class="hud-group">
+            <span class="hud-label">Anim:</span>
+            <button data-action="auto" class="hud-btn active-chip">Story Auto</button>
+            <button data-action="walk" class="hud-btn">Walk</button>
+            <button data-action="run" class="hud-btn">Run</button>
+            <button data-action="jump" class="hud-btn">Jump</button>
+            <button data-action="crouch_reach" class="hud-btn">Crouch</button>
+            <button data-action="hold_painting" class="hud-btn">Hold</button>
+          </div>
+        </div>
+
+        <div class="hud-row hud-divider">
+          <div class="hud-group">
+            <span class="hud-label">Mood / FX:</span>
+            <button data-mood="auto" class="hud-btn active-chip">Story Hook</button>
+            <button data-mood="neutral" class="hud-btn">Graphite</button>
+            <button data-mood="sadness" class="hud-btn">Sadness</button>
+            <button data-mood="fear" class="hud-btn">Fear</button>
+            <button data-mood="positive" class="hud-btn">Color Splash!</button>
+          </div>
+          <div class="hud-group">
+            <span class="hud-label">Angles:</span>
+            <button data-angle="story" class="hud-btn active-chip">Story Cue</button>
+            <button data-angle="hero" class="hud-btn">Low Hero</button>
+            <button data-angle="ots" class="hud-btn">OTS</button>
+            <button data-angle="focus" class="hud-btn">Painting</button>
+            <button data-angle="dutch" class="hud-btn">Dutch</button>
+            <button data-angle="crane" class="hud-btn">Crane</button>
+          </div>
+        </div>
+
+        <div class="hud-row hud-divider">
+          <div class="hud-group">
+            <span class="hud-label">Lip-Sync:</span>
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:#d4d4d8;">
+              <input id="toggle-lipsync" type="checkbox" checked /> Auto
+            </label>
+            <button data-mouth="closed" class="hud-btn">Closed</button>
+            <button data-mouth="talk" class="hud-btn">Talk</button>
+            <button data-mouth="open" class="hud-btn">Open</button>
+            <button data-mouth="o" class="hud-btn">O</button>
+            <button id="btn-blink" class="hud-btn">Blink</button>
+          </div>
+
+          <div class="hud-group">
+            <span class="hud-label">Expression:</span>
+            <button data-expr="auto" class="hud-btn active-chip">Auto</button>
+            <button data-expr="neutral" class="hud-btn">Neutral</button>
+            <button data-expr="happy" class="hud-btn">Happy</button>
+            <button data-expr="sad" class="hud-btn">Sad</button>
+            <button data-expr="shock" class="hud-btn">Shock :O</button>
+            <button data-expr="angry_vein" class="hud-btn">Angry #</button>
+            <button data-expr="angry_steam" class="hud-btn">Steam</button>
+          </div>
+
+          <div class="hud-group">
+            <span class="hud-label">B-Roll:</span>
+            <button data-broll="scene" class="hud-btn active-chip">3D Scene</button>
+            <button data-broll="portrait" class="hud-btn">Portrait</button>
+            <button data-broll="heart" class="hud-btn">Heart</button>
+            <button data-broll="watch" class="hud-btn">Watch</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/math_utils.js"></script>
+  <script src="js/sketch_env.js"></script>
+  <script src="js/character_25d.js"></script>
+  <script src="js/broll_sampler.js"></script>
+  <script src="js/camera_rig.js"></script>
+  <script src="js/engine.js"></script>
+</body>
+</html>

@@ -1,0 +1,413 @@
+{
+  "voice": "en-US-ChristopherNeural",
+  "rate": "+6%",
+  "text": "In nineteen forty-four, a detective walked down a quiet London street. Suddenly, gunfire erupted from the alley, and everyone bolted for cover. One bullet struck straight into his chest. He staggered back, bracing for the worst, until he pulled out a shattered gold watch. The heavy brass case had stopped the lead slug cold, saving his life by millimeters. Decades later, museum experts examined the dented timepiece under magnification, and proved the wartime miracle was now worth two hundred fifty thousand dollars.",
+  "duration": 32.816,
+  "words": [
+    {
+      "word": "In",
+      "start": 0.0972,
+      "end": 0.2622
+    },
+    {
+      "word": "nineteen",
+      "start": 0.274,
+      "end": 0.6868
+    },
+    {
+      "word": "forty-four",
+      "start": 0.6986,
+      "end": 1.3236
+    },
+    {
+      "word": "a",
+      "start": 1.5712,
+      "end": 1.6066
+    },
+    {
+      "word": "detective",
+      "start": 1.6184,
+      "end": 2.1255
+    },
+    {
+      "word": "walked",
+      "start": 2.1372,
+      "end": 2.4202
+    },
+    {
+      "word": "down",
+      "start": 2.4321,
+      "end": 2.6443
+    },
+    {
+      "word": "a",
+      "start": 2.6561,
+      "end": 2.7033
+    },
+    {
+      "word": "quiet",
+      "start": 2.7151,
+      "end": 3.116
+    },
+    {
+      "word": "London street",
+      "start": 3.1278,
+      "end": 3.8707
+    },
+    {
+      "word": "Suddenly",
+      "start": 4.6816,
+      "end": 5.2712
+    },
+    {
+      "word": "gunfire",
+      "start": 5.4599,
+      "end": 6.0024
+    },
+    {
+      "word": "erupted",
+      "start": 6.0142,
+      "end": 6.4505
+    },
+    {
+      "word": "from",
+      "start": 6.4623,
+      "end": 6.5802
+    },
+    {
+      "word": "the",
+      "start": 6.592,
+      "end": 6.6863
+    },
+    {
+      "word": "alley",
+      "start": 6.6981,
+      "end": 7.0873
+    },
+    {
+      "word": "and",
+      "start": 7.3113,
+      "end": 7.5
+    },
+    {
+      "word": "everyone",
+      "start": 7.5118,
+      "end": 7.8774
+    },
+    {
+      "word": "bolted",
+      "start": 7.8892,
+      "end": 8.2312
+    },
+    {
+      "word": "for",
+      "start": 8.2429,
+      "end": 8.3726
+    },
+    {
+      "word": "cover",
+      "start": 8.3844,
+      "end": 8.7972
+    },
+    {
+      "word": "One",
+      "start": 9.6108,
+      "end": 9.9174
+    },
+    {
+      "word": "bullet",
+      "start": 9.9292,
+      "end": 10.224
+    },
+    {
+      "word": "struck",
+      "start": 10.2358,
+      "end": 10.566
+    },
+    {
+      "word": "straight",
+      "start": 10.5778,
+      "end": 10.8844
+    },
+    {
+      "word": "into",
+      "start": 10.8962,
+      "end": 11.1085
+    },
+    {
+      "word": "his",
+      "start": 11.1203,
+      "end": 11.25
+    },
+    {
+      "word": "chest",
+      "start": 11.2618,
+      "end": 11.7807
+    },
+    {
+      "word": "He",
+      "start": 12.5943,
+      "end": 12.7594
+    },
+    {
+      "word": "staggered",
+      "start": 12.7712,
+      "end": 13.2429
+    },
+    {
+      "word": "back",
+      "start": 13.2547,
+      "end": 13.6439
+    },
+    {
+      "word": "bracing",
+      "start": 13.8679,
+      "end": 14.2571
+    },
+    {
+      "word": "for",
+      "start": 14.2689,
+      "end": 14.375
+    },
+    {
+      "word": "the",
+      "start": 14.3868,
+      "end": 14.4811
+    },
+    {
+      "word": "worst",
+      "start": 14.4929,
+      "end": 14.8939
+    },
+    {
+      "word": "until",
+      "start": 15.1297,
+      "end": 15.4009
+    },
+    {
+      "word": "he",
+      "start": 15.4128,
+      "end": 15.5071
+    },
+    {
+      "word": "pulled",
+      "start": 15.5189,
+      "end": 15.8255
+    },
+    {
+      "word": "out",
+      "start": 15.8372,
+      "end": 15.9787
+    },
+    {
+      "word": "a",
+      "start": 15.9906,
+      "end": 16.026
+    },
+    {
+      "word": "shattered",
+      "start": 16.0377,
+      "end": 16.4741
+    },
+    {
+      "word": "gold",
+      "start": 16.4858,
+      "end": 16.7688
+    },
+    {
+      "word": "watch",
+      "start": 16.7807,
+      "end": 17.276
+    },
+    {
+      "word": "The",
+      "start": 18.0896,
+      "end": 18.2193
+    },
+    {
+      "word": "heavy",
+      "start": 18.2311,
+      "end": 18.5023
+    },
+    {
+      "word": "brass",
+      "start": 18.5142,
+      "end": 18.8444
+    },
+    {
+      "word": "case",
+      "start": 18.8561,
+      "end": 19.1509
+    },
+    {
+      "word": "had",
+      "start": 19.1627,
+      "end": 19.2925
+    },
+    {
+      "word": "stopped",
+      "start": 19.3042,
+      "end": 19.6462
+    },
+    {
+      "word": "the",
+      "start": 19.658,
+      "end": 19.7641
+    },
+    {
+      "word": "lead",
+      "start": 19.776,
+      "end": 20.0354
+    },
+    {
+      "word": "slug",
+      "start": 20.0472,
+      "end": 20.342
+    },
+    {
+      "word": "cold",
+      "start": 20.3538,
+      "end": 20.7076
+    },
+    {
+      "word": "saving",
+      "start": 20.9552,
+      "end": 21.3444
+    },
+    {
+      "word": "his",
+      "start": 21.3561,
+      "end": 21.5094
+    },
+    {
+      "word": "life",
+      "start": 21.5212,
+      "end": 21.816
+    },
+    {
+      "word": "by",
+      "start": 21.8278,
+      "end": 21.9457
+    },
+    {
+      "word": "millimeters",
+      "start": 21.9575,
+      "end": 22.6887
+    },
+    {
+      "word": "Decades",
+      "start": 23.5024,
+      "end": 23.9977
+    },
+    {
+      "word": "later",
+      "start": 24.0094,
+      "end": 24.3396
+    },
+    {
+      "word": "museum",
+      "start": 24.5401,
+      "end": 24.9528
+    },
+    {
+      "word": "experts",
+      "start": 24.9646,
+      "end": 25.401
+    },
+    {
+      "word": "examined",
+      "start": 25.4127,
+      "end": 25.8609
+    },
+    {
+      "word": "the",
+      "start": 25.8726,
+      "end": 25.967
+    },
+    {
+      "word": "dented",
+      "start": 25.9788,
+      "end": 26.2618
+    },
+    {
+      "word": "timepiece",
+      "start": 26.2736,
+      "end": 26.7925
+    },
+    {
+      "word": "under",
+      "start": 26.8042,
+      "end": 27.0047
+    },
+    {
+      "word": "magnification",
+      "start": 27.0165,
+      "end": 27.842
+    },
+    {
+      "word": "and",
+      "start": 28.1014,
+      "end": 28.2429
+    },
+    {
+      "word": "proved",
+      "start": 28.2547,
+      "end": 28.5613
+    },
+    {
+      "word": "the",
+      "start": 28.5731,
+      "end": 28.6557
+    },
+    {
+      "word": "wartime",
+      "start": 28.6675,
+      "end": 29.1392
+    },
+    {
+      "word": "miracle",
+      "start": 29.151,
+      "end": 29.5755
+    },
+    {
+      "word": "was",
+      "start": 29.5873,
+      "end": 29.7405
+    },
+    {
+      "word": "now",
+      "start": 29.7524,
+      "end": 29.9646
+    },
+    {
+      "word": "worth",
+      "start": 29.9764,
+      "end": 30.283
+    },
+    {
+      "word": "two",
+      "start": 30.2948,
+      "end": 30.4835
+    },
+    {
+      "word": "hundred",
+      "start": 30.4953,
+      "end": 30.7665
+    },
+    {
+      "word": "fifty",
+      "start": 30.7783,
+      "end": 31.0849
+    },
+    {
+      "word": "thousand",
+      "start": 31.0967,
+      "end": 31.4977
+    },
+    {
+      "word": "dollars",
+      "start": 31.5094,
+      "end": 32.0165
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "procedural-sketch-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-asset deterministic 2.5D Three.js + Canvas procedural sketch animation engine for 9:16 & 16:9 Shorts.",
+  "scripts": {
+    "check": "node --check js/*.js playwright_export_example.mjs",
+    "export": "node playwright_export_example.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.50.0"
+  }
+}

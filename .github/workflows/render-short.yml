@@ -1,0 +1,122 @@
+name: Render Short (Chunked Matrix + Edge TTS)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      storyboard:
+        description: Path to storyboard JSON
+        required: false
+        default: storyboards/watch_stopped_bullet.json
+      aspect:
+        description: Aspect ratio (9:16 or 16:9)
+        required: false
+        default: "9:16"
+
+jobs:
+  prepare:
+    name: Generate Edge TTS & Storyboard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install edge-tts and generate narration + timings
+        run: |
+          pip install --no-cache-dir edge-tts
+          python3 scripts/generate_tts.py
+          python3 scripts/build_watch_storyboard.py
+
+      - name: Upload TTS audio & storyboard artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tts-and-storyboard
+          path: |
+            audio/narration.mp3
+            audio/timings.json
+            storyboards/watch_stopped_bullet.json
+          retention-days: 3
+
+  render-chunk:
+    name: Render Chunk ${{ matrix.chunk }}/6
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Download TTS & storyboard
+        uses: actions/download-artifact@v4
+        with:
+          name: tts-and-storyboard
+
+      - name: Install Playwright & Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install chromium --with-deps
+
+      - name: Render frame chunk ${{ matrix.chunk }}
+        run: |
+          STORYBOARD="${{ github.event.inputs.storyboard || 'storyboards/watch_stopped_bullet.json' }}"
+          ASPECT="${{ github.event.inputs.aspect || '9:16' }}"
+          node playwright_export_example.mjs \
+            --aspect="$ASPECT" \
+            --storyboard="$STORYBOARD" \
+            --chunk=${{ matrix.chunk }} \
+            --chunks=6 \
+            --outDir=./frames_out
+
+      - name: Upload rendered frames chunk ${{ matrix.chunk }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.chunk }}
+          path: frames_out/frame_*.png
+          retention-days: 1
+
+  stitch:
+    name: Stitch Chunks & Mux Edge TTS
+    needs: [prepare, render-chunk]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download TTS audio & storyboard
+        uses: actions/download-artifact@v4
+        with:
+          name: tts-and-storyboard
+
+      - name: Download all rendered frame chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          path: frames_out
+          merge-multiple: true
+
+      - name: Verify frames & mux final MP4 with FFmpeg
+        run: |
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          ls frames_out/frame_*.png | wc -l
+          mkdir -p output
+          FPS=$(node -e "const fs=require('fs'); const sb=JSON.parse(fs.readFileSync('${{ github.event.inputs.storyboard || 'storyboards/watch_stopped_bullet.json' }}')); console.log(sb.fps || 24);")
+          ffmpeg -y -framerate "$FPS" -i frames_out/frame_%05d.png -i audio/narration.mp3 \
+            -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p \
+            -c:a aac -b:a 192k -shortest output/watch_stopped_bullet.mp4
+          ls -lh output/watch_stopped_bullet.mp4
+
+      - name: Upload final rendered Short MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-short-video
+          path: output/watch_stopped_bullet.mp4
+          retention-days: 7
