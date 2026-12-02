@@ -44,6 +44,16 @@ This document is the authoritative production guide for any AI agent or human cr
 
 ---
 
+10. **BAN Teleports & Furniture Glides (measured, not eyeballed)**
+   - A character may never change position between two 24fps frames by more than
+     **0.42u**, and may never translate while the rig plays a parked pose.
+   - Every `from → to` travel is walked with a distance-locked gait cycle. All of
+     this is enforced by `js/motion_director.js`; see `MOTION_SYSTEM.md`.
+11. **BAN Shots Longer Than 2.0s**
+   - Every beat longer than 1.9s is cut into multiple framings (establishing →
+     tight insert → low reverse), with the cut pulled 0.35s ahead of the hero word.
+   - `npm run audit` fails the build on any uncut beat or static push.
+
 ## 2. WHAT WORKS BEST (Creator Preferences & Signature Style)
 
 - **12-FPS Boiling Line Graphite Aesthetic**: Warm `#f4f4f0` paper, multi-pass graphite strokes, deterministic 12-FPS vertex jitter, and hidden-line removal (opaque paper-textured depth occluders — zero X-ray wireframe bleed).
@@ -62,6 +72,17 @@ This document is the authoritative production guide for any AI agent or human cr
   - Every visual change, boiling frame, expression VFX, and physics motion MUST be a pure function of `(frameNumber / fps)` via `window.Engine.seekToFrame(n)` with zero external `.png`/`.gltf` dependencies.
 
 ---
+
+### The gate is executable, not aspirational
+
+```bash
+npm test        # motion-director unit tests
+npm run audit   # continuity / cuts / detail coverage for every storyboard
+```
+
+Both run in CI as the `Motion & Retention Gate`; no render chunk starts until
+they pass. If a human says "the narrator describes something the video skipped",
+the fix is a new rule inside `js/motion_director.js`, not a hand-patched scene.
 
 ## 3. PRE-DELIVERY SELF-AUDIT CHECKLIST
 

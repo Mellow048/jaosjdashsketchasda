@@ -1,0 +1,201 @@
+{
+  "id": "struck_seven_times",
+  "title": "Struck Seven Times",
+  "fps": 24,
+  "aspect": "9:16",
+  "scenes": {
+    "atelier": { "preset": "atelier", "fx": "none" },
+    "street": { "preset": "street", "fx": "none" },
+    "art_lab": { "preset": "art_lab", "fx": "none" }
+  },
+  "beats": [
+    {
+      "audio": "audio/struck/beat_01.mp3",
+      "text": "I've been struck by lightning seven times.",
+      "scene": "atelier",
+      "label": "Hook · Seven Times",
+      "highlight": "seven",
+      "mood": "fear",
+      "camera": {
+        "from": [-0.4, 4.7, 1.3], "to": [-0.2, 4.8, 0.7],
+        "lookFrom": [-1.2, 4.3, -2.2], "lookTo": [-1.2, 4.4, -2.2],
+        "fovFrom": 36, "fovTo": 31, "shake": 0.9
+      },
+      "actors": [
+        {
+          "archetype": "ref_guy",
+          "from": [-1.2, 0, -2.2], "to": [-1.2, 0, -2.2],
+          "forward": [0.12, 0, 0.99],
+          "action": "idle", "actionAfter": "stagger_chest", "actionAtRel": 1.85,
+          "expr": "neutral"
+        }
+      ]
+    },
+    {
+      "audio": "audio/struck/beat_02.mp3",
+      "text": "The first one hit in 1942, and threw me off a fire tower.",
+      "scene": "street",
+      "label": "1942 · The Fire Tower",
+      "highlight": "tower",
+      "mood": "fear",
+      "speedLines": true,
+      "flashAtRel": 0.06,
+      "camera": {
+        "from": [-1.0, 5.0, 3.0], "to": [-2.0, 4.2, 1.6],
+        "lookFrom": [-4.4, 3.6, -2.6], "lookTo": [-4.4, 3.4, -2.6],
+        "fovFrom": 47, "fovTo": 41, "roll": 0.05, "shake": 1.5
+      },
+      "actors": [
+        {
+          "archetype": "ref_guy",
+          "from": [-4.4, 0.52, -2.6], "to": [-4.4, 0.52, -2.6],
+          "forward": [0.52, 0, 0.85],
+          "action": "idle", "actionAfter": "stagger_chest", "actionAtRel": 2.15,
+          "expr": "neutral", "exprAfter": "shock", "exprAtRel": 2.15
+        }
+      ]
+    },
+    {
+      "audio": "audio/struck/beat_03.mp3",
+      "text": "It burned a hole through my hat, and set my hair on fire.",
+      "scene": "atelier",
+      "label": "Hat On Fire",
+      "highlight": "fire",
+      "mood": "fear",
+      "flashAtRel": 0.04,
+      "camera": {
+        "from": [-1.6, 5.5, 1.1], "to": [-1.0, 5.3, 0.6],
+        "lookFrom": [-1.3, 5.0, -2.2], "lookTo": [-1.3, 5.0, -2.2],
+        "fovFrom": 35, "fovTo": 31, "shake": 1.1
+      },
+      "actors": [
+        {
+          "archetype": "ref_guy",
+          "from": [-1.3, 0, -2.2], "to": [-1.3, 0, -2.2],
+          "forward": [0.15, 0, 0.99],
+          "prevAction": "idle", "action": "hands_up", "blendDur": 0.28,
+          "expr": "shock"
+        }
+      ]
+    },
+    {
+      "audio": "audio/struck/beat_04.mp3",
+      "text": "Six more came after that. A truck. A field. My own front yard.",
+      "scene": "street",
+      "label": "Six More · Truck, Field, Yard",
+      "highlight": "yard",
+      "mood": "neutral",
+      "camera": {
+        "from": [-1.5, 4.6, 2.8], "to": [-2.8, 4.4, 2.0],
+        "lookFrom": [-7.6, 3.8, -3.8], "lookTo": [-3.8, 3.6, -2.2],
+        "fovFrom": 47, "fovTo": 44, "shake": 0.7
+      },
+      "actors": [
+        {
+          "archetype": "ref_guy",
+          "from": [-8.6, 0.52, -4.1], "to": [-3.4, 0.52, -2.2],
+          "forward": [0.6, 0, 0.8],
+          "action": "walk",
+          "expr": "neutral", "exprAfter": "sad", "exprAtRel": 3.3
+        }
+      ]
+    },
+    {
+      "audio": "audio/struck/beat_05.mp3",
+      "text": "Doctors studied me for years, and never found a reason.",
+      "scene": "art_lab",
+      "label": "The Doctors · No Reason",
+      "highlight": "reason",
+      "mood": "neutral",
+      "camera": {
+        "from": [-3.6, 5.2, 5.4], "to": [-1.8, 4.9, 4.2],
+        "lookFrom": [0.2, 3.9, -1.4], "lookTo": [0.3, 4.0, -1.6],
+        "fovFrom": 46, "fovTo": 43
+      },
+      "actors": [
+        {
+          "archetype": "ref_guy",
+          "from": [-1.4, 0, -2.3], "to": [-1.4, 0, -2.3],
+          "forward": [0.32, 0, 0.95],
+          "action": "sit_chair", "expr": "sad"
+        },
+        {
+          "archetype": "expert",
+          "from": [1.4, 0, -2.2], "to": [1.4, 0, -2.2],
+          "forward": [-0.32, 0, 0.95],
+          "action": "inspect_magnifier",
+          "expr": "neutral", "exprAfter": "shock", "exprAtRel": 2.9
+        }
+      ]
+    },
+    {
+      "audio": "audio/struck/beat_06.mp3",
+      "text": "The seventh hit while I was fishing. I just kept the fish.",
+      "scene": "street",
+      "label": "Strike Seven · Fishing",
+      "highlight": "fish",
+      "mood": "fear",
+      "speedLines": true,
+      "flashAtRel": 0.28,
+      "camera": {
+        "from": [-2.6, 4.3, 1.9], "to": [-3.3, 3.6, 1.1],
+        "lookFrom": [-4.6, 2.8, -3.0], "lookTo": [-4.6, 2.5, -3.0],
+        "fovFrom": 44, "fovTo": 38, "shake": 1.6
+      },
+      "actors": [
+        {
+          "archetype": "ref_guy",
+          "from": [-4.6, 0.52, -3.0], "to": [-4.6, 0.52, -3.0],
+          "forward": [0.3, 0, 0.95],
+          "action": "crouch_reach",
+          "expr": "shock", "exprAfter": "happy", "exprAtRel": 3.0
+        }
+      ]
+    },
+    {
+      "audio": "audio/struck/beat_07.mp3",
+      "text": "Seven strikes. One man. Not one of them finished me.",
+      "scene": "street",
+      "label": "Seven Strikes · One Man",
+      "highlight": "finished",
+      "mood": "fear",
+      "camera": {
+        "from": [-1.2, 4.4, 3.2], "to": [-2.2, 4.7, 2.2],
+        "lookFrom": [-4.0, 3.7, -2.6], "lookTo": [-4.0, 3.6, -2.6],
+        "fovFrom": 45, "fovTo": 41, "roll": -0.035
+      },
+      "actors": [
+        {
+          "archetype": "ref_guy",
+          "from": [-4.0, 0.52, -2.6], "to": [-4.0, 0.52, -2.6],
+          "forward": [0.2, 0, 0.98],
+          "prevAction": "crouch_reach", "action": "hands_up", "blendDur": 0.4,
+          "expr": "shock"
+        }
+      ]
+    },
+    {
+      "audio": "audio/struck/beat_08.mp3",
+      "text": "There's a world record with my name on it, and nobody wants to break it.",
+      "scene": "atelier",
+      "label": "The Record Nobody Wants",
+      "highlight": "record",
+      "mood": "positive",
+      "splashStartRel": 0.25,
+      "camera": {
+        "from": [-2.9, 4.6, 2.7], "to": [0.7, 4.7, 2.0],
+        "lookFrom": [-1.2, 4.0, -2.1], "lookTo": [-1.2, 4.1, -2.1],
+        "fovFrom": 47, "fovTo": 43
+      },
+      "actors": [
+        {
+          "archetype": "ref_guy",
+          "from": [-1.2, 0, -2.1], "to": [-1.2, 0, -2.1],
+          "forward": [0.25, 0, 0.97],
+          "prevAction": "hands_up", "action": "point_desk", "blendDur": 0.35,
+          "expr": "happy"
+        }
+      ]
+    }
+  ]
+}

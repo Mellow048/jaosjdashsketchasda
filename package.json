@@ -6,6 +6,8 @@
   "description": "Zero-asset deterministic 2.5D Three.js + Canvas procedural sketch animation engine for 9:16 & 16:9 Shorts.",
   "scripts": {
     "check": "node --check js/*.js playwright_export_example.mjs",
+    "test": "node scripts/test_motion_director.mjs",
+    "audit": "node scripts/audit_storyboard.mjs",
     "export": "node playwright_export_example.mjs"
   },
   "dependencies": {

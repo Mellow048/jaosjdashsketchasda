@@ -1172,7 +1172,7 @@
       }
 
       // Expressive Brows
-      const browLift = (expr === 'shock' || this.eyeState === 'wide') ? -7 : (expr === 'sad' ? 2 : (this.eyeState === 'squint' ? 3 : 0));
+      const browLift = (expr === 'shock' || this.eyeState === 'wide') ? -7 : (expr === 'sad' ? 2 : (this.eyeState === 'squint' ? 3 : (this.eyeState === 'half' ? 4 : (this.eyeState === 'closed' ? 3 : 0))));
       const browW = isFemale ? 1.5 : 2.3;
       const browArch = isFemale ? -16 : -13;
       if (expr === 'angry_vein' || expr === 'angry_steam') {
@@ -1203,6 +1203,29 @@
         ctx.beginPath(); ctx.arc(hx - 15 + shiftX, hy + 2, 2.2, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(hx + 17 + shiftX, hy + 2, 2.1, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
+      } else if (this.eyeState === 'half' || this.eyeState === 'closed') {
+        // Heavy-lidded "barely open" / shut eyes (narration detail the rig used to skip)
+        const isShut = this.eyeState === 'closed';
+        const lidH = isShut ? 0 : 3.1;
+        const yb = hy + 3;
+        const eL = hx - 24 + shiftX, eR = hx - 5 + shiftX;
+        const eL2 = hx + 8 + shiftX, eR2 = hx + 27 + shiftX;
+        if (!isShut) {
+          ctx.save();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.ellipse(hx - 14 + shiftX, yb, 9.2, lidH, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(hx + 17.5 + shiftX, yb, 8.8, lidH, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#18181e';
+          ctx.beginPath(); ctx.arc(hx - 14 + shiftX, yb + 0.6, 2.4, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(hx + 17.5 + shiftX, yb + 0.6, 2.3, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        // heavy upper lid
+        drawGraphiteBezier(ctx, eL, yb, eL + 6, yb - 5.5, eR - 4, yb - 5.5, eR, yb, { passes: 4, width: 2.7, alpha: 0.92, steps: 5, rng });
+        drawGraphiteBezier(ctx, eL2, yb, eL2 + 6, yb - 5.5, eR2 - 4, yb - 5.5, eR2, yb, { passes: 4, width: 2.7, alpha: 0.92, steps: 5, rng });
+        // lower lash
+        drawGraphiteBezier(ctx, eL + 1, yb + 2, eL + 7, yb + 5, eR - 4, yb + 5, eR - 1, yb + 2, { passes: 2, width: 1.5, alpha: 0.58, steps: 4, rng });
+        drawGraphiteBezier(ctx, eL2 + 1, yb + 2, eL2 + 7, yb + 5, eR2 - 4, yb + 5, eR2 - 1, yb + 2, { passes: 2, width: 1.5, alpha: 0.58, steps: 4, rng });
       } else if (this.eyeState === 'blink') {
         drawGraphiteBezier(ctx, hx - 24 + shiftX, hy + 2, hx - 15 + shiftX, hy + 6, hx - 10 + shiftX, hy + 6, hx - 5 + shiftX, hy + 2, { passes: 3, width: 1.8, alpha: 0.80, steps: 5, rng });
         drawGraphiteBezier(ctx, hx + 8 + shiftX, hy + 2, hx + 15 + shiftX, hy + 6, hx + 22 + shiftX, hy + 6, hx + 27 + shiftX, hy + 2, { passes: 3, width: 1.8, alpha: 0.80, steps: 5, rng });

@@ -41,9 +41,34 @@ jobs:
             storyboards/watch_stopped_bullet.json
           retention-days: 3
 
+  gate:
+    name: Motion & Retention Gate
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Download generated storyboard
+        uses: actions/download-artifact@v4
+        with:
+          name: tts-and-storyboard
+
+      - name: Unit tests (motion director)
+        run: node scripts/test_motion_director.mjs
+
+      - name: Storyboard gate (teleports / glides / cuts / detail coverage)
+        run: node scripts/audit_storyboard.mjs storyboards/watch_stopped_bullet.json
+
+      - name: Syntax check all modules
+        run: node --check js/engine.js && node --check js/motion_director.js && node --check js/character_25d.js
+
   render-chunk:
     name: Render Chunk ${{ matrix.chunk }}/6
-    needs: prepare
+    needs: [prepare, gate]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

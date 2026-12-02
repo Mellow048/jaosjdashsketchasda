@@ -22,7 +22,8 @@
   let secondaryChar = null;
   let bgChar = null;
   let actorPool = []; // Dynamic N-actor pool for one-shot JSON storyboards (20+ actors!)
-  let customStoryboard = null; // 3rd Living Background Character (pedestrian / lab curator) // 2nd Reusable Human (Aunt in Scene 1, London Vendor in Scene 3, Art Expert in Scene 5!)
+  let customStoryboard = null;
+  let motionPlan = null; // MOTION DIRECTOR: locomotion tracks, shot plan, detail cues // 3rd Living Background Character (pedestrian / lab curator) // 2nd Reusable Human (Aunt in Scene 1, London Vendor in Scene 3, Art Expert in Scene 5!)
   let broll = null;
   let cameraRig = null;
   let fxCanvas = null;
@@ -557,29 +558,60 @@
       if (activeMeta.calGroup) activeMeta.calGroup.rotation.x = -Math.abs(Math.sin(p * Math.PI * 6)) * 0.14;
     }
 
-    // Camera interpolation + handheld micro-shake & Dutch roll from declarative beat.camera
-    const cam = beat.camera || { from: [0, 4.2, 8], to: [0, 4.2, 6], lookFrom: [0, 3.8, 0], lookTo: [0, 3.8, 0], fovFrom: 45, fovTo: 42 };
-    const cf = cam.from || [0, 4.2, 8], ct = cam.to || cf;
-    const lf = cam.lookFrom || [0, 3.8, 0], lt = cam.lookTo || lf;
+    // Camera: shot-planned hard cuts + snap-in ease + hero-word punch (no slow zooms)
+    const cam = beat.camera || {};
+    const shotCam = motionPlan ? motionPlan.sampleCamera(beat, wrapped) : null;
     const shakeAmp = cam.shake !== undefined ? cam.shake : (mood === 'fear' ? 1.5 : 0.65);
-    const sX = (Math.sin(time * 2.4) * 0.02 + Math.sin(time * 4.3) * 0.008) * shakeAmp;
-    const sY = (Math.cos(time * 2.1) * 0.018 + Math.sin(time * 4.9) * 0.007) * shakeAmp;
-    camera.fov = lerp(cam.fovFrom || 45, cam.fovTo || cam.fovFrom || 45, p);
-    camera.updateProjectionMatrix();
-    camera.position.set(lerp(cf[0], ct[0], p) + sX, lerp(cf[1], ct[1], p) + sY, lerp(cf[2], ct[2], p));
-    camera.lookAt(lerp(lf[0], lt[0], p), lerp(lf[1], lt[1], p), lerp(lf[2], lt[2], p));
-    if (cam.roll) camera.rotation.z += cam.roll;
+    const sX = (Math.sin(wrapped * 2.4) * 0.02 + Math.sin(wrapped * 4.3) * 0.008) * shakeAmp;
+    const sY = (Math.cos(wrapped * 2.1) * 0.018 + Math.sin(wrapped * 4.9) * 0.007) * shakeAmp;
+    if (shotCam) {
+      const ce = shotCam.e;
+      camera.fov = Math.max(12, lerp(shotCam.fovFrom, shotCam.fovTo, ce) - shotCam.punch);
+      camera.updateProjectionMatrix();
+      camera.position.set(
+        lerp(shotCam.from[0], shotCam.to[0], ce) + sX,
+        lerp(shotCam.from[1], shotCam.to[1], ce) + sY,
+        lerp(shotCam.from[2], shotCam.to[2], ce)
+      );
+      camera.lookAt(
+        lerp(shotCam.lookFrom[0], shotCam.lookTo[0], ce),
+        lerp(shotCam.lookFrom[1], shotCam.lookTo[1], ce),
+        lerp(shotCam.lookFrom[2], shotCam.lookTo[2], ce)
+      );
+      if (shotCam.roll) camera.rotation.z += shotCam.roll;
+      if (shotCam.isCutStart) {
+        // re-boil the linework + a 1-frame whip so the eye registers a NEW drawing, not a pan
+        lastBoilFrame = -1;
+        camera.rotation.z += 0.014 * (1 - shotCam.cutAge / 0.09);
+      }
+    } else {
+      const cf = cam.from || [0, 4.2, 8], ct = cam.to || cf;
+      const lf = cam.lookFrom || [0, 3.8, 0], lt = cam.lookTo || lf;
+      camera.fov = lerp(cam.fovFrom || 45, cam.fovTo || cam.fovFrom || 45, p);
+      camera.updateProjectionMatrix();
+      camera.position.set(lerp(cf[0], ct[0], p) + sX, lerp(cf[1], ct[1], p) + sY, lerp(cf[2], ct[2], p));
+      camera.lookAt(lerp(lf[0], lt[0], p), lerp(lf[1], lt[1], p), lerp(lf[2], lt[2], p));
+      if (cam.roll) camera.rotation.z += cam.roll;
+    }
 
     // Spawn & animate ALL N actors in beat.actors!
     const boilFrame = Math.floor(time * config.boilFps);
     const jitterScale = mood === 'fear' ? 2.0 : (mood === 'sadness' ? 0.85 : 1.15);
     const actors = beat.actors || [];
     actors.forEach((spec, idx) => {
-      const a = getPoolActor(idx, spec.archetype || 'ref_guy');
+      const slot = (motionPlan && motionPlan.slotFor) ? motionPlan.slotFor(beat, idx) : idx;
+      const a = getPoolActor(slot, spec.archetype || 'ref_guy');
       a.mesh.visible = true;
       const af = spec.from || [0, 0, 0], at = spec.to || af;
       const fw = spec.forward || [0, 0, 1];
-      a.setPlacement(lerp(af[0], at[0], p), lerp(af[1], at[1], p), lerp(af[2], at[2], p), new THREE.Vector3(fw[0], fw[1], fw[2]));
+      // MOTION DIRECTOR: the actor walks to their mark instead of gliding/teleporting
+      const mo = motionPlan ? motionPlan.sampleActor(beat, idx, wrapped) : null;
+      const LOCO_FAMILY = { idle: 1, walk: 1, run: 1, walk_hold: 1, walk_carry: 1 };
+      const px = mo ? mo.pos[0] : lerp(af[0], at[0], p);
+      const py = mo ? mo.pos[1] : lerp(af[1], at[1], p);
+      const pz = mo ? mo.pos[2] : lerp(af[2], at[2], p);
+      const fdir = mo ? mo.forward : fw;
+      a.setPlacement(px, py, pz, new THREE.Vector3(fdir[0], fdir[1], fdir[2]));
       const activeExpr = (spec.exprAfter && spec.exprAt !== undefined && wrapped >= spec.exprAt) ? spec.exprAfter : (spec.expr || 'neutral');
       let prevAct = spec.action || 'idle';
       let nextAct = prevAct;
@@ -596,8 +628,26 @@
         nextAct = spec.action || 'idle';
         blendW = smoothstep(beat.start, beat.start + bDur, wrapped);
       }
+      // A locomotion pose with no ground travel is a treadmill: park the rig instead.
+      if (mo && !mo.moving && !spec.actionAfter && LOCO_FAMILY[nextAct] !== undefined && nextAct !== 'idle') nextAct = 'idle';
+      // Settle: blend walk -> idle over 180ms on arrival so the stop never pops.
+      if (mo && !mo.moving && mo.sinceStop < 0.18 && !spec.actionAfter && nextAct === 'idle') {
+        prevAct = 'walk'; blendW = Math.max(0, mo.sinceStop / 0.18);
+      }
+      // Walking replaces a parked pose so nobody drifts like furniture. Authored
+      // special poses (hands_up / aim_pistol / hold_watch) keep their pose while travelling.
+      if (mo && mo.moving && LOCO_FAMILY[nextAct] !== undefined) {
+        const holdVariant = (nextAct === 'walk_hold' || nextAct === 'walk_carry');
+        nextAct = holdVariant ? 'walk_hold' : (mo.gait === 'run' ? 'run' : 'walk');
+        prevAct = holdVariant ? nextAct : 'idle';
+        blendW = Math.max(0, Math.min(1, (mo.moveAge || 0) / 0.18));
+      }
+      // Narration is voice-over: only lip-sync actors flagged as on-screen speakers.
+      const speaks = spec.speaks === true;
+      const mouthNow = spec.mouth || (speaks && mo ? mo.mouth : 'closed');
+      const eyeNow = (spec.eyes ? (mo ? mo.eyes : 'neutral') : (activeExpr === 'shock' ? 'wide' : (mo ? mo.eyes : 'neutral')));
       a.update(camera, boilFrame, {
-        time,
+        time: (mo && mo.moving) ? mo.animTime : time,
         beatProgress: p,
         coatWatch: Boolean(spec.coatWatch),
         coatHole: Boolean(spec.coatHole),
@@ -605,8 +655,8 @@
         action: nextAct,
         blendWeight: blendW,
         colorProgress,
-        mouthState: spec.mouth || ((Math.floor(time * 7) % 2 === 0) ? 'talk' : 'closed'),
-        eyeState: activeExpr === 'shock' ? 'wide' : 'neutral',
+        mouthState: mouthNow,
+        eyeState: eyeNow,
         expression: activeExpr
       });
     });
@@ -1082,6 +1132,7 @@
       if (!ready || !spec || !Array.isArray(spec.beats) || spec.beats.length === 0) return false;
       customStoryboard = spec;
       if (spec.fps) config.fps = Number(spec.fps);
+      motionPlan = global.MotionDirector ? global.MotionDirector.prepare(spec) : null;
       if (spec.duration) config.duration = Number(spec.duration);
       config.totalFrames = Math.max(1, Math.round(config.duration * config.fps));
       if (spec.title) {
@@ -1112,12 +1163,18 @@
 
     resetToDefaultStory() {
       customStoryboard = null;
+      motionPlan = null;
       actorPool.forEach(a => { a.mesh.visible = false; });
       character.mesh.visible = true;
       config.duration = 34;
       config.totalFrames = Math.round(config.duration * config.fps);
       renderFrameAtTime(0, 0);
       return true;
+    },
+
+    getMotionPlan() { return motionPlan; },
+    auditStoryboard(spec) {
+      return global.MotionDirector ? global.MotionDirector.audit(spec || customStoryboard) : [];
     },
 
     getMetadata() {
