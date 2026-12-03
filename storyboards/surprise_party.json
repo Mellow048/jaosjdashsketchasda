@@ -1,0 +1,142 @@
+{
+  "version": 2,
+  "title": "The Surprise Party",
+  "fps": 24,
+  "duration": 17,
+  "aspect": "9:16",
+  "idea": {
+    "premise": "Mia walks home alone after school and opens the door to a quiet room; everyone shouts surprise.",
+    "world": "An apartment landing and a living room",
+    "signature": "the quiet room that erupts into a surprise party"
+  },
+  "sets": {
+    "landing": {
+      "label": "Apartment Landing",
+      "room": { "size": [11, 9.5, 24], "wall": "#c9b79c", "floor": "#7d6a58", "ceiling": "#efe9dc" },
+      "extras": [
+        { "archetype": "aunt", "x": -2.3, "z": 9.6, "forward": [0, 0, 1], "action": "admire_painting", "expr": "neutral" },
+        { "archetype": "uncle", "x": 2.4, "z": 10.2, "forward": [0, 0, 1], "action": "hang_painting", "expr": "neutral" }
+      ],
+      "props": [
+        { "type": "clock", "at": [0, 0, 11.7], "rot": 180 },
+        { "type": "picture", "at": [-2.6, 0, 11.7], "rot": 180 },
+        { "type": "picture", "at": [2.6, 0, 11.7], "rot": 180, "color": "#7db3cf" },
+        { "type": "plant", "at": [-4.6, 0, 10.8] },
+        { "type": "floor_lamp", "at": [4.6, 0, 10.8] },
+        { "type": "bench", "at": [4.8, 0, 5.0], "rot": -90 },
+        { "type": "cabinet", "at": [-4.9, 0, 2.0], "rot": 90 },
+        { "type": "rug", "at": [0, 0, 1.0], "rot": 90 }
+      ]
+    },
+    "living": {
+      "label": "Living Room",
+      "room": { "size": [24, 9.5, 22], "wall": "#dcc8a8", "floor": "#9a7654", "ceiling": "#f6f1e6", "sunbeam": true },
+      "door": { "width": 3.4, "leafColor": "#6f8f7a" },
+      "extras": [
+        { "archetype": "student_girl", "x": -3.2, "z": 9.2, "forward": [0, 0, -1], "action": "cheer", "expr": "happy" },
+        { "archetype": "student_boy", "x": 3.2, "z": 9.2, "forward": [0, 0, -1], "action": "cheer", "expr": "happy" }
+      ],
+      "props": [
+        { "type": "picture", "at": [-5.0, 0, 10.75], "rot": 180 },
+        { "type": "picture", "at": [5.0, 0, 10.75], "rot": 180, "color": "#e08d72" },
+        { "type": "plant", "at": [-3.9, 0, 10.2] },
+        { "type": "floor_lamp", "at": [3.9, 0, 10.2] },
+        { "type": "cabinet", "at": [8.2, 0, 10.3], "rot": 180 },
+        { "type": "piano", "at": [10.3, 0, 2.0], "rot": -90 },
+        { "type": "shelf", "at": [11.3, 0, -5.0], "rot": -90 },
+        { "type": "screen", "at": [-11.0, 0, 1.5], "rot": 90 },
+        { "type": "sofa", "at": [-9.3, 0, -5.0], "rot": 90 },
+        { "type": "window", "at": [-5.0, 0, -10.75] },
+        { "type": "floor_lamp", "at": [-10.6, 0, -9.6] },
+        { "type": "plant", "at": [10.6, 0, -9.6] },
+        { "type": "round_table", "id": "party_table", "at": [7.0, 0, -7.0] },
+        { "type": "tray", "on": "party_table", "offset": [0, 0] },
+        { "type": "cup", "on": "party_table", "offset": [0.9, 0.3] },
+        { "type": "bottle", "on": "party_table", "offset": [-0.9, -0.2] },
+        { "type": "rug", "at": [0, 0, 3.0], "rot": 90 }
+      ]
+    }
+  },
+  "cast": {
+    "mia": { "archetype": "student_girl", "start": { "set": "landing", "x": 0, "z": 8.8 }, "forward": [0, 0, -1] },
+    "leo": { "archetype": "student_boy", "start": { "set": "living", "x": -2.1, "z": 9.2 }, "forward": [0, 0, -1] },
+    "nana": { "archetype": "aunt", "start": { "set": "living", "x": 2.1, "z": 9.2 }, "forward": [0, 0, -1] }
+  },
+  "beats": [
+    {
+      "start": 0, "end": 2, "label": "Walks Home", "set": "landing", "mood": "sadness",
+      "words": ["MIA", "WALKS", "HOME"],
+      "wordTimings": [{ "word": "MIA", "start": 0.365, "end": 0.975 }, { "word": "WALKS", "start": 0.975, "end": 1.241 }, { "word": "HOME", "start": 1.241, "end": 2.0 }],
+      "camera": { "move": "track", "subject": "mia", "size": "wide", "sizeTo": "full", "azimuth": 4, "azimuthTo": 20 },
+      "actors": [
+        { "id": "mia", "action": "walk", "to": { "set": "landing", "x": 0, "z": 4.8 }, "expr": "sad" }
+      ]
+    },
+    {
+      "start": 2, "end": 4, "label": "Alone", "set": "landing", "mood": "sadness",
+      "words": ["ALONE", "AFTER", "SCHOOL"],
+      "wordTimings": [{ "word": "ALONE", "start": 2.193, "end": 3.19 }, { "word": "AFTER", "start": 3.19, "end": 3.88 }, { "word": "SCHOOL", "start": 3.88, "end": 4.0 }],
+      "camera": { "move": "low_hero", "subject": "mia" },
+      "actors": [
+        { "id": "mia", "action": "walk", "to": { "set": "landing", "x": 0, "z": 0.8 }, "expr": "sad" }
+      ]
+    },
+    {
+      "start": 4, "end": 6, "label": "The Door", "set": "landing", "mood": "sadness",
+      "words": ["SHE", "OPENS", "THE", "DOOR"],
+      "wordTimings": [{ "word": "SHE", "start": 4.693, "end": 5.159 }, { "word": "OPENS", "start": 5.159, "end": 5.434 }, { "word": "THE", "start": 5.434, "end": 5.709 }, { "word": "DOOR", "start": 5.709, "end": 6.0 }],
+      "camera": { "move": "orbit", "subject": "mia", "azimuth": -30, "azimuthTo": 30 },
+      "actors": [
+        { "id": "mia", "action": "walk", "to": { "set": "landing", "x": 0, "z": -3.2 }, "expr": "sad" }
+      ]
+    },
+    {
+      "start": 6, "end": 9, "label": "A Quiet Room", "set": "living", "mood": "sadness",
+      "words": ["TO", "A", "QUIET", "ROOM"],
+      "wordTimings": [{ "word": "TO", "start": 6.599, "end": 6.866 }, { "word": "A", "start": 6.866, "end": 7.176 }, { "word": "QUIET", "start": 7.176, "end": 7.564 }, { "word": "ROOM", "start": 7.564, "end": 9.0 }],
+      "camera": { "move": "through_door", "subject": "mia", "size": "full", "sizeTo": "medium" },
+      "actors": [
+        { "id": "mia", "action": "walk", "to": { "set": "landing", "x": 0, "z": -11.6 }, "expr": "sad" }
+      ]
+    },
+    {
+      "start": 9, "end": 14, "label": "Surprise", "set": "living", "mood": "positive",
+      "words": ["AND", "THEN", "EVERYONE", "SHOUTS", "SURPRISE"],
+      "wordTimings": [{ "word": "AND", "start": 9.725, "end": 10.015 }, { "word": "THEN", "start": 10.015, "end": 10.782 }, { "word": "EVERYONE", "start": 10.782, "end": 11.727 }, { "word": "SHOUTS", "start": 11.727, "end": 12.67 }, { "word": "SURPRISE", "start": 12.67, "end": 14.0 }],
+      "highlight": "SURPRISE",
+      "camera": [
+        { "move": "track", "subject": "mia", "azimuth": 0, "azimuthTo": 0, "size": "medium" }
+      ],
+      "reveal": {
+        "word": "SURPRISE",
+        "lead": 0.45,
+        "camera": { "size": "wide", "sizeTo": "wide", "fov": 46, "fovTo": 46, "azimuth": 0, "azimuthTo": 0, "elevation": -2, "elevationTo": -2, "headroom": 0.2, "ease": "out" }
+      },
+      "actors": [
+        { "id": "mia", "action": "walk", "to": { "set": "living", "x": 0, "z": 4.0 }, "arriveAt": 12.42, "actionAfter": "hands_up", "expr": "sad", "exprAfter": "shock", "exprAt": 12.32 },
+        { "id": "leo", "action": "crouch_reach", "arriveAt": 11.95, "actionAfter": "cheer", "expr": "neutral", "exprAfter": "happy", "exprAt": 11.95 },
+        { "id": "nana", "action": "crouch_reach", "arriveAt": 12.05, "actionAfter": "cheer", "expr": "neutral", "exprAfter": "happy", "exprAt": 12.05 }
+      ]
+    },
+    {
+      "start": 14, "end": 17, "label": "Everyone", "set": "living", "mood": "positive",
+      "words": ["HER", "FRIENDS", "WERE", "WAITING"],
+      "wordTimings": [{ "word": "HER", "start": 14.574, "end": 14.887 }, { "word": "FRIENDS", "start": 14.887, "end": 15.275 }, { "word": "WERE", "start": 15.275, "end": 15.663 }, { "word": "WAITING", "start": 15.663, "end": 17.0 }],
+      "camera": {
+        "move": "orbit",
+        "subject": "mia",
+        "size": "wide",
+        "azimuth": 8, "azimuthTo": -4,
+        "elevation": 2, "elevationTo": 2,
+        "fov": 50,
+        "headroom": 0.2,
+        "blend": 1.4
+      },
+      "actors": [
+        { "id": "mia", "action": "cheer", "expr": "happy" },
+        { "id": "leo", "action": "walk", "to": { "set": "living", "x": -1.5, "z": 5.4 }, "arriveAt": 15.2, "actionAfter": "cheer", "expr": "happy" },
+        { "id": "nana", "action": "walk", "to": { "set": "living", "x": 1.5, "z": 5.4 }, "arriveAt": 15.3, "actionAfter": "cheer", "expr": "happy" }
+      ]
+    }
+  ]
+}
