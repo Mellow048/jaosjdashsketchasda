@@ -14,7 +14,7 @@ For the reusable, story-first workflow, start with `AGENT_STORYTELLING_PLAYBOOK.
 - Background action can add context, contrast, scale, or anticipation, but only when it supports the scene.
 - A quiet or empty background can be intentional. Do not populate a set just to make it feel busy or to imitate an example.
 - Stage each visible extra with a purpose and keep background movement from competing with the principal action.
-- Note that the current v2 audit may require background extras in room sets (`EMPTY_WORLD`). If that technical gate conflicts with deliberate negative space, preserve the user's intent and report or address the gate rather than adding arbitrary activity.
+- `EMPTY_WORLD` is narrower than its label suggests: it triggers only when a sampled room set has too few extras, no cast member present, and fewer than three dressing props. If it conflicts with deliberate negative space, preserve the user's intent and report or address the gate rather than adding arbitrary activity.
 
 ## Attention and pacing
 

@@ -417,6 +417,28 @@
     }
   }
 
+  function renderBRollOverlay(subject, label, colorProgress, progress = 0) {
+    const wrapper = document.getElementById('broll-cutaway');
+    const canvas = document.getElementById('broll-display-canvas');
+    const labelEl = document.getElementById('broll-label');
+    if (!wrapper || !canvas) return;
+    if (!broll || !subject || subject === 'scene') {
+      canvas.style.transform = '';
+      wrapper.classList.add('hidden');
+      return;
+    }
+    if (broll.currentSubject !== subject) broll.renderSubject(subject, 404 + String(subject).length * 37);
+    canvas.width = broll.outputCanvas.width;
+    canvas.height = broll.outputCanvas.height;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(colorProgress >= 0.5 ? broll.colorCanvas : broll.outputCanvas, 0, 0);
+    const p = Math.max(0, Math.min(1, Number(progress) || 0));
+    canvas.style.transform = `scale(${lerp(1.0, 1.12, p).toFixed(4)})`;
+    if (labelEl) labelEl.textContent = label || 'Dynamic Luminance B-Roll';
+    wrapper.classList.remove('hidden');
+  }
+
   function setStoryBackground(mood, colorProgress) {
     const baseBg = BG_COLORS[mood] || BG_COLORS.neutral;
     _bgTmp.copy(baseBg).lerp(BG_COLORS.positive, colorProgress);
@@ -786,6 +808,7 @@
         blendW = smoothstep(beat.start, beat.start + bDur, wrapped);
       }
       a.update(camera, boilFrame, {
+        fps: config.fps,
         time,
         beatProgress: p,
         coatWatch: Boolean(spec.coatWatch),
@@ -803,25 +826,7 @@
     if (boilFrame !== lastBoilFrame || mood === 'fear') { applyBoilingLine(activeMeta.root, boilFrame, jitterScale); lastBoilFrame = boilFrame; }
     renderer.render(scene, camera);
 
-    const brollWrap = document.getElementById('broll-cutaway');
-    const brollCanvas = document.getElementById('broll-display-canvas');
-    const brollLabelEl = document.getElementById('broll-label');
-    if (brollWrap && brollCanvas && broll) {
-      if (beat.broll && beat.broll !== 'scene') {
-        if (broll.currentSubject !== beat.broll) broll.renderSubject(beat.broll, 404 + beat.broll.length * 37);
-        brollCanvas.width = broll.outputCanvas.width;
-        brollCanvas.height = broll.outputCanvas.height;
-        const bctx = brollCanvas.getContext('2d');
-        bctx.clearRect(0, 0, brollCanvas.width, brollCanvas.height);
-        bctx.drawImage(colorProgress >= 0.5 ? broll.colorCanvas : broll.outputCanvas, 0, 0);
-        brollCanvas.style.transform = `scale(${lerp(1.0, 1.12, p).toFixed(4)})`;
-        if (brollLabelEl) brollLabelEl.textContent = beat.brollLabel || 'Dynamic Luminance B-Roll';
-        brollWrap.classList.remove('hidden');
-      } else {
-        brollCanvas.style.transform = '';
-        brollWrap.classList.add('hidden');
-      }
-    }
+    renderBRollOverlay(beat.broll, beat.brollLabel, colorProgress, p);
 
     const sceneSpec = (sb.scenes && sb.scenes[sceneId]) || {};
     renderEmotionFX(mood, colorProgress, splashAge, time, boilFrame, beat.fx || sceneSpec.fx || 'none');
@@ -997,6 +1002,7 @@
     const expr = resolveLipSyncAtTime(time, story);
     const resolvedExpr = config.expressionMode === 'auto' ? (story.beat.expr || 'neutral') : config.expressionMode;
     const activeView = character.update(camera, boilFrame, {
+      fps: config.fps,
       time,
       prevAction: story.prevAction,
       action: story.action,
@@ -1010,6 +1016,7 @@
     if (secondaryChar.mesh.visible) {
       const secExpr = config.expressionMode === 'auto' ? (secondaryChar.storyExpr || 'neutral') : config.expressionMode;
       secondaryChar.update(camera, boilFrame, {
+        fps: config.fps,
         time,
         prevAction: secondaryChar.storyAction || 'idle',
         action: secondaryChar.storyAction || 'idle',
@@ -1023,6 +1030,7 @@
 
     if (bgChar && bgChar.mesh.visible) {
       bgChar.update(camera, boilFrame, {
+        fps: config.fps,
         time,
         prevAction: bgChar.storyAction || 'idle',
         action: bgChar.storyAction || 'idle',
@@ -1234,7 +1242,7 @@
       storyEnv = {
         scene, camera, renderer, config, sceneRegistry,
         getActor: getPoolActor, hideActorsFrom,
-        renderCaption: renderCaptionWord, renderEmotionFX, renderStoryFX,
+        renderCaption: renderCaptionWord, renderEmotionFX, renderStoryFX, renderBRoll: renderBRollOverlay,
         setBackground: setStoryBackground, updateHUD,
         // put the stage back exactly as it was before a v2 storyboard (called when the director is disposed)
         captureStage: () => ({

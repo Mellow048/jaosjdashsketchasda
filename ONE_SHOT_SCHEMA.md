@@ -13,7 +13,7 @@ node playwright_export_example.mjs --aspect=9:16 --storyboard=example_zelva_stor
 - **Actor Pool (`beats[].actors[]`)**: Unlimited (20+ simultaneous actors).
 - **Archetypes (`archetype`)**: `ref_guy`, `detective`, `artist`, `aunt`, `aunt_young`, `uncle`, `vendor`, `expert`, `principal` (`broad_hero`), `student_boy` (`child`), `student_girl` (`child`), `police_chief` (`stocky`), `girlfriend`.
 - **Actions (`action`)**: `idle`, `walk`, `run`, `jump`, `crouch_reach`, `reach_door` (door-handle contact), `hold_painting`, `walk_hold`, `point_desk`, `hang_painting`, `inspect_magnifier`, `trade_coins`, `admire_painting`, `hands_up`, `sit_chair`, `kneel_hostage`, `swim`, `pull_rope`, `cheer`, `hold_prop`.
-- **Expressions (`expr`)**: `neutral`, `happy` (flowers), `sad` (falling tears), `shock` (`:O` + shock lines), `angry_vein` (`#` vein), `angry_steam` (ear steam).
+- **Expressions (`expr`)**: `neutral`, `happy` (flowers), `excited` (open smile + animated sparkles), `sad` (falling tears), `shock` (`:O` + shock lines), `angry_vein` (`#` vein), `angry_steam` (ear steam).
 - **Environmental FX (`fx`)**: `none`, `ocean_waves`, `underwater`.
 
 ## A Single Spec Can Stage a Multi-Beat Surprise
@@ -21,6 +21,6 @@ node playwright_export_example.mjs --aspect=9:16 --storyboard=example_zelva_stor
 A v2 JSON spec can define connected custom `sets` (for example, yard → foyer → waiting room),
 explicit per-beat `camera` moves, timed `door.openAt` events, actor actions such as `reach_door`,
 word timings, and a reveal subject. Door opening turns the handle lever first, then pauses at the latch before the leaf swings;
-`fade` and `through_door` provide motivated set transitions. `Engine.loadStoryboard(spec)` renders
+`fade` and `through_door` provide motivated set transitions. V2 also renders fade blackouts, timed `impactAt`/`impactScreen` FX, and per-beat `broll` overlays. `Engine.loadStoryboard(spec)` renders
 and audits that one authored spec. It is a declarative renderer, not an automatic prose-to-storyboard
 translator: an agent or caller still has to turn a prompt into the JSON.

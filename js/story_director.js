@@ -240,6 +240,7 @@
         const talking = speaker === id && Math.floor(t * 7) % 2 === 0;
         const blink = (t % 3.1) > 2.95 && (t % 3.1) < 3.08;
         a.update(cam, boilFrame, {
+          fps: env.config.fps || 24,
           time: st.time, prevTime: st.prevTime,
           prevAction: st.prevAction, action: st.action, blendWeight: st.blendWeight,
           beatProgress: bp, colorProgress,
@@ -285,7 +286,17 @@
         const pr = M.project([hand.x, hand.y, hand.z], { pos: camPos, look: pose.look, fov: pose.fov, roll: pose.roll });
         if (pr) muzzle = { x: (pr.x + 1) / 2, y: (1 - pr.y) / 2, age: fire.age };
       }
-      env.renderStoryFX({ colorProgress, boilFrame, speedLines: beat.speedLines, muzzle, flashAt: beat.flashAt !== undefined ? t - beat.flashAt : -1 });
+      env.renderStoryFX({
+        colorProgress,
+        boilFrame,
+        speedLines: beat.speedLines,
+        muzzle,
+        impactAt: beat.impactAt !== undefined ? t - beat.impactAt : (beat.bulletImpactAt !== undefined ? t - beat.bulletImpactAt : -1),
+        impactScreen: beat.impactScreen || beat.bulletImpactScreen,
+        flashAt: beat.flashAt !== undefined ? t - beat.flashAt : -1,
+        transitionAlpha: M.transitionAlpha(t)
+      });
+      if (env.renderBRoll) env.renderBRoll(beat.broll, beat.brollLabel, colorProgress, (t - beat.start) / Math.max(0.001, beat.end - beat.start));
 
       const w = M.wordAt(t);
       const valuation = beat.valuationTo !== undefined

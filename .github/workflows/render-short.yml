@@ -10,6 +10,10 @@ on:
         description: Path to storyboard JSON
         required: false
         default: storyboards/watch_stopped_bullet.json
+      audio:
+        description: Optional MP3 path (leave empty to generate default narration or render a custom storyboard silently)
+        required: false
+        default: ""
       aspect:
         description: Aspect ratio (9:16 or 16:9)
         required: false
@@ -34,30 +38,73 @@ jobs:
       - name: Measured storyboard audit
         run: npm run audit
 
-  prepare:
-    name: Generate Edge TTS & Storyboard
+  v2-smoke:
+    name: V2 Runtime Smoke (Fade & Expressions)
+    needs: [audit]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Playwright & Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install chromium --with-deps
+
+      - name: Render v2 fade and surprise-expression frames
+        run: |
+          node playwright_export_example.mjs --aspect=9:16 --storyboard=storyboards/surprise_party.json --startFrame=84 --endFrame=168 --outDir=./v2_smoke_frames
+          test "$(find v2_smoke_frames -maxdepth 1 -type f -name 'frame_*.png' | wc -l)" -eq 84
+
+  prepare:
+    name: Prepare Storyboard & Audio
+    runs-on: ubuntu-latest
+    env:
+      STORYBOARD_INPUT: ${{ github.event.inputs.storyboard || 'storyboards/watch_stopped_bullet.json' }}
+      AUDIO_INPUT: ${{ github.event.inputs.audio || '' }}
+    steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
+        if: ${{ (github.event_name != 'workflow_dispatch' || github.event.inputs.storyboard == 'storyboards/watch_stopped_bullet.json') && !github.event.inputs.audio }}
         with:
           python-version: "3.11"
 
-      - name: Install edge-tts and generate narration + timings
+      - name: Generate default narration and matching storyboard
+        if: ${{ (github.event_name != 'workflow_dispatch' || github.event.inputs.storyboard == 'storyboards/watch_stopped_bullet.json') && !github.event.inputs.audio }}
         run: |
+          set -euo pipefail
           pip install --no-cache-dir edge-tts
           python3 scripts/generate_tts.py
           python3 scripts/build_watch_storyboard.py
 
-      - name: Upload TTS audio & storyboard artifact
+      - name: Stage the selected storyboard and optional audio
+        run: |
+          set -euo pipefail
+          mkdir -p workflow_artifacts
+          test -f "$STORYBOARD_INPUT" || { echo "Storyboard not found: $STORYBOARD_INPUT" >&2; exit 1; }
+          cp "$STORYBOARD_INPUT" workflow_artifacts/storyboard.json
+          if [ -n "$AUDIO_INPUT" ]; then
+            test -f "$AUDIO_INPUT" || { echo "Audio not found: $AUDIO_INPUT" >&2; exit 1; }
+            case "$AUDIO_INPUT" in
+              *.mp3|*.MP3) cp "$AUDIO_INPUT" workflow_artifacts/audio.mp3 ;;
+              *) echo "Audio input must be an MP3 file: $AUDIO_INPUT" >&2; exit 1 ;;
+            esac
+          elif [ "$STORYBOARD_INPUT" = "storyboards/watch_stopped_bullet.json" ]; then
+            test -f audio/narration.mp3 || { echo "Default narration generation did not produce audio/narration.mp3" >&2; exit 1; }
+            cp audio/narration.mp3 workflow_artifacts/audio.mp3
+          fi
+          node -e "JSON.parse(require('fs').readFileSync('workflow_artifacts/storyboard.json', 'utf8')); console.log('Storyboard JSON is valid')"
+          node scripts/audit_storyboard.mjs workflow_artifacts/storyboard.json --plan
+
+      - name: Upload selected storyboard & optional audio
         uses: actions/upload-artifact@v4
         with:
-          name: tts-and-storyboard
-          path: |
-            audio/narration.mp3
-            audio/timings.json
-            storyboards/watch_stopped_bullet.json
+          name: storyboard-and-audio
+          path: workflow_artifacts/*
           retention-days: 3
 
   render-chunk:
@@ -68,6 +115,8 @@ jobs:
       fail-fast: false
       matrix:
         chunk: [0, 1, 2, 3, 4, 5]
+    env:
+      ASPECT_INPUT: ${{ github.event.inputs.aspect || '9:16' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -75,10 +124,11 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Download TTS & storyboard
+      - name: Download selected storyboard & audio
         uses: actions/download-artifact@v4
         with:
-          name: tts-and-storyboard
+          name: storyboard-and-audio
+          path: workflow_artifacts
 
       - name: Install Playwright & Chromium
         run: |
@@ -87,11 +137,10 @@ jobs:
 
       - name: Render frame chunk ${{ matrix.chunk }}
         run: |
-          STORYBOARD="${{ github.event.inputs.storyboard || 'storyboards/watch_stopped_bullet.json' }}"
-          ASPECT="${{ github.event.inputs.aspect || '9:16' }}"
+          set -euo pipefail
           node playwright_export_example.mjs \
-            --aspect="$ASPECT" \
-            --storyboard="$STORYBOARD" \
+            --aspect="$ASPECT_INPUT" \
+            --storyboard=workflow_artifacts/storyboard.json \
             --chunk=${{ matrix.chunk }} \
             --chunks=6 \
             --outDir=./frames_out
@@ -104,16 +153,17 @@ jobs:
           retention-days: 1
 
   stitch:
-    name: Stitch Chunks & Mux Edge TTS
+    name: Stitch Chunks & Mux Selected Audio
     needs: [prepare, render-chunk]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download TTS audio & storyboard
+      - name: Download selected storyboard & audio
         uses: actions/download-artifact@v4
         with:
-          name: tts-and-storyboard
+          name: storyboard-and-audio
+          path: workflow_artifacts
 
       - name: Download all rendered frame chunks
         uses: actions/download-artifact@v4
@@ -122,20 +172,27 @@ jobs:
           path: frames_out
           merge-multiple: true
 
-      - name: Verify frames & mux final MP4 with FFmpeg
+      - name: Verify frames & mux final MP4
         run: |
+          set -euo pipefail
           command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
-          ls frames_out/frame_*.png | wc -l
+          FRAME_COUNT=$(find frames_out -maxdepth 1 -type f -name 'frame_*.png' | wc -l)
+          test "$FRAME_COUNT" -gt 0 || { echo "No rendered frames found" >&2; exit 1; }
+          FPS=$(node -e "const fs=require('fs'); const sb=JSON.parse(fs.readFileSync('workflow_artifacts/storyboard.json')); console.log(Number(sb.fps) > 0 ? sb.fps : 24);")
           mkdir -p output
-          FPS=$(node -e "const fs=require('fs'); const sb=JSON.parse(fs.readFileSync('${{ github.event.inputs.storyboard || 'storyboards/watch_stopped_bullet.json' }}')); console.log(sb.fps || 24);")
-          ffmpeg -y -framerate "$FPS" -i frames_out/frame_%05d.png -i audio/narration.mp3 \
-            -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p \
-            -c:a aac -b:a 192k -shortest output/watch_stopped_bullet.mp4
-          ls -lh output/watch_stopped_bullet.mp4
+          if [ -f workflow_artifacts/audio.mp3 ]; then
+            ffmpeg -y -framerate "$FPS" -i frames_out/frame_%05d.png -i workflow_artifacts/audio.mp3 \
+              -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p \
+              -c:a aac -b:a 192k -shortest output/rendered-short.mp4
+          else
+            ffmpeg -y -framerate "$FPS" -i frames_out/frame_%05d.png \
+              -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p output/rendered-short.mp4
+          fi
+          ls -lh output/rendered-short.mp4
 
       - name: Upload final rendered Short MP4
         uses: actions/upload-artifact@v4
         with:
           name: final-short-video
-          path: output/watch_stopped_bullet.mp4
+          path: output/rendered-short.mp4
           retention-days: 7
