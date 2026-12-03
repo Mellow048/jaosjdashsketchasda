@@ -731,6 +731,20 @@
       });
     },
 
+    // A single readable interception gesture: lean in and sweep the right arm across the body.
+    // The hand remains extended long enough for a small held prop to visibly leave its holder.
+    swat_prop(t) {
+      const followThrough = Math.sin(t * 2.2) * 3;
+      return makePose({
+        hipX: 250, hipY: 574, torsoLean: 0.19,
+        shLX: 188, shLY: 292, shRX: 334, shRY: 290,
+        elLX: 166, elLY: 388, haLX: 204, haLY: 468,
+        elRX: 386, elRY: 338 + followThrough, haRX: 474, haRY: 304 + followThrough,
+        headOffX: 8, headOffY: 8,
+        gripMode: 0
+      });
+    },
+
     inspect_table(t) {
       const sweep = Math.sin(t * 2.4) * 24;
       return makePose({
