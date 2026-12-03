@@ -35,4 +35,42 @@ const timed = readJson(path.join(ROOT, 'storyboards', 'watch_stopped_bullet.json
 const timedReport = compiler.audit(compiler.compile(timed));
 assert.equal(timedReport.violations.some(v => v.code === 'WORD_TIMING_ESTIMATED'), false,
   'beats with explicit word timings should not be marked as estimated');
-console.log('Story coverage regression passed: varied targets and timed captions pass; subject monotony and estimated timing warn.');
+
+// Regression for the TestRun #2 pursuit: world-space order alone is insufficient, so check
+// that the chaser stays behind AND both heads remain distinct/in-frame at narration cues.
+const pursuit = readJson(path.join(ROOT, 'storyboards', 'vault_trap.json'));
+const pursuitModel = compiler.compile(pursuit);
+assert.equal(compiler.audit(pursuitModel).ok, true,
+  'the corrected pursuit should remain technically valid');
+const firstPortal = 'lobby>vault_hall';
+const firstPortalCrossings = pursuitModel.crossings().filter(c => c.portal === firstPortal);
+const firstPortalLastCrossing = Math.max(...firstPortalCrossings.map(c => c.time));
+const firstPortalClose = pursuitModel.doors[firstPortal].events.find(e => e.close !== null).close;
+assert.ok(firstPortalClose - firstPortalLastCrossing <= 1.25,
+  'the lobby door should close shortly after the camera and cast clear it');
+const lateDoor = structuredClone(pursuit);
+lateDoor.beats[2].door[0].closeAt = 13.0;
+const lateDoorReport = compiler.audit(compiler.compile(lateDoor));
+assert.ok(lateDoorReport.violations.some(v => v.code === 'DOOR_CLOSE_LATE'),
+  'a door scheduled to close long after the final crossing should trigger a review warning');
+for (const time of [7.58, 8.55, 10.085, 11.62, 12.185]) {
+  const suspect = pursuitModel.actorState('detective', time);
+  const guard = pursuitModel.actorState('guard', time);
+  assert.ok(suspect.pos[2] < guard.pos[2],
+    `the suspect must stay farther down the corridor than the guard at ${time}s`);
+  const camera = pursuitModel.cameraPose(time);
+  const head = state => compiler.project(
+    [state.pos[0], state.pos[1] + pursuitModel.actors[state.id].height, state.pos[2]],
+    camera, pursuitModel.aspect
+  );
+  const suspectHead = head(suspect), guardHead = head(guard);
+  assert.ok(suspectHead && guardHead, `both actors must be in front of the camera at ${time}s`);
+  for (const [id, point] of [['detective', suspectHead], ['guard', guardHead]]) {
+    assert.ok(Math.abs(point.x) < 1.05, `${id}'s head leaves the horizontal frame at ${time}s`);
+    assert.ok(point.y > -0.5 && point.y < 0.9, `${id}'s head is cropped at ${time}s`);
+  }
+  const screenGap = Math.hypot(suspectHead.x - guardHead.x, suspectHead.y - guardHead.y);
+  assert.ok(screenGap > 0.3,
+    `the chase reads as one overlapping silhouette at ${time}s (projected gap ${screenGap.toFixed(2)})`);
+}
+console.log('Story coverage regression passed: varied targets/timed captions pass; monotony, estimated timing, and pursuit order/frame separation are checked.');

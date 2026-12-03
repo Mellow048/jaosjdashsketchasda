@@ -47,6 +47,19 @@ Use as many coverage roles as the story needs, not as a quota: orientation/wide,
 
 A useful test: mute the audio and hide the captions. Can a viewer still identify the main event, the object's role, the reveal, and the consequence? If not, the coverage map is incomplete.
 
+### Stage relationships for the screen, not only in world coordinates
+
+A 3D plan can be physically valid and still tell the wrong story in a 9:16 image. A character farther along world `z` is not automatically legible as “ahead”; a front-on lens can collapse the depth, and perspective can make the pursuer look dominant or even reverse the apparent order. Before rendering, state each relationship at the cue: **who is leading, who is following, which way the action travels, and how both will be separated in the frame**.
+
+For a chase, interception, handoff, or pursuit:
+
+- Keep both participants visible together for the part where their relationship matters. Prefer a shared wide/master or a motivated pullback over alternating isolated close-ups.
+- Give their paths stable, distinct screen lanes when useful; keep the world-space lead consistent all the way to the waypoint. Do not send the pursuer through the destination while the pursued character is still at the start.
+- Choose an angle that preserves depth order and screen direction. A three-quarter/side view or a clear vanishing-point view can make progress readable; avoid a front-on composition that stacks both actors into one silhouette.
+- At the exact narration cues, project both actors through the planned camera and check their screen-space positions, scale, and separation. In this engine, sample with `M.cameraPose(t)` and `StoryCompiler.project(...)`; confirm both remain inside the safe frame and are not hidden by each other or by the set.
+
+The frame-by-frame audit catches several geometric failures, but it does not understand that a “chase” requires the guard to trail the suspect. A score of 100 cannot validate this relationship. Inspect the rendered frames at the action words and ask who appears to lead **on screen**, not only who has the smaller world-space `z` value.
+
 ## 4. Build beats from cause and effect
 
 For each beat, write a compact row before writing camera JSON:
@@ -102,6 +115,7 @@ The audit's `SUBJECT_MONOTONY` warning flags a multi-beat/multi-set storyboard w
 - For a reveal, establish the payoff shortly before its hero word (the compiler targets a 0.3–0.6 second lead) and keep it visible on the word.
 - Preserve withholding: use actor visibility windows and camera sight lines. A character that appears early cannot be “revealed” later just because the camera returns to them.
 - Separate physical contact, the resulting action, and the reaction when the story depends on them. A reach should meet the handle/prop; the handle moves; the door/object follows; the actor crosses only when the opening permits it.
+- Time a closing door against the **last actor and camera crossing**. A `closeAt` several seconds later may animate in the background after the characters have left, reading as a distant, unrelated action. Keep the swing shortly after the final crossing and check the rendered frame; the audit now warns when a manual close is more than 1.25 seconds late.
 - Effects are support, not evidence. Use them only when requested or physically/story motivated; never use a 2D overlay as a substitute for a described 3D action or environmental change.
 
 ## 7. Stage people deliberately

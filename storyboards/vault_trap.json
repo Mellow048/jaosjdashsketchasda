@@ -1,0 +1,1095 @@
+{
+  "version": 2,
+  "title": "The Vault Trap",
+  "fps": 24,
+  "duration": 24.0,
+  "aspect": "9:16",
+  "splashAt": 17.35,
+  "allowRepeatedWords": [
+    "vault",
+    "guard",
+    "thief",
+    "safe"
+  ],
+  "idea": {
+    "premise": "A museum guard chases a suspect carrying a briefcase into the vault, only to discover the curator emptying the safe—the suspect was an undercover detective setting a trap.",
+    "world": "A museum lobby connected through a narrow vault corridor into an armored safe room.",
+    "signature": "undercover suspect leads the guard through two doors to catch the curator red-handed at the safe"
+  },
+  "sets": {
+    "lobby": {
+      "label": "Museum Lobby",
+      "room": {
+        "size": [
+          15,
+          9.5,
+          16
+        ],
+        "wall": "#d8cfc0",
+        "floor": "#8f7e6c",
+        "ceiling": "#ede7dc",
+        "sunbeam": true
+      },
+      "extras": [
+        {
+          "archetype": "student_girl",
+          "x": -4.8,
+          "z": 3.4,
+          "action": "admire_painting",
+          "expr": "neutral",
+          "forward": [
+            0.75,
+            0,
+            0.66
+          ]
+        }
+      ],
+      "props": [
+        {
+          "type": "display_case",
+          "at": [
+            -4.8,
+            0,
+            -2.5
+          ],
+          "id": "lobby_pedestal"
+        },
+        {
+          "type": "trophy",
+          "on": "lobby_pedestal",
+          "offset": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "type": "table",
+          "at": [
+            4.8,
+            0,
+            2.5
+          ],
+          "rot": 90,
+          "id": "lobby_desk"
+        },
+        {
+          "type": "floor_lamp",
+          "at": [
+            6.4,
+            0,
+            -6.4
+          ]
+        },
+        {
+          "type": "plant",
+          "at": [
+            -5.8,
+            0,
+            5.4
+          ]
+        },
+        {
+          "type": "picture",
+          "at": [
+            -3.6,
+            0,
+            7.6
+          ],
+          "rot": 180,
+          "color": "#b87a5e"
+        },
+        {
+          "type": "clock",
+          "at": [
+            0.0,
+            0,
+            7.6
+          ],
+          "rot": 180
+        }
+      ]
+    },
+    "vault_hall": {
+      "label": "Armored Vault Corridor",
+      "room": {
+        "size": [
+          13,
+          9.5,
+          16
+        ],
+        "wall": "#4b5a6b",
+        "floor": "#353f4b",
+        "ceiling": "#272f38",
+        "sunbeam": false
+      },
+      "door": {
+        "width": 3.4,
+        "leafColor": "#59483b"
+      },
+      "extras": 0,
+      "props": [
+        {
+          "type": "pillar",
+          "at": [
+            -5.6,
+            0,
+            4.5
+          ]
+        },
+        {
+          "type": "pillar",
+          "at": [
+            5.6,
+            0,
+            4.5
+          ]
+        },
+        {
+          "type": "server_rack",
+          "at": [
+            -5.4,
+            0,
+            -1.2
+          ],
+          "rot": 90
+        },
+        {
+          "type": "cabinet",
+          "at": [
+            5.4,
+            0,
+            -1.2
+          ],
+          "rot": -90
+        },
+        {
+          "type": "sign",
+          "at": [
+            -5.2,
+            0,
+            -5.2
+          ],
+          "rot": 90,
+          "id": "vault_sign"
+        }
+      ]
+    },
+    "vault_room": {
+      "label": "The Museum Vault",
+      "room": {
+        "size": [
+          15,
+          9.5,
+          16
+        ],
+        "wall": "#3c4b59",
+        "floor": "#2d3742",
+        "ceiling": "#232b34",
+        "sunbeam": false
+      },
+      "door": {
+        "width": 3.4,
+        "leafColor": "#5a6470"
+      },
+      "extras": 0,
+      "props": [
+        {
+          "type": "safe",
+          "at": [
+            -3.4,
+            0,
+            -4.4
+          ],
+          "rot": 20,
+          "id": "vault_safe"
+        },
+        {
+          "type": "table",
+          "at": [
+            4.2,
+            0,
+            -4.2
+          ],
+          "rot": -20,
+          "id": "vault_table"
+        },
+        {
+          "type": "cash",
+          "on": "vault_table",
+          "offset": [
+            -0.4,
+            0.1
+          ],
+          "id": "vault_cash"
+        },
+        {
+          "type": "trophy",
+          "on": "vault_table",
+          "offset": [
+            0.7,
+            -0.1
+          ]
+        },
+        {
+          "type": "crate",
+          "at": [
+            -5.8,
+            0,
+            2.2
+          ]
+        },
+        {
+          "type": "spotlight",
+          "at": [
+            5.6,
+            0,
+            2.8
+          ],
+          "rot": -135
+        }
+      ]
+    }
+  },
+  "cast": {
+    "detective": {
+      "archetype": "detective",
+      "start": {
+        "set": "lobby",
+        "x": -2.4,
+        "z": -2.4
+      },
+      "forward": [
+        0.4,
+        0,
+        -0.92
+      ]
+    },
+    "guard": {
+      "archetype": "police_chief",
+      "start": {
+        "set": "lobby",
+        "x": 2.4,
+        "z": 3.4
+      },
+      "forward": [
+        -0.35,
+        0,
+        -0.94
+      ]
+    },
+    "curator": {
+      "archetype": "expert",
+      "start": {
+        "set": "vault_room",
+        "x": -1.6,
+        "z": -3.0
+      },
+      "forward": [
+        0.3,
+        0,
+        0.95
+      ],
+      "visibility": [
+        {
+          "from": 15.2,
+          "to": 24.0
+        }
+      ]
+    }
+  },
+  "props": [
+    {
+      "id": "case_1",
+      "type": "briefcase",
+      "heldBy": "detective",
+      "hand": "L"
+    }
+  ],
+  "beats": [
+    {
+      "start": 0.0,
+      "end": 1.75,
+      "set": "lobby",
+      "label": "Midnight Museum Heist",
+      "mood": "neutral",
+      "words": [
+        "AT",
+        "MIDNIGHT",
+        "A",
+        "SUSPECT"
+      ],
+      "wordTimings": [
+        {
+          "word": "AT",
+          "start": 0.08,
+          "end": 0.316
+        },
+        {
+          "word": "MIDNIGHT",
+          "start": 0.316,
+          "end": 0.904
+        },
+        {
+          "word": "A",
+          "start": 0.904,
+          "end": 1.14
+        },
+        {
+          "word": "SUSPECT",
+          "start": 1.14,
+          "end": 1.67
+        }
+      ],
+      "camera": [
+        {
+          "move": "push",
+          "subject": "prop:lobby_pedestal",
+          "azimuth": 26,
+          "azimuthTo": 10,
+          "elevation": 8,
+          "elevationTo": 5,
+          "size": "full",
+          "sizeTo": "medium",
+          "fov": 46,
+          "fovTo": 40,
+          "dur": 1.75,
+          "blend": 0.45
+        }
+      ],
+      "actors": [
+        {
+          "id": "detective",
+          "action": "hold_prop",
+          "expr": "neutral"
+        },
+        {
+          "id": "guard",
+          "action": "walk",
+          "to": {
+            "set": "lobby",
+            "x": 2.0,
+            "z": 1.8
+          },
+          "expr": "neutral"
+        }
+      ]
+    },
+    {
+      "start": 1.75,
+      "end": 5.25,
+      "set": "lobby",
+      "label": "Spotted by Security",
+      "mood": "neutral",
+      "words": [
+        "GRABBED",
+        "A",
+        "CASE",
+        "AND",
+        "A",
+        "GUARD",
+        "SPOTTED",
+        "HIM"
+      ],
+      "wordTimings": [
+        {
+          "word": "GRABBED",
+          "start": 1.83,
+          "end": 2.443
+        },
+        {
+          "word": "A",
+          "start": 2.443,
+          "end": 2.716
+        },
+        {
+          "word": "CASE",
+          "start": 2.716,
+          "end": 3.125
+        },
+        {
+          "word": "AND",
+          "start": 3.125,
+          "end": 3.466
+        },
+        {
+          "word": "A",
+          "start": 3.466,
+          "end": 3.739
+        },
+        {
+          "word": "GUARD",
+          "start": 3.739,
+          "end": 4.216
+        },
+        {
+          "word": "SPOTTED",
+          "start": 4.216,
+          "end": 4.829
+        },
+        {
+          "word": "HIM",
+          "start": 4.829,
+          "end": 5.17
+        }
+      ],
+      "camera": [
+        {
+          "move": "track",
+          "subject": "detective",
+          "azimuth": 24,
+          "azimuthTo": -16,
+          "elevation": 6,
+          "elevationTo": 4,
+          "size": "full",
+          "sizeTo": "medium",
+          "fov": 44,
+          "fovTo": 42,
+          "dur": 1.75,
+          "blend": 0.65
+        },
+        {
+          "move": "orbit",
+          "subject": "guard",
+          "azimuth": -18,
+          "azimuthTo": 22,
+          "elevation": 6,
+          "elevationTo": 4,
+          "size": "full",
+          "sizeTo": "medium",
+          "fov": 44,
+          "fovTo": 40,
+          "dur": 1.75,
+          "blend": 0.65
+        }
+      ],
+      "actors": [
+        {
+          "id": "detective",
+          "action": "walk_hold",
+          "to": {
+            "set": "lobby",
+            "x": 0.0,
+            "z": -4.6
+          },
+          "arriveAt": 4.5,
+          "actionAfter": "reach_door",
+          "expr": "neutral"
+        },
+        {
+          "id": "guard",
+          "action": "walk",
+          "to": {
+            "set": "lobby",
+            "x": 1.2,
+            "z": -0.6
+          },
+          "arriveAt": 4.4,
+          "actionAfter": "point_desk",
+          "expr": "angry_vein"
+        }
+      ]
+    },
+    {
+      "start": 5.25,
+      "end": 7.5,
+      "set": "vault_hall",
+      "label": "Breaching the Corridor",
+      "mood": "fear",
+      "door": [
+        {
+          "id": "lobby>vault_hall",
+          "openAt": 4.55,
+          "closeAt": 7.2
+        }
+      ],
+      "words": [
+        "HE",
+        "BOLTED",
+        "STRAIGHT",
+        "FOR",
+        "THE",
+        "VAULT"
+      ],
+      "wordTimings": [
+        {
+          "word": "HE",
+          "start": 5.33,
+          "end": 5.544
+        },
+        {
+          "word": "BOLTED",
+          "start": 5.544,
+          "end": 5.973
+        },
+        {
+          "word": "STRAIGHT",
+          "start": 5.973,
+          "end": 6.509
+        },
+        {
+          "word": "FOR",
+          "start": 6.509,
+          "end": 6.777
+        },
+        {
+          "word": "THE",
+          "start": 6.777,
+          "end": 7.045
+        },
+        {
+          "word": "VAULT",
+          "start": 7.045,
+          "end": 7.42
+        }
+      ],
+      "camera": [
+        {
+          "move": "through_door",
+          "subject": "detective",
+          "azimuth": 14,
+          "azimuthTo": 18,
+          "elevation": 4,
+          "size": "wide",
+          "sizeTo": "wide",
+          "fov": 62,
+          "headroom": 0.45,
+          "dur": 2.25,
+          "fovTo": 62,
+          "allowBackView": true
+        }
+      ],
+      "actors": [
+        {
+          "id": "detective",
+          "action": "run",
+          "to": {
+            "set": "vault_hall",
+            "x": -1.2,
+            "z": 5.0
+          },
+          "expr": "neutral"
+        },
+        {
+          "id": "guard",
+          "action": "run",
+          "to": {
+            "set": "vault_hall",
+            "x": 1.2,
+            "z": 7.0
+          },
+          "expr": "angry_vein"
+        }
+      ]
+    },
+    {
+      "start": 7.5,
+      "end": 12.75,
+      "set": "vault_hall",
+      "label": "Corridor Pursuit",
+      "mood": "fear",
+      "speedLines": true,
+      "words": [
+        "THE",
+        "GUARD",
+        "CHASED",
+        "HIM",
+        "PAST",
+        "SECURITY",
+        "TO",
+        "THE",
+        "STEEL",
+        "DOOR"
+      ],
+      "wordTimings": [
+        {
+          "word": "THE",
+          "start": 7.58,
+          "end": 7.984
+        },
+        {
+          "word": "GUARD",
+          "start": 7.984,
+          "end": 8.55
+        },
+        {
+          "word": "CHASED",
+          "start": 8.55,
+          "end": 9.196
+        },
+        {
+          "word": "HIM",
+          "start": 9.196,
+          "end": 9.6
+        },
+        {
+          "word": "PAST",
+          "start": 9.6,
+          "end": 10.085
+        },
+        {
+          "word": "SECURITY",
+          "start": 10.085,
+          "end": 10.893
+        },
+        {
+          "word": "TO",
+          "start": 10.893,
+          "end": 11.216
+        },
+        {
+          "word": "THE",
+          "start": 11.216,
+          "end": 11.62
+        },
+        {
+          "word": "STEEL",
+          "start": 11.62,
+          "end": 12.185
+        },
+        {
+          "word": "DOOR",
+          "start": 12.185,
+          "end": 12.67
+        }
+      ],
+      "camera": [
+        {
+          "move": "track",
+          "subject": "detective",
+          "azimuth": 14,
+          "azimuthTo": 14,
+          "elevation": 6,
+          "elevationTo": 6,
+          "size": "full",
+          "sizeTo": "full",
+          "fov": 62,
+          "fovTo": 62,
+          "headroom": 0.32,
+          "lead": -0.4,
+          "dur": 5.25,
+          "blend": 0.7,
+          "allowBackView": true
+        }
+      ],
+      "actors": [
+        {
+          "id": "detective",
+          "action": "run",
+          "to": {
+            "set": "vault_hall",
+            "x": -2.5,
+            "z": -6.5
+          },
+          "arriveAt": 12.4,
+          "actionAfter": "reach_door",
+          "expr": "neutral"
+        },
+        {
+          "id": "guard",
+          "action": "run",
+          "to": {
+            "set": "vault_hall",
+            "x": 0.8,
+            "z": -2.5
+          },
+          "expr": "angry_vein"
+        }
+      ]
+    },
+    {
+      "start": 12.75,
+      "end": 15.25,
+      "set": "vault_room",
+      "label": "Opening the Vault",
+      "mood": "fear",
+      "door": [
+        {
+          "id": "vault_hall>vault_room",
+          "openAt": 12.78
+        }
+      ],
+      "words": [
+        "EXPECTING",
+        "TO",
+        "CATCH",
+        "THE",
+        "THIEF"
+      ],
+      "wordTimings": [
+        {
+          "word": "EXPECTING",
+          "start": 12.83,
+          "end": 13.587
+        },
+        {
+          "word": "TO",
+          "start": 13.587,
+          "end": 13.862
+        },
+        {
+          "word": "CATCH",
+          "start": 13.862,
+          "end": 14.344
+        },
+        {
+          "word": "THE",
+          "start": 14.344,
+          "end": 14.688
+        },
+        {
+          "word": "THIEF",
+          "start": 14.688,
+          "end": 15.17
+        }
+      ],
+      "camera": [
+        {
+          "move": "through_door",
+          "subject": "detective",
+          "azimuth": 14,
+          "azimuthTo": 18,
+          "elevation": 2,
+          "size": "full",
+          "sizeTo": "full",
+          "fov": 48,
+          "headroom": 0.14,
+          "dur": 2.5,
+          "allowBackView": true
+        }
+      ],
+      "actors": [
+        {
+          "id": "detective",
+          "action": "walk_hold",
+          "to": {
+            "set": "vault_hall",
+            "x": -0.4,
+            "z": -7.2
+          },
+          "expr": "neutral"
+        },
+        {
+          "id": "guard",
+          "action": "walk",
+          "to": {
+            "set": "vault_hall",
+            "x": 0.8,
+            "z": -5.5
+          },
+          "expr": "angry_vein"
+        }
+      ]
+    },
+    {
+      "start": 15.25,
+      "end": 19.5,
+      "set": "vault_room",
+      "label": "Caught Red-Handed",
+      "mood": "positive",
+      "words": [
+        "INSIDE",
+        "THE",
+        "SAFE",
+        "WAS",
+        "EMPTY",
+        "THE",
+        "REAL",
+        "CULPRIT",
+        "WAS",
+        "THE",
+        "CURATOR!"
+      ],
+      "highlight": "CURATOR!",
+      "wordTimings": [
+        {
+          "word": "INSIDE",
+          "start": 15.35,
+          "end": 15.65
+        },
+        {
+          "word": "THE",
+          "start": 15.65,
+          "end": 15.8
+        },
+        {
+          "word": "SAFE",
+          "start": 15.8,
+          "end": 16.15
+        },
+        {
+          "word": "WAS",
+          "start": 16.15,
+          "end": 16.35
+        },
+        {
+          "word": "EMPTY",
+          "start": 16.35,
+          "end": 16.7
+        },
+        {
+          "word": "THE",
+          "start": 16.7,
+          "end": 16.85
+        },
+        {
+          "word": "REAL",
+          "start": 16.85,
+          "end": 17.1
+        },
+        {
+          "word": "CULPRIT",
+          "start": 17.1,
+          "end": 17.45
+        },
+        {
+          "word": "WAS",
+          "start": 17.45,
+          "end": 17.65
+        },
+        {
+          "word": "THE",
+          "start": 17.65,
+          "end": 17.85
+        },
+        {
+          "word": "CURATOR!",
+          "start": 17.85,
+          "end": 19.4
+        }
+      ],
+      "reveal": {
+        "word": "CURATOR!",
+        "subject": "curator",
+        "lead": 0.45,
+        "camera": {
+          "size": "full",
+          "sizeTo": "medium",
+          "azimuth": 20,
+          "azimuthTo": 10,
+          "elevation": 4,
+          "elevationTo": 2,
+          "fov": 44,
+          "fovTo": 34,
+          "duration": 0.45
+        }
+      },
+      "camera": [
+        {
+          "move": "orbit",
+          "subject": "prop:vault_safe",
+          "azimuth": 12,
+          "azimuthTo": 22,
+          "elevation": 5,
+          "elevationTo": 4,
+          "size": "full",
+          "sizeTo": "full",
+          "fov": 46,
+          "fovTo": 44,
+          "headroom": 0.16,
+          "dur": 4.25,
+          "blend": 0.85
+        }
+      ],
+      "props": [
+        {
+          "id": "case_1",
+          "type": "briefcase",
+          "drop": {
+            "from": {
+              "set": "vault_room",
+              "x": 1.4,
+              "y": 2.6,
+              "z": 3.4
+            },
+            "to": {
+              "set": "vault_room",
+              "x": 1.6,
+              "y": 0.0,
+              "z": 2.4
+            },
+            "at": 17.4,
+            "dur": 0.55,
+            "arc": 0.9
+          }
+        }
+      ],
+      "actors": [
+        {
+          "id": "detective",
+          "action": "walk_hold",
+          "to": {
+            "set": "vault_room",
+            "x": 1.4,
+            "z": 3.4
+          },
+          "arriveAt": 17.3,
+          "actionAfter": "point_desk",
+          "forward": [
+            -0.55,
+            0,
+            -0.84
+          ],
+          "expr": "excited"
+        },
+        {
+          "id": "guard",
+          "action": "walk",
+          "to": {
+            "set": "vault_room",
+            "x": 2.4,
+            "z": 3.4
+          },
+          "arriveAt": 18.8,
+          "actionAfter": "hands_up",
+          "forward": [
+            -0.4,
+            0,
+            -0.92
+          ],
+          "expr": "neutral",
+          "exprAfter": "shock",
+          "exprAt": 17.6
+        },
+        {
+          "id": "curator",
+          "action": "inspect_table",
+          "actionAfter": "hands_up",
+          "actionAt": 17.5,
+          "expr": "neutral",
+          "exprAfter": "shock",
+          "exprAt": 17.5
+        }
+      ]
+    },
+    {
+      "start": 19.5,
+      "end": 24.0,
+      "set": "vault_room",
+      "label": "The Undercover Trap",
+      "mood": "positive",
+      "words": [
+        "THE",
+        "DETECTIVE",
+        "WAS",
+        "UNDERCOVER",
+        "SPRINGING",
+        "A",
+        "PERFECT",
+        "TRAP"
+      ],
+      "wordTimings": [
+        {
+          "word": "THE",
+          "start": 19.58,
+          "end": 19.924
+        },
+        {
+          "word": "DETECTIVE",
+          "start": 19.924,
+          "end": 20.682
+        },
+        {
+          "word": "WAS",
+          "start": 20.682,
+          "end": 21.027
+        },
+        {
+          "word": "UNDERCOVER",
+          "start": 21.027,
+          "end": 21.853
+        },
+        {
+          "word": "SPRINGING",
+          "start": 21.853,
+          "end": 22.611
+        },
+        {
+          "word": "A",
+          "start": 22.611,
+          "end": 22.887
+        },
+        {
+          "word": "PERFECT",
+          "start": 22.887,
+          "end": 23.507
+        },
+        {
+          "word": "TRAP",
+          "start": 23.507,
+          "end": 23.92
+        }
+      ],
+      "camera": [
+        {
+          "move": "orbit",
+          "subject": "guard",
+          "azimuth": -10,
+          "azimuthTo": 22,
+          "elevation": 4,
+          "elevationTo": 2,
+          "size": "medium",
+          "sizeTo": "full",
+          "fov": 42,
+          "fovTo": 46,
+          "headroom": 0.16,
+          "dur": 2.1,
+          "blend": 1.2
+        },
+        {
+          "move": "pull_back",
+          "subject": {
+            "set": "vault_room",
+            "x": 0.0,
+            "z": 1.2,
+            "h": 6.4
+          },
+          "azimuth": 20,
+          "azimuthTo": -18,
+          "elevation": 2,
+          "elevationTo": 4,
+          "size": "wide",
+          "sizeTo": "wide",
+          "fov": 54,
+          "fovTo": 52,
+          "headroom": 0.24,
+          "dur": 2.4,
+          "blend": 0.85
+        }
+      ],
+      "actors": [
+        {
+          "id": "detective",
+          "action": "cheer",
+          "forward": [
+            0.0,
+            0,
+            1.0
+          ],
+          "expr": "excited"
+        },
+        {
+          "id": "guard",
+          "action": "cheer",
+          "forward": [
+            -0.25,
+            0,
+            0.97
+          ],
+          "expr": "shock",
+          "exprAfter": "happy",
+          "exprAt": 20.6
+        },
+        {
+          "id": "curator",
+          "action": "hands_up",
+          "forward": [
+            0.25,
+            0,
+            0.97
+          ],
+          "expr": "sad"
+        }
+      ]
+    }
+  ]
+}

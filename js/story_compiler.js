@@ -66,6 +66,7 @@
     doorLead: 0.45,           // door must start opening this long before a crossing
     doorOpenBy: 0.85,         // ...and be this open when the crossing happens
     doorClear: 1.4,           // actor must be this far from the leaf when it starts moving
+    doorCloseLag: 1.25,       // flag a manual close scheduled much later than the last crossing
     cameraDoorClear: 2.2,     // a camera looking back through a doorway stays at least this far past it
     cameraDoorMaxY: 5.4,      // ...and below this height, so the lintel never cuts the subject's head
     cameraDoorBlend: 1.2,     // the doorway constraint fades out as the subject reaches the threshold
@@ -94,7 +95,7 @@
     HOOK_TOO_FAST: 'warn', REVEAL_EARLY: 'warn', OVERSPEED: 'warn', OUT_OF_BOUNDS: 'warn',
     WORD_TOO_FAST: 'warn', THIN_WORLD: 'warn', HIGHLIGHT_NOT_FOUND: 'warn', REPEAT_WORD: 'warn',
     SUBJECT_MONOTONY: 'warn', WORD_TIMING_ESTIMATED: 'warn',
-    PROP_REACH: 'warn', NO_EXIT: 'warn', DOOR_MANUAL: 'warn', WHIP_WIDE: 'warn'
+    PROP_REACH: 'warn', NO_EXIT: 'warn', DOOR_MANUAL: 'warn', DOOR_CLOSE_LATE: 'warn', WHIP_WIDE: 'warn'
   };
 
   const LOCOMOTION = { walk: 1, run: 1, walk_hold: 1, swim: 1, jump: 1 };
@@ -1676,6 +1677,21 @@
         // clearance ban for walking/running actors, but don't reject a staged reach_door action.
         if (st && st.action !== 'reach_door' && Math.abs(st.pos[2] - po.z) < RULES.doorClear && Math.abs(st.pos[0] - po.x) < po.width) viol('DOOR_CLIP', { time: ev.open, beat: M.beatAt(ev.open).index, message: `Door ${c.portal} starts swinging while ${c.id} is ${Math.abs(st.pos[2] - po.z).toFixed(2)}u from it.`, measured: { distance: Math.abs(st.pos[2] - po.z) } });
       }
+    });
+    // A manual leaf swing scheduled long after everyone left can read as a distant, unrelated
+    // character action. Compare it with the final actor OR camera crossing, not just beat timing.
+    Object.entries(M.doors).forEach(([pid, door]) => {
+      const lastCrossing = doorCrossings.filter(c => c.portal === pid).reduce((latest, c) => Math.max(latest, c.time), -Infinity);
+      if (!Number.isFinite(lastCrossing)) return;
+      door.events.forEach(ev => {
+        if (!ev.manual || ev.close === null || ev.close === undefined) return;
+        const lag = ev.close - lastCrossing;
+        if (lag > RULES.doorCloseLag) viol('DOOR_CLOSE_LATE', {
+          time: ev.close, beat: M.beatAt(ev.close).index,
+          message: `Door ${pid} starts closing ${lag.toFixed(2)}s after the final crossing at ${lastCrossing.toFixed(2)}s; the distant swing may read as unrelated.`,
+          measured: { portal: pid, close: ev.close, lastCrossing, lag }
+        });
+      });
     });
 
     // ---- props

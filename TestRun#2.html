@@ -8491,7 +8491,7 @@
     "safe"
   ],
   "idea": {
-    "premise": "A museum guard chases a suspect carrying a briefcase into the vault, only to discover the curator emptying the safe\u2014the suspect was an undercover detective setting a trap.",
+    "premise": "A museum guard chases a suspect carrying a briefcase into the vault, only to discover the curator emptying the safe—the suspect was an undercover detective setting a trap.",
     "world": "A museum lobby connected through a narrow vault corridor into an armored safe room.",
     "signature": "undercover suspect leads the guard through two doors to catch the curator red-handed at the safe"
   },
@@ -8978,7 +8978,7 @@
         {
           "id": "lobby>vault_hall",
           "openAt": 4.55,
-          "closeAt": 11.5
+          "closeAt": 7.2
         }
       ],
       "words": [
@@ -9027,22 +9027,24 @@
           "subject": "detective",
           "azimuth": 14,
           "azimuthTo": 18,
-          "elevation": 2,
+          "elevation": 4,
           "size": "wide",
           "sizeTo": "wide",
-          "fov": 58,
-          "headroom": 0.28,
-          "dur": 2.25
+          "fov": 62,
+          "headroom": 0.45,
+          "dur": 2.25,
+          "fovTo": 62,
+          "allowBackView": true
         }
       ],
       "actors": [
         {
           "id": "detective",
-          "action": "walk_hold",
+          "action": "run",
           "to": {
-            "set": "lobby",
-            "x": 0.0,
-            "z": -6.0
+            "set": "vault_hall",
+            "x": -1.2,
+            "z": 5.0
           },
           "expr": "neutral"
         },
@@ -9051,8 +9053,8 @@
           "action": "run",
           "to": {
             "set": "vault_hall",
-            "x": 0.6,
-            "z": 5.2
+            "x": 1.2,
+            "z": 7.0
           },
           "expr": "angry_vein"
         }
@@ -9132,45 +9134,32 @@
       "camera": [
         {
           "move": "track",
-          "subject": "guard",
-          "azimuth": 22,
-          "azimuthTo": -22,
-          "elevation": 6,
-          "elevationTo": 4,
-          "size": "full",
-          "sizeTo": "medium",
-          "fov": 46,
-          "fovTo": 42,
-          "headroom": 0.16,
-          "dur": 2.6,
-          "blend": 0.75
-        },
-        {
-          "move": "push",
           "subject": "detective",
-          "azimuth": 24,
+          "azimuth": 14,
           "azimuthTo": 14,
           "elevation": 6,
-          "elevationTo": 4,
+          "elevationTo": 6,
           "size": "full",
-          "sizeTo": "medium",
-          "fov": 46,
-          "fovTo": 42,
-          "headroom": 0.16,
-          "dur": 2.65,
-          "blend": 0.9
+          "sizeTo": "full",
+          "fov": 62,
+          "fovTo": 62,
+          "headroom": 0.32,
+          "lead": -0.4,
+          "dur": 5.25,
+          "blend": 0.7,
+          "allowBackView": true
         }
       ],
       "actors": [
         {
           "id": "detective",
-          "action": "walk_hold",
+          "action": "run",
           "to": {
             "set": "vault_hall",
-            "x": -0.2,
-            "z": -3.0
+            "x": -2.5,
+            "z": -6.5
           },
-          "arriveAt": 11.7,
+          "arriveAt": 12.4,
           "actionAfter": "reach_door",
           "expr": "neutral"
         },
@@ -9179,8 +9168,8 @@
           "action": "run",
           "to": {
             "set": "vault_hall",
-            "x": 0.6,
-            "z": 0.2
+            "x": 0.8,
+            "z": -2.5
           },
           "expr": "angry_vein"
         }
@@ -9195,7 +9184,7 @@
       "door": [
         {
           "id": "vault_hall>vault_room",
-          "openAt": 11.8
+          "openAt": 12.78
         }
       ],
       "words": [
@@ -9243,7 +9232,8 @@
           "sizeTo": "full",
           "fov": 48,
           "headroom": 0.14,
-          "dur": 2.5
+          "dur": 2.5,
+          "allowBackView": true
         }
       ],
       "actors": [
@@ -9252,7 +9242,7 @@
           "action": "walk_hold",
           "to": {
             "set": "vault_hall",
-            "x": 0.0,
+            "x": -0.4,
             "z": -7.2
           },
           "expr": "neutral"
@@ -9262,8 +9252,8 @@
           "action": "walk",
           "to": {
             "set": "vault_hall",
-            "x": 0.5,
-            "z": -5.4
+            "x": 0.8,
+            "z": -5.5
           },
           "expr": "angry_vein"
         }
