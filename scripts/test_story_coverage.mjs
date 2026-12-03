@@ -73,4 +73,25 @@ for (const time of [7.58, 8.55, 10.085, 11.62, 12.185]) {
   assert.ok(screenGap > 0.3,
     `the chase reads as one overlapping silhouette at ${time}s (projected gap ${screenGap.toFixed(2)})`);
 }
-console.log('Story coverage regression passed: varied targets/timed captions pass; monotony, estimated timing, and pursuit order/frame separation are checked.');
+
+// TestRun #3's consequential bottle must stay in the nurse's hand until its scheduled impact,
+// then fall continuously and remain at its floor position in every later beat.
+const prescription = readJson(path.join(ROOT, 'storyboards', 'wrong_prescription.json'));
+const prescriptionModel = compiler.compile(prescription);
+const bottleHeld = prescriptionModel.dynPropState('rx_bottle', 15.5);
+assert.equal(bottleHeld.mode, 'held', 'the prescription bottle stays held before the swat');
+assert.equal(bottleHeld.holder, 'nurse');
+const bottleFalling = prescriptionModel.dynPropState('rx_bottle', 16.0);
+assert.equal(bottleFalling.mode, 'drop', 'the bottle enters the fall only at the scheduled impact');
+const bottleLanded = prescriptionModel.dynPropState('rx_bottle', 16.5);
+assert.equal(bottleLanded.mode, 'rest', 'the bottle settles after the fall');
+assert.equal(bottleLanded.pos[1], 0, 'the bottle remains on the floor');
+assert.equal(JSON.stringify(bottleLanded.pos),
+  JSON.stringify(prescriptionModel.dynPropState('rx_bottle', 21.5).pos),
+  'the bottle persists at the same floor position through the ending');
+assert.equal(prescription.beats.flatMap(b => b.actors || []).some(a => a.action === 'cheer'), false,
+  'a medication near-miss must not turn into an unexplained group cheer');
+assert.equal(compiler.audit(prescriptionModel).ok, true,
+  'the corrected Wrong Prescription storyboard should pass its geometric/continuity audit');
+
+console.log('Story coverage regression passed: varied targets/timed captions, pursuit order/frame separation, and held→falling→resting prop continuity are checked.');

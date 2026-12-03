@@ -16,7 +16,7 @@ Before writing JSON, record:
 4. **Withholding:** What must stay unseen or unknown, and exactly when may it first appear?
 5. **No-go list:** Effects, shots, tones, or content the user rejected. Treat these as hard constraints.
 
-Keep the contract specific to the brief. Do not force a stock hook, extra cast, effect, camera move, or reaction into a story that does not call for it.
+Keep the contract specific to the brief. Do not force a stock hook, extra cast, effect, camera move, or reaction into a story that does not call for it. For accidents, medical risk, mistakes, or other consequential reveals, also follow [`REALISM_AND_CAUSALITY.md`](REALISM_AND_CAUSALITY.md): preserve physical evidence, track who knows what, and earn each reaction in sequence.
 
 ## 2. Draw geography before shots
 
@@ -26,6 +26,7 @@ List each set's purpose, entry/exit, connecting doors, the actor's starting side
 - Does screen direction remain coherent across adjacent framings?
 - Is each camera position physically possible without crossing an unopened wall or door?
 - Is a doorway an actual portal in the set graph, or only decoration? If it is used for passage, model it as a real door.
+- Does the visible set identify the place the narration names? Give specialized locations (hospital, classroom, vault, kitchen) their own spatial layout and a few visible, appropriate landmarks; a generic corridor or an on-screen label alone does not establish the setting. Do not reuse a previous hallway by default.
 
 Use set-local coordinates consistently. Move between sets using a modeled `through_door`, a motivated `fade`, or an intentional `cut`; do not fake a room change by following a character through walls. The current audit permits at most one cut and otherwise treats jumps as violations.
 
@@ -72,6 +73,8 @@ For each beat, write a compact row before writing camera JSON:
 | What should the audience notice? | The visual subject, not a vague mood |
 | What word or sound anchors it? | Exact audio timing when available |
 | What is the next visual state? | Motivated action, reveal, transition, or reaction |
+
+For consequential events, expand the row into: **cause → physical result → visible evidence → who interprets it → who learns it → reaction/decision**. Keep a state ledger for critical props (holder, location, and condition) and a knowledge ledger for each character. Never jump from an accident straight to group emotion without showing the consequence and the information that motivates the response. The review sequence and examples are in [`REALISM_AND_CAUSALITY.md`](REALISM_AND_CAUSALITY.md).
 
 A reusable **threshold-reveal grammar** (adapt only when it fits):
 

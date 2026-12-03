@@ -839,6 +839,9 @@
     let e = d.entries[0];
     for (let i = 0; i < d.entries.length; i++) { if (t >= d.entries[i].start) e = d.entries[i]; else break; }
     if (e.drop) {
+      // A scheduled drop is still held until its contact time. Without this guard, selecting the
+      // drop entry at the start of the beat teleports the prop to its launch point early.
+      if (t < e.drop.at && e.heldBy) return { mode: 'held', holder: e.heldBy, hand: e.hand, entry: e };
       const u = clamp01((t - e.drop.at) / Math.max(0.05, e.drop.dur));
       const p = vlerp(e.drop.from, e.drop.to, u);
       p[1] += e.drop.arc * 4 * u * (1 - u);
