@@ -14,6 +14,8 @@
 
   const { applyBoilingLine, applyMoodAndColor, createShaderSkybox, buildSceneRegistry, buildPresetSet } = global.SketchEnv;
   const { smoothstep, lerp, SimplexNoise2D, createRNG } = global.SketchMath;
+  const StoryCompiler = global.StoryCompiler;
+  const StoryDirector = global.StoryDirector;
 
   let scene, camera, renderer;
   let skyboxDome = null, sunLight = null, hemiLight = null;
@@ -25,6 +27,10 @@
   let customStoryboard = null; // 3rd Living Background Character (pedestrian / lab curator) // 2nd Reusable Human (Aunt in Scene 1, London Vendor in Scene 3, Art Expert in Scene 5!)
   let broll = null;
   let cameraRig = null;
+  let storyDirector = null; // v2 continuity director (one continuous take for JSON storyboards)
+  let storyEnv = null;
+  let lastAudit = null;
+  let defaultCaption = null; // title + subtitle of the built-in story, restored by resetToDefaultStory()
   let fxCanvas = null;
   let fxCtx = null;
   const splashNoise = new SimplexNoise2D(8821);
@@ -291,30 +297,187 @@
   }
 
   let lastSpokenWordKey = '';
-  function renderSubtitleOverlay(story) {
+  let captionSeq = 0;
+  // One word at a time, bold + outlined, spring bounce on EVERY change, gold on the reveal word.
+  function renderCaptionWord(word, isHero, valuation) {
     const el = document.getElementById('narrator-subtitles');
-    if (!el) return;
-    const { beat, activeWordIdx } = story;
-    const word = beat.words[activeWordIdx] || '';
-    const isHero = Boolean(beat.highlight && word === beat.highlight);
-    const key = `${beat.start}|${activeWordIdx}|${word}`;
-    if (key !== lastSpokenWordKey) {
-      lastSpokenWordKey = key;
-      el.textContent = word.toUpperCase();
-      el.className = isHero ? 'word-pop word-hero' : 'word-pop';
-      void el.offsetWidth;
-      el.classList.add('word-pop-active');
+    if (el) {
+      const text = String(word || '').toUpperCase();
+      const key = `${text}|${isHero ? 1 : 0}`;
+      if (key !== lastSpokenWordKey) {
+        lastSpokenWordKey = key;
+        captionSeq++;
+        el.textContent = text;
+        el.dataset.seq = String(captionSeq);
+        el.className = isHero ? 'word-pop word-hero' : 'word-pop';
+        void el.offsetWidth;
+        el.classList.add('word-pop-active');
+      }
     }
-
     const valEl = document.getElementById('valuation-counter');
     if (valEl) {
-      if (story.valuation > 0 && (customStoryboard || config.activeSceneId === 'art_lab')) {
-        valEl.textContent = '$' + story.valuation.toLocaleString();
+      if (valuation > 0 && (customStoryboard || storyDirector || config.activeSceneId === 'art_lab')) {
+        valEl.textContent = '$' + valuation.toLocaleString();
         valEl.classList.remove('hidden');
       } else {
         valEl.classList.add('hidden');
       }
     }
+  }
+  function renderSubtitleOverlay(story) {
+    const { beat, activeWordIdx } = story;
+    const word = beat.words[activeWordIdx] || '';
+    const isHero = Boolean(beat.highlight && word === beat.highlight);
+    renderCaptionWord(word, isHero, story.valuation);
+  }
+
+  // House-style 2D overlay: 12-FPS boiling graphite border scribble, speed lines, muzzle flash, impact, flash.
+  function renderStoryFX(o) {
+    if (!fxCtx || !fxCanvas) return;
+    const W = fxCanvas.width, H = fxCanvas.height;
+    const colorProgress = o.colorProgress, boilFrame = o.boilFrame;
+    const scRng = createRNG(7701 + (boilFrame % 4) * 313);
+    fxCtx.save();
+    fxCtx.strokeStyle = colorProgress > 0.5 ? 'rgba(28, 28, 36, 0.14)' : 'rgba(22, 22, 28, 0.24)';
+    fxCtx.lineWidth = 1.4;
+    for (let i = 0; i < 28; i++) {
+      const side = i % 4;
+      const x = side < 2 ? scRng() * W : (side === 2 ? scRng() * 44 : W - scRng() * 44);
+      const y = side >= 2 ? scRng() * H : (side === 0 ? scRng() * 60 : H - scRng() * 60);
+      const len = 18 + scRng() * 34;
+      fxCtx.beginPath();
+      fxCtx.moveTo(x, y);
+      fxCtx.lineTo(x + (scRng() - 0.5) * len, y + (scRng() - 0.5) * len);
+      fxCtx.stroke();
+    }
+    if (o.speedLines) {
+      const cx = W * 0.5, cy = H * 0.45;
+      fxCtx.strokeStyle = 'rgba(20, 20, 26, 0.36)';
+      fxCtx.lineWidth = 2.2;
+      for (let k = 0; k < 26; k++) {
+        const ang = (k / 26) * Math.PI * 2 + (boilFrame % 3) * 0.08;
+        const r0 = Math.min(W, H) * (0.34 + scRng() * 0.14);
+        const r1 = Math.max(W, H) * 0.78;
+        fxCtx.beginPath();
+        fxCtx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+        fxCtx.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+        fxCtx.stroke();
+      }
+    }
+    if (o.muzzle) {
+      const mAge = o.muzzle.age;
+      const mx = W * o.muzzle.x, my = H * o.muzzle.y;
+      const mp = mAge / 0.36;
+      if (mAge < 0.14) {
+        fxCtx.fillStyle = `rgba(255, 224, 110, ${(1 - mAge / 0.14) * 0.92})`;
+        fxCtx.strokeStyle = '#18181f'; fxCtx.lineWidth = 2.5;
+        fxCtx.beginPath();
+        for (let k = 0; k < 12; k++) {
+          const a = (k / 12) * Math.PI * 2;
+          const rr = k % 2 === 0 ? 78 * (1 - mAge * 2) : 24;
+          if (k === 0) fxCtx.moveTo(mx + Math.cos(a) * rr, my + Math.sin(a) * rr);
+          else fxCtx.lineTo(mx + Math.cos(a) * rr, my + Math.sin(a) * rr);
+        }
+        fxCtx.closePath(); fxCtx.fill(); fxCtx.stroke();
+      }
+      fxCtx.fillStyle = `rgba(220, 220, 226, ${(1 - mp) * 0.55})`;
+      for (let c = 0; c < 4; c++) {
+        const cr = (18 + c * 10) * (0.6 + mp);
+        fxCtx.beginPath();
+        fxCtx.arc(mx + c * 16 * mp, my - c * 14 * mp, cr, 0, Math.PI * 2);
+        fxCtx.fill();
+      }
+    }
+    if (o.impactAt !== undefined && o.impactAt >= 0 && o.impactAt < 0.34) {
+      const ip = o.impactAt / 0.34;
+      const ix = W * (o.impactScreen ? o.impactScreen[0] : 0.52), iy = H * (o.impactScreen ? o.impactScreen[1] : 0.44);
+      fxCtx.strokeStyle = `rgba(255, 196, 56, ${1 - ip})`;
+      fxCtx.lineWidth = 4;
+      for (let r = 0; r < 10; r++) {
+        const a = (r / 10) * Math.PI * 2 + 0.2;
+        const r0 = 14 + ip * 28, r1 = 44 + ip * 92;
+        fxCtx.beginPath();
+        fxCtx.moveTo(ix + Math.cos(a) * r0, iy + Math.sin(a) * r0);
+        fxCtx.lineTo(ix + Math.cos(a) * r1, iy + Math.sin(a) * r1);
+        fxCtx.stroke();
+      }
+    }
+    fxCtx.restore();
+    if (o.flashAt !== undefined && o.flashAt >= 0 && o.flashAt < 0.22) {
+      fxCtx.save();
+      fxCtx.fillStyle = `rgba(255, 244, 214, ${((1 - o.flashAt / 0.22) * 0.65).toFixed(3)})`;
+      fxCtx.fillRect(0, 0, W, H);
+      fxCtx.restore();
+    }
+  }
+
+  function setStoryBackground(mood, colorProgress) {
+    const baseBg = BG_COLORS[mood] || BG_COLORS.neutral;
+    _bgTmp.copy(baseBg).lerp(BG_COLORS.positive, colorProgress);
+    scene.background.copy(_bgTmp);
+    if (skyboxDome) { skyboxDome.visible = colorProgress > 0.15; skyboxDome.rotation.y = 0; }
+    if (sunLight) {
+      sunLight.intensity = lerp(1.05, 1.38, colorProgress);
+      sunLight.color.setHex(colorProgress > 0.35 ? 0xffefd0 : 0xf6f4ee);
+    }
+  }
+
+  function hideActorsFrom(n) {
+    for (let i = Math.max(0, n | 0); i < actorPool.length; i++) actorPool[i].mesh.visible = false;
+  }
+
+  // Composite of the live frame (WebGL + FX + caption) for the agent's visual self-review.
+  function captureFrame(width, caption) {
+    const src = renderer.domElement;
+    const h = Math.max(2, Math.round(width * src.height / src.width));
+    const c = document.createElement('canvas');
+    c.width = width; c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(src, 0, 0, width, h);
+    if (fxCanvas) ctx.drawImage(fxCanvas, 0, 0, width, h);
+    if (caption && caption.word) {
+      const size = Math.round(h * 0.05);
+      ctx.font = `900 ${size}px Inter, Arial, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(3, size * 0.18); ctx.strokeStyle = '#141418';
+      const y = Math.round(h * 0.88);
+      const text = String(caption.word).toUpperCase();
+      ctx.strokeText(text, width / 2, y);
+      ctx.fillStyle = caption.hero ? '#ffd54f' : '#ffffff';
+      ctx.fillText(text, width / 2, y);
+    }
+    return c;
+  }
+
+  function composeSheet(frames, cols) {
+    const items = frames.filter(f => f.canvas);
+    if (!items.length) return null;
+    const w = items[0].canvas.width, h = items[0].canvas.height, pad = 6, labelH = 22;
+    const rows = Math.ceil(items.length / cols);
+    const c = document.createElement('canvas');
+    c.width = cols * (w + pad) + pad;
+    c.height = rows * (h + labelH + pad) + pad;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#18181b'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.font = '600 13px Inter, Arial, sans-serif'; ctx.textBaseline = 'middle';
+    items.forEach((f, i) => {
+      const x = pad + (i % cols) * (w + pad), y = pad + Math.floor(i / cols) * (h + labelH + pad);
+      const bad = f.metrics.findings.length > 0;
+      ctx.drawImage(f.canvas, x, y + labelH, w, h);
+      ctx.fillStyle = bad ? '#f87171' : '#a1a1aa';
+      ctx.fillText(`${f.t.toFixed(2)}s  ${f.metrics.set}${bad ? '  !' : ''}`, x + 2, y + labelH / 2);
+      if (bad) { ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; ctx.strokeRect(x, y + labelH, w, h); }
+    });
+    return c.toDataURL('image/jpeg', 0.86);
+  }
+
+  function updateQAPill(report) {
+    const el = document.getElementById('hud-qa');
+    if (!el) return;
+    if (!report) { el.textContent = 'QA —'; el.className = 'telemetry-pill'; el.title = ''; return; }
+    el.textContent = report.ok ? `QA ${report.score} PASS` : `QA ${report.score} · ${report.counts.ban} BANNED`;
+    el.className = report.ok ? 'telemetry-pill' : 'telemetry-pill accent';
+    el.title = report.violations.map(v => `${v.fixed ? 'FIXED' : v.severity.toUpperCase()} ${v.code}: ${v.message}`).join('\n');
   }
 
   function drawOrganicWatercolorBlob(ctx, cx, cy, baseR, seedOffset, fillRGBA, edgeRGBA) {
@@ -750,6 +913,16 @@
     if (!ready) return null;
     config.currentTime = time;
     config.currentFrame = frameNum;
+    if (storyDirector && storyDirector.model) {
+      character.mesh.visible = false;
+      secondaryChar.mesh.visible = false;
+      if (bgChar) bgChar.mesh.visible = false;
+      const brollWrap = document.getElementById('broll-cutaway');
+      if (brollWrap) brollWrap.classList.add('hidden');
+      const tel = storyDirector.render(time, frameNum);
+      renderer.render(scene, camera);
+      return tel;
+    }
     if (customStoryboard) return renderCustomStoryboardFrame(time, frameNum);
 
     const wrapped = time % config.duration;
@@ -904,10 +1077,48 @@
     rafId = requestAnimationFrame(animationLoop);
   }
 
+  // v1 storyboards: the original per-beat renderer (scenes + camera from/to). Kept byte-for-byte
+  // in behaviour so existing specs and the render workflow keep producing the same frames.
+  function loadLegacyStoryboard(spec) {
+    if (storyDirector) { storyDirector.dispose(); storyDirector = null; }
+    lastAudit = null;
+    updateQAPill(null);
+    customStoryboard = spec;
+    if (spec.fps) config.fps = Number(spec.fps);
+    if (spec.duration) config.duration = Number(spec.duration);
+    config.totalFrames = Math.max(1, Math.round(config.duration * config.fps));
+    if (spec.title) {
+      config.title = spec.title;
+      const tEl = document.getElementById('caption-title');
+      if (tEl) tEl.textContent = spec.title;
+    }
+    if (spec.brollSubject && broll) broll.renderSubject(spec.brollSubject, 404 + spec.brollSubject.length * 37);
+    if (spec.scenes) {
+      Object.keys(spec.scenes).forEach(key => {
+        if (!sceneRegistry[key]) {
+          const preset = spec.scenes[key].preset || 'classroom';
+          const built = buildPresetSet(preset);
+          built.root.visible = false;
+          scene.add(built.root);
+          sceneRegistry[key] = built;
+        }
+      });
+    }
+    const scrubber = document.getElementById('timeline-scrubber');
+    if (scrubber) scrubber.max = config.totalFrames - 1;
+    renderFrameAtTime(0, 0);
+    return true;
+  }
+
   const Engine = {
+    lastError: null,
+
     init(sceneData = {}) {
       ready = false;
       if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+      if (storyDirector) { storyDirector.dispose(); storyDirector = null; }
+      customStoryboard = null;
+      lastAudit = null;
 
       if (sceneData.fps) config.fps = Number(sceneData.fps);
       if (sceneData.duration) config.duration = Number(sceneData.duration);
@@ -994,11 +1205,38 @@
 
       cameraRig = new global.CinematicCameraRig(camera, { shakeIntensity: config.shakeIntensity });
 
+      storyEnv = {
+        scene, camera, renderer, config, sceneRegistry,
+        getActor: getPoolActor, hideActorsFrom,
+        renderCaption: renderCaptionWord, renderEmotionFX, renderStoryFX,
+        setBackground: setStoryBackground, updateHUD,
+        // put the stage back exactly as it was before a v2 storyboard (called when the director is disposed)
+        captureStage: () => ({
+          bg: scene.background.getHex(),
+          sun: sunLight ? sunLight.color.getHex() : null,
+          sunI: sunLight ? sunLight.intensity : null,
+          dome: skyboxDome ? { visible: skyboxDome.visible, rotY: skyboxDome.rotation.y } : null,
+          up: camera.up.toArray()
+        }),
+        restoreStage: (saved) => {
+          if (!saved) return;
+          scene.background.setHex(saved.bg);
+          if (sunLight && saved.sun !== null) { sunLight.color.setHex(saved.sun); sunLight.intensity = saved.sunI; }
+          if (skyboxDome && saved.dome) { skyboxDome.visible = saved.dome.visible; skyboxDome.rotation.y = saved.dome.rotY; }
+          camera.up.set(saved.up[0], saved.up[1], saved.up[2]);
+        },
+        auditSummary: () => (lastAudit ? { ok: lastAudit.ok, score: lastAudit.score, ban: lastAudit.counts.ban, warn: lastAudit.counts.warn } : null)
+      };
+
       activateScene(config.sceneMode === 'auto' ? 'bedroom' : config.sceneMode);
       resizeRenderer();
       lastBoilFrame = -1;
       lastCalYear = -1;
       ready = true;
+      {
+        const tEl = document.getElementById('caption-title'), subEl = document.getElementById('caption-subtitle');
+        defaultCaption = { title: tEl ? tEl.textContent : config.title, sub: subEl ? subEl.textContent : '' };
+      }
 
       renderFrameAtTime(0, 0);
       updateBRollOverlayVisibility();
@@ -1078,44 +1316,124 @@
       if (ready && renderer && scene && camera) renderer.render(scene, camera);
     },
 
-    loadStoryboard(spec) {
+    /**
+     * Load a declarative storyboard.
+     *   v2 ("version": 2, or opts.v2): compiled into continuous tracks and audited BEFORE anything
+     *     renders. A banned violation is refused (pass { strict: false } or set "strict": false in
+     *     the spec to render it anyway and look at the damage).
+     *   v1 (no version): the legacy per-beat renderer, unchanged.
+     */
+    loadStoryboard(spec, opts = {}) {
       if (!ready || !spec || !Array.isArray(spec.beats) || spec.beats.length === 0) return false;
+      if (!(Number(spec.version) >= 2) && opts.v2 !== true) return loadLegacyStoryboard(spec);
+      if (!StoryCompiler || !StoryDirector) {
+        console.error('Engine.loadStoryboard: js/story_compiler.js and js/story_director.js must be loaded first.');
+        return false;
+      }
+      let model, report;
+      try {
+        model = StoryCompiler.compile(spec, { propTable: global.SketchEnv.PROP_INFO });
+        report = StoryCompiler.audit(model);
+      } catch (err) {
+        console.error('Engine.loadStoryboard: storyboard failed to compile:', err);
+        return false;
+      }
+      lastAudit = report;
+      updateQAPill(report);
+      const strict = opts.strict !== undefined ? Boolean(opts.strict) : (spec.strict !== undefined ? Boolean(spec.strict) : Number(spec.version || 1) >= 2);
+      const bans = report.violations.filter(v => v.severity === 'ban' && !v.fixed);
+      const lines = bans.map(v => ` - ${v.code}${v.time >= 0 ? ' @' + v.time.toFixed(2) + 's' : ''}${v.beat >= 0 ? ' (beat ' + v.beat + ')' : ''}: ${v.message}`).join('\n');
+      if (bans.length && strict) {
+        console.error(`[StoryCompiler] REFUSED: ${bans.length} banned violation(s). Fix them at beat level, or pass { strict: false } to render anyway.\n${lines}`);
+        Engine.lastError = report;
+        return false;
+      }
+      if (bans.length) console.warn(`[StoryCompiler] ${bans.length} banned violation(s); rendering anyway because strict is off.\n${lines}`);
+      if (storyDirector) storyDirector.dispose();
       customStoryboard = spec;
-      if (spec.fps) config.fps = Number(spec.fps);
-      if (spec.duration) config.duration = Number(spec.duration);
-      config.totalFrames = Math.max(1, Math.round(config.duration * config.fps));
+      config.fps = model.fps;
+      config.duration = model.duration;
+      config.totalFrames = model.totalFrames;
       if (spec.title) {
         config.title = spec.title;
         const tEl = document.getElementById('caption-title');
         if (tEl) tEl.textContent = spec.title;
       }
-      if (spec.brollSubject && broll) {
-        broll.renderSubject(spec.brollSubject, 404 + spec.brollSubject.length * 37);
-      }
-      // Register any custom preset scenes declared in spec.scenes!
-      if (spec.scenes) {
-        Object.keys(spec.scenes).forEach(key => {
-          if (!sceneRegistry[key]) {
-            const preset = spec.scenes[key].preset || 'classroom';
-            const built = buildPresetSet(preset);
-            built.root.visible = false;
-            scene.add(built.root);
-            sceneRegistry[key] = built;
-          }
-        });
-      }
+      if (spec.brollSubject && broll) broll.renderSubject(spec.brollSubject, 404 + spec.brollSubject.length * 37);
+      storyDirector = new StoryDirector(storyEnv);
+      storyDirector.load(model);
       const scrubber = document.getElementById('timeline-scrubber');
       if (scrubber) scrubber.max = config.totalFrames - 1;
       renderFrameAtTime(0, 0);
       return true;
     },
 
+    /** Compile + audit a storyboard without rendering it. Returns the measured report. */
+    auditStoryboard(spec) {
+      if (!StoryCompiler) return null;
+      const model = StoryCompiler.compile(spec, { propTable: global.SketchEnv.PROP_INFO });
+      const report = StoryCompiler.audit(model);
+      report.plan = StoryCompiler.plan(model);
+      return report;
+    },
+
+    getAudit() { return lastAudit; },
+
+    /** Live stage handles (camera, scene, director) for harnesses and agent self-review tools. */
+    getStage() { return { camera, scene, renderer, config, storyDirector }; },
+
+    /**
+     * Agent self-review: render sample frames, measure the live picture (headroom, view, caption
+     * zone, idle actors), and return a contact sheet the agent must look at with its own vision.
+     */
+    selfReview(opts = {}) {
+      if (!storyDirector || !storyDirector.model) return null;
+      const M = storyDirector.model;
+      const times = [];
+      const step = opts.step || Math.max(0.5, M.duration / (opts.maxFrames || 24));
+      for (let t = 0; t < M.duration; t += step) times.push(t);
+      M.beats.forEach(b => {
+        if (b.revealTime === null) return;
+        times.push(Math.max(0, b.revealTime - 0.5), Math.min(M.duration - 0.01, b.revealTime + 0.1));
+      });
+      times.sort((a, b) => a - b);
+      const uniq = [];
+      times.forEach(t => { if (!uniq.length || t - uniq[uniq.length - 1] > 0.2) uniq.push(t); });
+      const prevFrame = config.currentFrame;
+      const frames = [];
+      uniq.forEach(t => {
+        const f = Math.min(M.totalFrames - 1, Math.round(t * M.fps));
+        Engine.seekToFrame(f);
+        const metrics = storyDirector.measure(f / M.fps);
+        const canvas = captureFrame(opts.width || 360, metrics.caption);
+        frames.push({ frame: f, t: f / M.fps, metrics, canvas, image: opts.images === false ? undefined : canvas.toDataURL('image/jpeg', 0.82) });
+      });
+      const sheet = composeSheet(frames, opts.columns || 6);
+      Engine.seekToFrame(prevFrame);
+      const findings = [];
+      frames.forEach(f => f.metrics.findings.forEach(x => findings.push(Object.assign({ t: f.t }, x))));
+      return { audit: lastAudit, frames: frames.map(f => ({ frame: f.frame, t: f.t, metrics: f.metrics, image: f.image })), findings, sheet };
+    },
+
     resetToDefaultStory() {
+      if (storyDirector) { storyDirector.dispose(); storyDirector = null; }
+      lastAudit = null;
+      updateQAPill(null);
       customStoryboard = null;
       actorPool.forEach(a => { a.mesh.visible = false; });
       character.mesh.visible = true;
       config.duration = 34;
       config.totalFrames = Math.round(config.duration * config.fps);
+      // put the built-in stage back exactly as it was before any storyboard
+      activateScene(config.sceneMode === 'auto' ? 'bedroom' : config.sceneMode);
+      lastBoilFrame = -1;
+      if (defaultCaption) {
+        config.title = defaultCaption.title;
+        const tEl = document.getElementById('caption-title');
+        if (tEl) tEl.textContent = defaultCaption.title;
+        const subEl = document.getElementById('caption-subtitle');
+        if (subEl) subEl.textContent = defaultCaption.sub;
+      }
       renderFrameAtTime(0, 0);
       return true;
     },
@@ -1126,7 +1444,9 @@
         currentFrame: config.currentFrame, moodMode: config.moodMode, angleMode: config.angleMode,
         actionMode: config.actionMode, archetype: config.archetype,
         sceneMode: config.sceneMode, activeSceneId: config.activeSceneId,
-        activeView: character ? character.getViewLabel() : null
+        activeView: character ? character.getViewLabel() : null,
+        storyboard: Boolean(storyDirector && storyDirector.model),
+        audit: lastAudit ? { ok: lastAudit.ok, score: lastAudit.score, ban: lastAudit.counts.ban, warn: lastAudit.counts.warn } : null
       };
     }
   };
