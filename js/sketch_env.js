@@ -1322,13 +1322,650 @@
     return scenes;
   }
 
+  // =========================================================================
+  // CONTINUITY KIT (v2 storyboards)
+  // Anchors, door walls, custom rooms and a prop library, so every short can
+  // build its own world and connect sets with real doorways instead of cutting.
+  // =========================================================================
+  function hexToInt(v, fallback) {
+    if (typeof v === 'number') return v;
+    if (typeof v === 'string') {
+      const n = parseInt(v.replace('#', ''), 16);
+      if (!Number.isNaN(n)) return n;
+    }
+    return fallback;
+  }
+
+  function kitSeed(base, i) { return (base * 131 + i * 17 + 7) % 99991; }
+
+  function part(g, geo, x, y, z, color, seed, extra) {
+    const o = { passes: 3, opacity: 0.58, seed: seed };
+    if (color !== undefined && color !== null) o.colorFill = color;
+    if (extra) Object.assign(o, extra);
+    const p = createSketchProp(geo, o);
+    p.position.set(x, y, z);
+    g.add(p);
+    return p;
+  }
+  const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  const C = (rt, rb, h, seg) => new THREE.CylinderGeometry(rt, rb, h, seg || 10);
+  const SPH = (r) => new THREE.SphereGeometry(r, 10, 8);
+  const CONE = (r, h, seg) => new THREE.ConeGeometry(r, h, seg || 8);
+  const DODECA = (r) => new THREE.DodecahedronGeometry(r, 0);
+  const WOOD = 0xc89a66, WOOD_D = 0x8a6a48, METAL = 0x8d99ae, DARK = 0x3b3f4a, WHITE = 0xf4f4f0;
+
+  // size = [halfX, halfZ, height] of the footprint; solid=false means walkable.
+  const PROPS = {
+    desk: { size: [1.8, 0.95, 2.6], make(g, c, s) {
+      part(g, B(3.6, 0.18, 1.9), 0, 2.5, 0, c || WOOD, s(1));
+      [[-1.6, -0.8], [1.6, -0.8], [-1.6, 0.8], [1.6, 0.8]].forEach((p, i) => part(g, B(0.16, 2.4, 0.16), p[0], 1.2, p[1], WOOD_D, s(2 + i)));
+    } },
+    chair: { size: [0.65, 0.6, 3.1], make(g, c, s) {
+      part(g, B(1.3, 0.14, 1.2), 0, 1.5, 0, c || WOOD, s(1));
+      part(g, B(1.3, 1.5, 0.12), 0, 2.3, -0.55, c || WOOD, s(2));
+      [[-0.55, -0.5], [0.55, -0.5], [-0.55, 0.5], [0.55, 0.5]].forEach((p, i) => part(g, B(0.12, 1.45, 0.12), p[0], 0.72, p[1], WOOD_D, s(3 + i)));
+    } },
+    table: { size: [2.6, 1.5, 2.7], make(g, c, s) {
+      part(g, B(5.2, 0.2, 3.0), 0, 2.5, 0, c || WOOD, s(1));
+      [[-2.3, -1.2], [2.3, -1.2], [-2.3, 1.2], [2.3, 1.2]].forEach((p, i) => part(g, B(0.2, 2.4, 0.2), p[0], 1.2, p[1], WOOD_D, s(2 + i)));
+    } },
+    round_table: { size: [2.0, 2.0, 2.7], make(g, c, s) {
+      part(g, C(2.0, 2.0, 0.2, 16), 0, 2.5, 0, c || WOOD, s(1));
+      part(g, C(0.2, 0.3, 2.4, 8), 0, 1.2, 0, WOOD_D, s(2));
+      part(g, C(0.9, 1.0, 0.12, 12), 0, 0.06, 0, WOOD_D, s(3));
+    } },
+    bed: { size: [2.1, 3.5, 2.6], make(g, c, s) {
+      part(g, B(4.2, 0.9, 7.0), 0, 0.45, 0, WOOD_D, s(1));
+      part(g, B(3.9, 0.6, 6.6), 0, 1.2, 0, WHITE, s(2));
+      part(g, B(2.6, 0.4, 1.3), 0, 1.7, -2.5, 0xe8ecf2, s(3));
+      part(g, B(4.2, 2.6, 0.25), 0, 1.3, -3.5, WOOD, s(4));
+      part(g, B(4.0, 0.2, 3.8), 0, 1.55, 1.3, c || 0x7d9cc0, s(5));
+    } },
+    hospital_bed: { size: [2.3, 3.6, 6.6], make(g, c, s) {
+      part(g, B(3.6, 0.3, 7.2), 0, 1.9, 0, METAL, s(1));
+      part(g, B(3.4, 0.5, 6.8), 0, 2.3, 0, WHITE, s(2));
+      part(g, B(2.4, 0.3, 1.2), 0, 2.7, -2.6, 0xe8ecf2, s(3));
+      part(g, B(3.6, 1.6, 0.14), 0, 2.9, -3.6, METAL, s(4));
+      [[-1.6, -3.3], [1.6, -3.3], [-1.6, 3.3], [1.6, 3.3]].forEach((p, i) => part(g, B(0.16, 1.8, 0.16), p[0], 0.9, p[1], DARK, s(5 + i)));
+      part(g, C(0.06, 0.06, 6.4, 6), 2.1, 3.2, -3.2, METAL, s(9));
+      part(g, B(0.5, 0.8, 0.2), 2.1, 5.6, -3.2, c || 0xbfe3f2, s(10));
+    } },
+    sofa: { size: [3.2, 1.3, 2.9], make(g, c, s) {
+      part(g, B(6.4, 1.2, 2.6), 0, 0.6, 0, c || 0x8fa3b8, s(1));
+      part(g, B(6.4, 2.0, 0.6), 0, 1.9, -1.0, c || 0x8fa3b8, s(2));
+      part(g, B(0.6, 1.6, 2.6), -2.9, 1.6, 0, c || 0x7f93a8, s(3));
+      part(g, B(0.6, 1.6, 2.6), 2.9, 1.6, 0, c || 0x7f93a8, s(4));
+    } },
+    bench: { size: [2.3, 0.65, 3.0], make(g, c, s) {
+      part(g, B(4.6, 0.16, 1.3), 0, 1.5, 0, c || WOOD, s(1));
+      part(g, B(4.6, 1.3, 0.14), 0, 2.3, -0.6, c || WOOD, s(2));
+      [[-2.0, -0.5], [2.0, -0.5], [-2.0, 0.5], [2.0, 0.5]].forEach((p, i) => part(g, B(0.16, 1.45, 0.16), p[0], 0.72, p[1], DARK, s(3 + i)));
+    } },
+    shelf: { size: [1.6, 0.5, 6.8], make(g, c, s) {
+      part(g, B(3.2, 6.8, 1.0), 0, 3.4, 0, c || WOOD, s(1));
+      [1.4, 2.8, 4.2, 5.6].forEach((y, i) => part(g, B(3.0, 0.1, 0.95), 0, y, 0.12, WOOD_D, s(2 + i)));
+      [0xe08d72, 0x7db3cf, 0xf2d179, 0x8db57a, 0xc98ca2].forEach((col, i) => part(g, B(0.4, 0.9, 0.6), -1.1 + i * 0.55, 3.35, 0.2, col, s(8 + i)));
+    } },
+    locker: { size: [0.55, 1.4, 5.4], make(g, c, s) {
+      part(g, B(1.1, 5.4, 2.8), 0, 2.7, 0, c || 0x2e5888, s(1));
+      part(g, B(0.06, 4.6, 0.06), 0.56, 2.7, 0, DARK, s(2));
+    } },
+    cabinet: { size: [1.6, 0.7, 4.4], make(g, c, s) {
+      part(g, B(3.2, 4.4, 1.4), 0, 2.2, 0, c || WOOD, s(1));
+      part(g, B(0.06, 3.8, 0.06), 0, 2.2, 0.72, WOOD_D, s(2));
+      part(g, B(0.12, 0.5, 0.12), -0.3, 2.3, 0.75, DARK, s(3));
+      part(g, B(0.12, 0.5, 0.12), 0.3, 2.3, 0.75, DARK, s(4));
+    } },
+    counter: { size: [3.3, 0.9, 3.2], make(g, c, s) {
+      part(g, B(6.4, 3.0, 1.6), 0, 1.5, 0, c || 0xb9a58c, s(1));
+      part(g, B(6.6, 0.16, 1.8), 0, 3.08, 0, WHITE, s(2));
+    } },
+    wardrobe: { size: [1.7, 0.8, 6.6], make(g, c, s) {
+      part(g, B(3.4, 6.6, 1.6), 0, 3.3, 0, c || WOOD, s(1));
+      part(g, B(0.06, 6.0, 0.06), 0, 3.3, 0.82, WOOD_D, s(2));
+      part(g, B(0.14, 0.6, 0.12), -0.3, 3.3, 0.85, DARK, s(3));
+      part(g, B(0.14, 0.6, 0.12), 0.3, 3.3, 0.85, DARK, s(4));
+    } },
+    fridge: { size: [1.1, 0.9, 5.6], make(g, c, s) {
+      part(g, B(2.2, 5.6, 1.8), 0, 2.8, 0, c || 0xdfe6ea, s(1));
+      part(g, B(2.2, 0.06, 0.06), 0, 3.6, 0.92, DARK, s(2));
+      part(g, B(0.12, 1.2, 0.12), 0.8, 4.5, 0.95, METAL, s(3));
+      part(g, B(0.12, 1.6, 0.12), 0.8, 2.4, 0.95, METAL, s(4));
+    } },
+    stove: { size: [1.1, 0.9, 3.1], make(g, c, s) {
+      part(g, B(2.2, 3.0, 1.8), 0, 1.5, 0, c || 0xd9dde2, s(1));
+      [[-0.5, -0.4], [0.5, -0.4], [-0.5, 0.4], [0.5, 0.4]].forEach((p, i) => part(g, C(0.3, 0.3, 0.08, 10), p[0], 3.04, p[1], DARK, s(2 + i)));
+      part(g, B(1.5, 1.2, 0.06), 0, 1.4, 0.92, DARK, s(6));
+    } },
+    sink: { size: [1.0, 0.7, 3.4], make(g, c, s) {
+      part(g, B(0.5, 2.4, 0.5), 0, 1.2, 0, WHITE, s(1));
+      part(g, B(2.0, 0.5, 1.4), 0, 2.65, 0, c || WHITE, s(2));
+      part(g, C(0.06, 0.06, 0.7, 6), 0, 3.2, -0.45, METAL, s(3));
+    } },
+    toilet: { size: [0.6, 0.85, 2.8], make(g, c, s) {
+      part(g, B(1.1, 1.3, 1.5), 0, 0.65, 0.1, c || WHITE, s(1));
+      part(g, B(1.2, 1.6, 0.5), 0, 2.0, -0.65, c || WHITE, s(2));
+    } },
+    bathtub: { size: [1.3, 2.7, 1.8], make(g, c, s) {
+      part(g, B(2.6, 1.8, 5.4), 0, 0.9, 0, c || WHITE, s(1));
+      part(g, B(2.1, 0.1, 4.9), 0, 1.78, 0, 0xbfe3f2, s(2));
+    } },
+    piano: { size: [2.3, 1.3, 4.2], make(g, c, s) {
+      part(g, B(4.6, 1.2, 2.2), 0, 2.4, 0, c || 0x3a2f2a, s(1));
+      part(g, B(4.2, 0.12, 0.5), 0, 2.32, 1.2, WHITE, s(2));
+      [[-2.0, -0.8], [2.0, -0.8], [-2.0, 0.8], [2.0, 0.8]].forEach((p, i) => part(g, B(0.2, 1.8, 0.2), p[0], 0.9, p[1], 0x2b2320, s(3 + i)));
+      const lid = part(g, B(4.4, 0.08, 2.0), 0, 3.5, -0.5, c || 0x3a2f2a, s(7)); lid.rotation.x = -0.5;
+    } },
+    safe: { size: [1.2, 1.1, 3.2], make(g, c, s) {
+      part(g, B(2.4, 3.2, 2.2), 0, 1.6, 0, c || 0x5c6470, s(1));
+      const dial = part(g, C(0.35, 0.35, 0.12, 12), 0, 1.8, 1.14, METAL, s(2)); dial.rotation.x = Math.PI / 2;
+      part(g, B(0.7, 0.12, 0.12), 0.6, 1.8, 1.14, DARK, s(3));
+    } },
+    display_case: { size: [1.4, 0.9, 3.2], make(g, c, s) {
+      part(g, B(2.8, 1.2, 1.8), 0, 0.6, 0, c || WOOD_D, s(1));
+      part(g, B(2.6, 2.0, 1.6), 0, 2.2, 0, 0xdff1f7, s(2), { opacity: 0.42 });
+    } },
+    vending: { size: [1.3, 0.9, 5.8], make(g, c, s) {
+      part(g, B(2.6, 5.8, 1.8), 0, 2.9, 0, c || 0xc85a5a, s(1));
+      part(g, B(1.7, 3.2, 0.06), -0.3, 3.6, 0.92, 0xdff1f7, s(2));
+      part(g, B(1.7, 0.6, 0.06), -0.3, 1.0, 0.92, DARK, s(3));
+    } },
+    server_rack: { size: [1.0, 1.1, 6.2], make(g, c, s) {
+      part(g, B(2.0, 6.2, 2.2), 0, 3.1, 0, c || DARK, s(1));
+      [1.2, 2.2, 3.2, 4.2, 5.2].forEach((y, i) => part(g, B(1.6, 0.5, 0.06), 0, y, 1.12, 0x6c7686, s(2 + i)));
+    } },
+    podium: { size: [1.1, 0.8, 3.6], make(g, c, s) {
+      part(g, B(2.2, 3.6, 1.6), 0, 1.8, 0, c || 0xc28e5c, s(1));
+      part(g, B(2.4, 0.14, 1.8), 0, 3.67, 0, WOOD_D, s(2));
+    } },
+    stage: { size: [4.0, 2.5, 1.2], make(g, c, s) {
+      part(g, B(8.0, 1.2, 5.0), 0, 0.6, 0, c || 0xb68d68, s(1));
+    } },
+    plant: { size: [0.7, 0.7, 3.2], make(g, c, s) {
+      part(g, C(0.6, 0.42, 1.0, 9), 0, 0.5, 0, c || 0xc87a58, s(1));
+      [[-0.3, 0.2], [0.3, 0.25], [0.0, -0.3], [0.05, 0.0]].forEach((p, i) => {
+        const leaf = part(g, CONE(0.42, 1.9, 5), p[0], 1.9, p[1], 0x6ea872, s(2 + i)); leaf.rotation.z = -p[0] * 0.9; leaf.rotation.x = p[1] * 0.8;
+      });
+    } },
+    floor_lamp: { size: [0.8, 0.8, 6.0], make(g, c, s) {
+      part(g, C(0.5, 0.55, 0.12, 10), 0, 0.06, 0, DARK, s(1));
+      part(g, C(0.06, 0.06, 5.0, 6), 0, 2.6, 0, DARK, s(2));
+      part(g, C(0.5, 0.85, 1.0, 12), 0, 5.4, 0, c || 0xf7da86, s(3));
+    } },
+    rug: { size: [3.0, 2.0, 0.05], solid: false, make(g, c, s) {
+      part(g, B(6.0, 0.05, 4.0), 0, 0.03, 0, c || 0xd99b84, s(1), { passes: 2, opacity: 0.46 });
+    } },
+    picture: { size: [1.2, 0.1, 1.8], solid: false, make(g, c, s) {
+      part(g, B(2.4, 1.8, 0.1), 0, 5.5, 0, c || 0xe6be67, s(1));
+      part(g, B(1.9, 1.3, 0.04), 0, 5.5, 0.07, 0xc9dce6, s(2));
+    } },
+    clock: { size: [0.8, 0.1, 0.8], solid: false, make(g, c, s) {
+      const face = part(g, C(0.8, 0.8, 0.14, 14), 0, 7.5, 0, c || 0xf5e8c8, s(1)); face.rotation.x = Math.PI / 2;
+      part(g, B(0.06, 0.5, 0.04), 0, 7.7, 0.1, DARK, s(2));
+      part(g, B(0.4, 0.06, 0.04), 0.18, 7.5, 0.1, DARK, s(3));
+    } },
+    mirror: { size: [0.9, 0.1, 1.7], solid: false, make(g, c, s) {
+      part(g, B(1.8, 3.4, 0.1), 0, 4.2, 0, c || WOOD_D, s(1));
+      part(g, B(1.4, 3.0, 0.04), 0, 4.2, 0.07, 0xdff1f7, s(2));
+    } },
+    window: { size: [1.8, 0.15, 2.3], solid: false, make(g, c, s) {
+      part(g, B(3.6, 4.6, 0.2), 0, 5.2, 0, c || 0xcde5f5, s(1));
+      part(g, B(0.1, 4.6, 0.26), 0, 5.2, 0, WHITE, s(2));
+      part(g, B(3.6, 0.1, 0.26), 0, 5.2, 0, WHITE, s(3));
+    } },
+    board: { size: [3.0, 0.5, 6.7], make(g, c, s) {
+      part(g, B(6.0, 3.4, 0.16), 0, 5.0, 0, c || 0x2c5e42, s(1));
+      part(g, B(6.0, 0.12, 0.4), 0, 3.3, 0.2, WOOD_D, s(2));
+      part(g, B(0.14, 3.3, 0.14), -2.7, 1.65, 0, WOOD_D, s(3));
+      part(g, B(0.14, 3.3, 0.14), 2.7, 1.65, 0, WOOD_D, s(4));
+    } },
+    screen: { size: [1.8, 0.5, 5.4], make(g, c, s) {
+      part(g, B(0.3, 3.0, 0.3), 0, 1.5, 0, DARK, s(1));
+      part(g, B(1.6, 0.12, 1.0), 0, 0.06, 0, DARK, s(2));
+      part(g, B(3.6, 2.2, 0.14), 0, 4.2, 0, c || 0x2b3442, s(3));
+      part(g, B(3.3, 1.9, 0.04), 0, 4.2, 0.09, 0x9fc6e8, s(4));
+    } },
+    sign: { size: [1.2, 0.2, 4.7], make(g, c, s) {
+      part(g, C(0.08, 0.08, 4.4, 6), 0, 2.2, 0, DARK, s(1));
+      part(g, B(2.4, 1.2, 0.1), 0, 4.0, 0, c || 0xe6c896, s(2));
+    } },
+    pillar: { size: [0.7, 0.7, 9.5], make(g, c, s) {
+      part(g, B(1.4, 9.5, 1.4), 0, 4.75, 0, c || 0xd8d4cc, s(1));
+    } },
+    arch: { size: [2.8, 0.4, 8.5], solid: false, make(g, c, s) {
+      part(g, B(0.8, 7.6, 0.8), -2.4, 3.8, 0, c || 0xd8d4cc, s(1));
+      part(g, B(0.8, 7.6, 0.8), 2.4, 3.8, 0, c || 0xd8d4cc, s(2));
+      part(g, B(5.6, 0.9, 0.8), 0, 8.05, 0, c || 0xd8d4cc, s(3));
+    } },
+    stairs: { size: [1.8, 2.7, 3.0], make(g, c, s) {
+      for (let i = 0; i < 6; i++) part(g, B(3.6, 0.5 * (i + 1), 0.9), 0, 0.25 * (i + 1), i * 0.9 - 2.25, c || 0xc9c2b6, s(1 + i));
+    } },
+    ladder: { size: [0.6, 0.2, 6.0], make(g, c, s) {
+      part(g, B(0.1, 6.0, 0.1), -0.5, 3.0, 0, c || WOOD_D, s(1));
+      part(g, B(0.1, 6.0, 0.1), 0.5, 3.0, 0, c || WOOD_D, s(2));
+      for (let i = 0; i < 6; i++) part(g, B(1.0, 0.08, 0.08), 0, 0.8 + i * 0.95, 0, c || WOOD_D, s(3 + i));
+    } },
+    tree: { size: [1.6, 1.6, 11.0], make(g, c, s) {
+      part(g, C(0.35, 0.5, 5.5, 8), 0, 2.75, 0, 0xa9825a, s(1));
+      part(g, SPH(2.4), 0, 7.2, 0, c || 0x5fa66b, s(2));
+      part(g, SPH(1.8), 1.3, 8.6, 0.4, c || 0x6fb57a, s(3));
+      part(g, SPH(1.7), -1.2, 8.9, -0.3, c || 0x559a61, s(4));
+    } },
+    bush: { size: [1.6, 1.4, 2.4], make(g, c, s) {
+      part(g, SPH(1.2), 0, 1.0, 0, c || 0x6ea872, s(1));
+      part(g, SPH(0.9), 1.0, 0.8, 0.3, c || 0x5d9c57, s(2));
+      part(g, SPH(0.9), -1.0, 0.8, -0.2, c || 0x7fb37f, s(3));
+    } },
+    rock: { size: [1.3, 1.3, 2.0], make(g, c, s) {
+      part(g, DODECA(1.4), 0, 0.9, 0, c || 0x8d8880, s(1));
+    } },
+    fence: { size: [3.0, 0.15, 2.6], make(g, c, s) {
+      for (let i = 0; i < 6; i++) part(g, B(0.3, 2.6, 0.12), -2.7 + i * 1.08, 1.3, 0, c || WHITE, s(1 + i));
+      part(g, B(6.0, 0.14, 0.08), 0, 2.0, -0.08, c || WHITE, s(8));
+      part(g, B(6.0, 0.14, 0.08), 0, 0.8, -0.08, c || WHITE, s(9));
+    } },
+    car: { size: [2.2, 4.8, 3.4], make(g, c, s) {
+      part(g, B(4.4, 1.5, 9.6), 0, 1.35, 0, c || 0x6c7587, s(1));
+      part(g, B(3.8, 1.3, 4.6), 0, 2.7, -0.4, c || 0x8a93a5, s(2));
+      part(g, B(3.4, 0.9, 0.06), 0, 2.75, 1.92, 0xcfe3ee, s(3));
+      [[-2.2, -3.0], [2.2, -3.0], [-2.2, 3.0], [2.2, 3.0]].forEach((p, i) => {
+        const w = part(g, C(0.8, 0.8, 0.5, 12), p[0], 0.8, p[1], DARK, s(4 + i)); w.rotation.z = Math.PI / 2;
+      });
+    } },
+    lamppost: { size: [0.4, 0.4, 9.2], make(g, c, s) {
+      part(g, C(0.12, 0.16, 8.5, 8), 0, 4.25, 0, c || 0x7b829c, s(1));
+      part(g, B(1.6, 0.12, 0.12), 0.7, 8.4, 0, c || 0x7b829c, s(2));
+      part(g, C(0.32, 0.18, 0.65, 6), 1.45, 8.05, 0, 0xffe082, s(3));
+    } },
+    cone: { size: [0.5, 0.5, 1.3], make(g, c, s) {
+      part(g, B(1.0, 0.08, 1.0), 0, 0.04, 0, DARK, s(1));
+      part(g, CONE(0.42, 1.25, 8), 0, 0.68, 0, c || 0xf08a4b, s(2));
+    } },
+    mailbox: { size: [0.5, 0.45, 2.8], make(g, c, s) {
+      part(g, B(0.16, 1.4, 0.16), 0, 0.7, 0, DARK, s(1));
+      part(g, B(1.0, 1.4, 0.9), 0, 2.1, 0, c || 0xc85a5a, s(2));
+    } },
+    phone_booth: { size: [0.9, 0.9, 6.1], make(g, c, s) {
+      part(g, B(1.8, 5.4, 1.8), 0, 2.7, 0, c || 0xd65a5a, s(1));
+      part(g, C(0.7, 0.95, 0.6, 8), 0, 5.7, 0, c || 0xc24949, s(2));
+      part(g, B(1.3, 3.6, 0.06), 0, 3.0, 0.92, 0xdff1f7, s(3));
+    } },
+    dumpster: { size: [2.1, 1.1, 2.9], make(g, c, s) {
+      part(g, B(4.2, 2.4, 2.2), 0, 1.3, 0, c || 0x4f7a5a, s(1));
+      const lid = part(g, B(4.3, 0.14, 2.3), 0, 2.62, 0, DARK, s(2)); lid.rotation.x = 0.12;
+    } },
+    barrier: { size: [2.0, 0.3, 2.6], make(g, c, s) {
+      part(g, B(4.0, 0.3, 0.14), 0, 2.3, 0, c || 0xf2c94c, s(1));
+      part(g, B(4.0, 0.3, 0.14), 0, 1.5, 0, c || 0xf2c94c, s(2));
+      part(g, B(0.14, 2.6, 0.14), -1.8, 1.3, 0, DARK, s(3));
+      part(g, B(0.14, 2.6, 0.14), 1.8, 1.3, 0, DARK, s(4));
+    } },
+    boat: { size: [1.5, 4.0, 9.0], make(g, c, s) {
+      part(g, B(3.0, 1.2, 8.0), 0, 0.6, 0, c || 0xb9765a, s(1));
+      part(g, B(2.4, 0.3, 7.0), 0, 1.3, 0, WOOD, s(2));
+      part(g, C(0.1, 0.1, 7.6, 6), 0, 5.0, -0.6, WOOD_D, s(3));
+      const sail = part(g, B(0.06, 5.6, 3.2), 0, 5.2, 1.2, WHITE, s(4)); sail.rotation.x = 0.06;
+    } },
+    tent: { size: [3.0, 3.0, 4.4], make(g, c, s) {
+      part(g, CONE(3.4, 4.4, 4), 0, 2.2, 0, c || 0xd9a05b, s(1));
+      part(g, B(1.0, 2.2, 0.1), 0, 1.1, 1.72, DARK, s(2));
+    } },
+    campfire: { size: [0.9, 0.9, 1.6], make(g, c, s) {
+      const l1 = part(g, C(0.16, 0.16, 1.8, 6), 0, 0.16, 0, WOOD_D, s(1)); l1.rotation.z = Math.PI / 2;
+      const l2 = part(g, C(0.16, 0.16, 1.8, 6), 0, 0.16, 0, WOOD_D, s(2)); l2.rotation.x = Math.PI / 2;
+      part(g, CONE(0.5, 1.4, 6), 0, 0.9, 0, c || 0xf2a541, s(3));
+    } },
+    gravestone: { size: [0.7, 0.25, 2.4], make(g, c, s) {
+      part(g, B(1.4, 1.8, 0.35), 0, 0.9, 0, c || 0xa9a9a4, s(1));
+      const top = part(g, C(0.7, 0.7, 0.35, 12), 0, 1.8, 0, c || 0xa9a9a4, s(2)); top.rotation.x = Math.PI / 2;
+    } },
+    fountain: { size: [3.0, 3.0, 3.4], make(g, c, s) {
+      part(g, C(3.0, 3.0, 0.8, 16), 0, 0.4, 0, c || 0xcfc8bc, s(1));
+      part(g, C(2.6, 2.6, 0.1, 16), 0, 0.82, 0, 0x9fd0e6, s(2));
+      part(g, C(0.4, 0.5, 2.2, 8), 0, 1.9, 0, c || 0xcfc8bc, s(3));
+      part(g, C(1.4, 0.6, 0.4, 12), 0, 3.1, 0, c || 0xcfc8bc, s(4));
+    } },
+    statue: { size: [0.9, 0.9, 6.4], make(g, c, s) {
+      part(g, B(1.8, 2.2, 1.8), 0, 1.1, 0, c || 0xcfc8bc, s(1));
+      part(g, B(1.1, 2.6, 0.7), 0, 3.5, 0, 0xb9b4aa, s(2));
+      part(g, SPH(0.5), 0, 5.4, 0, 0xb9b4aa, s(3));
+      const arm = part(g, B(0.25, 1.6, 0.25), 0.8, 4.4, 0, 0xb9b4aa, s(4)); arm.rotation.z = -0.9;
+    } },
+    buoy: { size: [1.0, 1.0, 3.6], make(g, c, s) {
+      part(g, C(0.8, 1.0, 1.2, 10), 0, 0.6, 0, c || 0xd65a5a, s(1));
+      part(g, CONE(0.6, 1.2, 8), 0, 1.8, 0, WHITE, s(2));
+      part(g, C(0.05, 0.05, 1.2, 6), 0, 3.0, 0, DARK, s(3));
+    } },
+    beach_umbrella: { size: [3.0, 3.0, 6.2], solid: false, make(g, c, s) {
+      part(g, C(0.07, 0.07, 5.6, 6), 0, 2.8, 0, WHITE, s(1));
+      part(g, CONE(3.0, 1.4, 10), 0, 5.5, 0, c || 0xff6b6b, s(2));
+    } },
+    towel: { size: [1.0, 1.8, 0.05], solid: false, make(g, c, s) {
+      part(g, B(2.0, 0.04, 3.6), 0, 0.03, 0, c || 0x4cc9f0, s(1), { passes: 2, opacity: 0.46 });
+    } },
+    surfboard: { size: [0.7, 2.8, 0.15], solid: false, make(g, c, s) {
+      part(g, B(1.4, 0.12, 5.6), 0, 0.08, 0, c || 0xf2c94c, s(1));
+    } },
+    ball: { size: [0.6, 0.6, 1.2], make(g, c, s) {
+      part(g, SPH(0.6), 0, 0.6, 0, c || 0xe07a42, s(1));
+    } },
+    flag: { size: [0.2, 0.2, 8.5], make(g, c, s) {
+      part(g, C(0.07, 0.07, 8.4, 6), 0, 4.2, 0, DARK, s(1));
+      part(g, B(2.4, 1.5, 0.05), 1.25, 7.5, 0, c || 0xd65a5a, s(2));
+    } },
+    market_stall: { size: [2.8, 1.3, 5.6], make(g, c, s) {
+      part(g, B(5.0, 2.6, 1.8), 0, 1.3, 0, WOOD, s(1));
+      [[-2.5, -1.0], [2.5, -1.0], [-2.5, 1.0], [2.5, 1.0]].forEach((p, i) => part(g, B(0.14, 5.2, 0.14), p[0], 2.6, p[1], WOOD_D, s(2 + i)));
+      const canopy = part(g, B(5.8, 0.16, 2.8), 0, 5.3, 0, c || 0xc8645a, s(6)); canopy.rotation.x = 0.14;
+      [[-1.5, 0xe08d72], [0, 0xf2d179], [1.5, 0x8db57a]].forEach((p, i) => part(g, SPH(0.45), p[0], 3.05, 0.2, p[1], s(7 + i)));
+    } },
+    cart: { size: [1.5, 0.9, 2.6], make(g, c, s) {
+      part(g, B(3.0, 0.8, 1.8), 0, 1.6, 0, c || WOOD, s(1));
+      [[-1.2, 0], [1.2, 0]].forEach((p, i) => { const w = part(g, C(0.7, 0.7, 0.2, 12), p[0], 0.7, 0, DARK, s(2 + i)); w.rotation.x = Math.PI / 2; });
+      part(g, B(0.12, 0.12, 1.6), 0, 1.9, 1.6, WOOD_D, s(4));
+    } },
+    well: { size: [1.4, 1.4, 4.6], make(g, c, s) {
+      part(g, C(1.4, 1.4, 1.6, 12), 0, 0.8, 0, c || 0xb9b4aa, s(1));
+      part(g, B(0.16, 3.0, 0.16), -1.2, 2.6, 0, WOOD_D, s(2));
+      part(g, B(0.16, 3.0, 0.16), 1.2, 2.6, 0, WOOD_D, s(3));
+      part(g, CONE(2.0, 1.2, 4), 0, 4.5, 0, 0x8a5a3c, s(4));
+    } },
+    antenna: { size: [0.6, 0.6, 9.0], make(g, c, s) {
+      part(g, C(0.08, 0.12, 8.8, 6), 0, 4.4, 0, METAL, s(1));
+      [6.0, 7.2, 8.2].forEach((y, i) => part(g, B(1.2 - i * 0.3, 0.08, 0.08), 0, y, 0, METAL, s(2 + i)));
+    } },
+    satellite_dish: { size: [1.2, 1.2, 4.0], make(g, c, s) {
+      part(g, C(0.1, 0.14, 2.6, 6), 0, 1.3, 0, METAL, s(1));
+      const dish = part(g, C(1.3, 0.3, 0.4, 14), 0, 3.1, 0.3, c || 0xdfe6ea, s(2)); dish.rotation.x = 1.0;
+    } },
+    solar_panel: { size: [2.0, 1.2, 2.6], make(g, c, s) {
+      const panel = part(g, B(4.0, 0.1, 2.4), 0, 1.7, 0, c || 0x2f4f7f, s(1)); panel.rotation.x = -0.5;
+      part(g, B(0.12, 1.6, 0.12), -1.6, 0.8, 0.6, METAL, s(2));
+      part(g, B(0.12, 2.2, 0.12), 1.6, 1.1, -0.6, METAL, s(3));
+    } },
+    tripod: { size: [0.8, 0.8, 4.6], make(g, c, s) {
+      [[-0.5, -0.4], [0.5, -0.4], [0, 0.6]].forEach((p, i) => {
+        const leg = part(g, C(0.05, 0.05, 4.3, 6), p[0] * 0.6, 2.1, p[1] * 0.6, DARK, s(1 + i)); leg.rotation.z = p[0] * 0.28; leg.rotation.x = -p[1] * 0.28;
+      });
+      part(g, B(0.7, 0.5, 0.6), 0, 4.4, 0, c || DARK, s(4));
+    } },
+    spotlight: { size: [0.8, 0.8, 5.4], make(g, c, s) {
+      part(g, C(0.06, 0.08, 4.4, 6), 0, 2.2, 0, DARK, s(1));
+      part(g, C(0.6, 0.6, 0.12, 10), 0, 0.06, 0, DARK, s(2));
+      const lamp = part(g, C(0.45, 0.3, 0.9, 10), 0, 4.8, 0.1, c || 0xf7da86, s(3)); lamp.rotation.x = 0.9;
+    } },
+    speaker: { size: [0.7, 0.6, 2.4], make(g, c, s) {
+      part(g, B(1.4, 2.4, 1.2), 0, 1.2, 0, c || DARK, s(1));
+      const a = part(g, C(0.45, 0.45, 0.08, 12), 0, 1.7, 0.62, METAL, s(2)); a.rotation.x = Math.PI / 2;
+      const b = part(g, C(0.25, 0.25, 0.08, 10), 0, 0.7, 0.62, METAL, s(3)); b.rotation.x = Math.PI / 2;
+    } },
+    mic_stand: { size: [0.4, 0.4, 4.6], make(g, c, s) {
+      part(g, C(0.4, 0.45, 0.1, 10), 0, 0.05, 0, DARK, s(1));
+      part(g, C(0.04, 0.04, 4.2, 6), 0, 2.2, 0, DARK, s(2));
+      part(g, B(0.22, 0.5, 0.22), 0, 4.5, 0, c || METAL, s(3));
+    } },
+    easel: { size: [1.2, 0.7, 5.0], make(g, c, s) {
+      [[-0.9, -0.3], [0.9, -0.3], [0, 0.6]].forEach((p, i) => {
+        const leg = part(g, B(0.12, 5.0, 0.12), p[0] * 0.7, 2.5, p[1] * 0.7, WOOD_D, s(1 + i)); leg.rotation.z = p[0] * 0.16; leg.rotation.x = -p[1] * 0.2;
+      });
+      part(g, B(2.2, 2.8, 0.1), 0, 3.4, 0.12, c || WHITE, s(4));
+    } },
+    crate: { size: [0.75, 0.75, 1.3], make(g, c, s) {
+      part(g, B(1.5, 1.3, 1.5), 0, 0.65, 0, c || 0xd4b68c, s(1));
+      part(g, B(1.56, 0.14, 1.56), 0, 0.3, 0, WOOD_D, s(2));
+      part(g, B(1.56, 0.14, 1.56), 0, 1.0, 0, WOOD_D, s(3));
+    } },
+    barrel: { size: [0.6, 0.6, 1.5], make(g, c, s) {
+      part(g, C(0.6, 0.6, 1.5, 12), 0, 0.75, 0, c || 0x9a6b48, s(1));
+      part(g, C(0.63, 0.63, 0.1, 12), 0, 0.35, 0, DARK, s(2));
+      part(g, C(0.63, 0.63, 0.1, 12), 0, 1.15, 0, DARK, s(3));
+    } },
+    box_stack: { size: [1.3, 1.0, 2.6], make(g, c, s) {
+      part(g, B(2.0, 1.3, 1.6), -0.2, 0.65, 0, c || 0xd4b68c, s(1));
+      part(g, B(1.4, 1.2, 1.3), 0.3, 1.9, 0.1, 0xe3c9a4, s(2));
+      part(g, B(0.9, 0.8, 0.9), -0.9, 0.4, 1.0, 0xc9a382, s(3));
+    } },
+    gurney: { size: [1.1, 2.8, 2.9], make(g, c, s) {
+      part(g, B(2.2, 0.3, 5.6), 0, 2.2, 0, METAL, s(1));
+      part(g, B(2.0, 0.4, 5.2), 0, 2.55, 0, c || WHITE, s(2));
+      part(g, B(1.4, 0.25, 1.0), 0, 2.85, -2.0, 0xe8ecf2, s(3));
+      [[-0.9, -2.4], [0.9, -2.4], [-0.9, 2.4], [0.9, 2.4]].forEach((p, i) => part(g, B(0.12, 2.0, 0.12), p[0], 1.0, p[1], DARK, s(4 + i)));
+    } },
+    laptop: { size: [0.6, 0.4, 0.85], solid: false, make(g, c, s) {
+      part(g, B(1.2, 0.06, 0.8), 0, 0.03, 0, c || METAL, s(1));
+      const scr = part(g, B(1.2, 0.8, 0.05), 0, 0.42, -0.45, c || METAL, s(2)); scr.rotation.x = -0.25;
+    } },
+    books: { size: [0.5, 0.4, 0.5], solid: false, make(g, c, s) {
+      part(g, B(0.9, 0.16, 0.7), 0, 0.08, 0, c || 0x7db3cf, s(1));
+      part(g, B(0.8, 0.14, 0.6), 0.03, 0.23, 0, 0xe08d72, s(2));
+      part(g, B(0.85, 0.14, 0.65), -0.02, 0.37, 0, 0xf2d179, s(3));
+    } },
+    papers: { size: [0.5, 0.4, 0.12], solid: false, make(g, c, s) {
+      part(g, B(0.9, 0.12, 0.7), 0, 0.06, 0, c || WHITE, s(1));
+    } },
+    briefcase: { size: [0.65, 0.15, 1.05], make(g, c, s) {
+      part(g, B(1.3, 0.95, 0.3), 0, 0.48, 0, c || 0x6f4e37, s(1));
+      part(g, B(0.5, 0.1, 0.1), 0, 1.0, 0, DARK, s(2));
+    } },
+    bag: { size: [0.5, 0.25, 1.3], make(g, c, s) {
+      part(g, B(1.0, 1.2, 0.5), 0, 0.6, 0, c || 0x8a6f5a, s(1));
+      part(g, B(0.5, 0.14, 0.1), 0, 1.27, 0, DARK, s(2));
+    } },
+    bottle: { size: [0.2, 0.2, 1.1], make(g, c, s) {
+      part(g, C(0.18, 0.2, 0.8, 8), 0, 0.4, 0, c || 0x7fb38a, s(1));
+      part(g, C(0.07, 0.1, 0.3, 6), 0, 0.95, 0, c || 0x7fb38a, s(2));
+    } },
+    cup: { size: [0.2, 0.2, 0.4], make(g, c, s) {
+      part(g, C(0.2, 0.16, 0.4, 8), 0, 0.2, 0, c || WHITE, s(1));
+    } },
+    tray: { size: [0.8, 0.5, 0.1], make(g, c, s) {
+      part(g, B(1.6, 0.08, 1.0), 0, 0.04, 0, c || METAL, s(1));
+    } },
+    trophy: { size: [0.3, 0.3, 1.2], make(g, c, s) {
+      part(g, B(0.5, 0.2, 0.5), 0, 0.1, 0, DARK, s(1));
+      part(g, C(0.06, 0.08, 0.5, 6), 0, 0.45, 0, c || 0xe6be52, s(2));
+      part(g, C(0.3, 0.14, 0.5, 10), 0, 0.95, 0, c || 0xe6be52, s(3));
+    } },
+    cash: { size: [0.5, 0.3, 0.3], make(g, c, s) {
+      part(g, B(0.9, 0.14, 0.5), 0, 0.07, 0, c || 0x8db57a, s(1));
+      part(g, B(0.9, 0.14, 0.5), 0.04, 0.21, 0.02, c || 0x7fa66c, s(2));
+    } },
+    key: { size: [0.2, 0.1, 0.1], make(g, c, s) {
+      part(g, B(0.4, 0.06, 0.18), 0, 0.03, 0, c || 0xe6be52, s(1));
+    } },
+    phone: { size: [0.18, 0.35, 0.05], make(g, c, s) {
+      part(g, B(0.35, 0.05, 0.7), 0, 0.03, 0, c || DARK, s(1));
+    } },
+    letter: { size: [0.45, 0.3, 0.03], make(g, c, s) {
+      part(g, B(0.9, 0.02, 0.6), 0, 0.01, 0, c || WHITE, s(1));
+    } },
+    clipboard: { size: [0.4, 0.55, 0.08], make(g, c, s) {
+      part(g, B(0.8, 0.06, 1.1), 0, 0.03, 0, c || WOOD, s(1));
+      part(g, B(0.7, 0.02, 0.9), 0, 0.07, 0.05, WHITE, s(2));
+    } },
+    box: { size: [0.5, 0.5, 1.0], make(g, c, s) {
+      part(g, B(1.0, 1.0, 1.0), 0, 0.5, 0, c || 0xd4b68c, s(1));
+    } },
+    camera: { size: [0.4, 0.35, 0.5], make(g, c, s) {
+      part(g, B(0.8, 0.5, 0.4), 0, 0.25, 0, c || DARK, s(1));
+      const lens = part(g, C(0.18, 0.18, 0.3, 10), 0, 0.25, 0.3, METAL, s(2)); lens.rotation.x = Math.PI / 2;
+    } },
+    globe: { size: [0.5, 0.5, 1.5], make(g, c, s) {
+      part(g, C(0.3, 0.35, 0.1, 10), 0, 0.05, 0, WOOD_D, s(1));
+      part(g, C(0.04, 0.04, 0.5, 6), 0, 0.35, 0, WOOD_D, s(2));
+      part(g, SPH(0.55), 0, 1.0, 0, c || 0x7db3cf, s(3));
+    } },
+    telescope: { size: [0.7, 0.7, 4.4], make(g, c, s) {
+      [[-0.5, -0.4], [0.5, -0.4], [0, 0.6]].forEach((p, i) => {
+        const leg = part(g, C(0.05, 0.05, 3.4, 6), p[0] * 0.6, 1.7, p[1] * 0.6, WOOD_D, s(1 + i)); leg.rotation.z = p[0] * 0.3; leg.rotation.x = -p[1] * 0.3;
+      });
+      const tube = part(g, C(0.28, 0.2, 2.6, 10), 0, 3.7, 0.2, c || 0xe6be52, s(4)); tube.rotation.x = 1.1;
+    } },
+    microscope: { size: [0.3, 0.3, 1.1], make(g, c, s) {
+      part(g, B(0.6, 0.1, 0.6), 0, 0.05, 0, DARK, s(1));
+      part(g, B(0.12, 0.8, 0.12), 0, 0.5, -0.2, METAL, s(2));
+      const tube = part(g, C(0.08, 0.08, 0.6, 8), 0, 0.8, 0.05, c || METAL, s(3)); tube.rotation.x = 0.5;
+    } },
+    weights: { size: [1.4, 0.5, 2.6], make(g, c, s) {
+      part(g, B(2.8, 0.12, 0.9), 0, 1.2, 0, DARK, s(1));
+      part(g, B(0.12, 1.2, 0.12), -1.3, 0.6, 0, DARK, s(2));
+      part(g, B(0.12, 1.2, 0.12), 1.3, 0.6, 0, DARK, s(3));
+      [[-0.8, 1.6], [0, 1.6], [0.8, 1.6], [-0.8, 2.1], [0, 2.1], [0.8, 2.1]].forEach((p, i) => part(g, B(0.5, 0.36, 0.36), p[0], p[1], 0, c || 0x4a4f5a, s(4 + i)));
+    } },
+    hoop: { size: [0.6, 0.6, 8.5], make(g, c, s) {
+      part(g, C(0.1, 0.12, 7.6, 8), 0, 3.8, 0, DARK, s(1));
+      part(g, B(2.4, 1.6, 0.1), 0, 7.7, -0.3, WHITE, s(2));
+      const ring = part(g, C(0.5, 0.5, 0.08, 12), 0, 7.1, 0.25, c || 0xe07a42, s(3));
+    } },
+    drum: { size: [0.8, 0.8, 0.9], make(g, c, s) {
+      part(g, C(0.8, 0.8, 0.9, 14), 0, 0.45, 0, c || 0xd65a5a, s(1));
+      part(g, C(0.82, 0.82, 0.06, 14), 0, 0.9, 0, WHITE, s(2));
+    } },
+    guitar: { size: [0.5, 0.2, 3.0], make(g, c, s) {
+      part(g, B(0.9, 1.1, 0.25), 0, 0.55, 0, c || 0xc98a4b, s(1));
+      part(g, B(0.14, 1.9, 0.1), 0, 2.0, 0, WOOD_D, s(2));
+    } }
+  };
+
+  function buildProp(type, opts = {}) {
+    const def = PROPS[type];
+    if (!def) return null;
+    const g = new THREE.Group();
+    g.userData.propType = type;
+    const color = hexToInt(opts.color, undefined);
+    let base = 4000;
+    for (let i = 0; i < type.length; i++) base += type.charCodeAt(i) * (i + 3);
+    base = (base + Math.round((opts.seedOffset || 0) * 31)) % 90000;
+    def.make(g, color, (i) => kitSeed(base, i));
+    const sc = opts.scale || 1;
+    if (sc !== 1) g.scale.setScalar(sc);
+    return { root: g, type, hx: def.size[0] * sc, hz: def.size[1] * sc, h: def.size[2] * sc, solid: def.solid !== false };
+  }
+
+  // A wall with a doorway and a hinged leaf. Local frame: wall spans X, the
+  // doorway is centred on the origin, +rotation.y swings the leaf toward -Z.
+  function buildDoorWall(opts = {}) {
+    const width = opts.width || 12;
+    const height = opts.height || 9.5;
+    const doorW = opts.doorW || 3.4;
+    const doorH = Math.min(opts.doorH || 7.4, height - 0.4);
+    const wallColor = hexToInt(opts.color, 0xcfd8e2);
+    const leafColor = hexToInt(opts.leafColor, 0x8a6f5a);
+    const seed = opts.seed || 7001;
+    const root = new THREE.Group();
+    const sideW = Math.max(0.2, (width - doorW) / 2);
+    const wallOpts = { passes: 2, opacity: 0.36, paperFill: 0xeeede6, colorFill: wallColor };
+    part(root, B(sideW, height, 0.3), -(doorW / 2 + sideW / 2), height / 2, 0, wallColor, seed + 1, wallOpts);
+    part(root, B(sideW, height, 0.3), (doorW / 2 + sideW / 2), height / 2, 0, wallColor, seed + 2, wallOpts);
+    const lintelH = Math.max(0.2, height - doorH);
+    part(root, B(doorW, lintelH, 0.3), 0, doorH + lintelH / 2, 0, wallColor, seed + 3, wallOpts);
+    part(root, B(0.3, doorH, 0.44), -(doorW / 2 + 0.02), doorH / 2, 0, 0x5c4a3e, seed + 4);
+    part(root, B(0.3, doorH, 0.44), (doorW / 2 + 0.02), doorH / 2, 0, 0x5c4a3e, seed + 5);
+    part(root, B(doorW + 0.7, 0.3, 0.44), 0, doorH + 0.15, 0, 0x5c4a3e, seed + 6);
+    const pivot = new THREE.Group();
+    pivot.position.set(-doorW / 2, 0, 0);
+    part(pivot, B(doorW - 0.12, doorH - 0.1, 0.16), doorW / 2, doorH / 2, 0, leafColor, seed + 7, { passes: 4, opacity: 0.68 });
+    part(pivot, new THREE.SphereGeometry(0.16, 8, 8), doorW - 0.55, doorH * 0.42, 0.2, 0xe6be67, seed + 8);
+    part(pivot, new THREE.SphereGeometry(0.16, 8, 8), doorW - 0.55, doorH * 0.42, -0.2, 0xe6be67, seed + 9);
+    root.add(pivot);
+    return { root, pivot, doorW, doorH, width, height };
+  }
+
+  // A parametric room (or open ground when `exterior`), so a short can have its
+  // own set instead of a preset. Local frame: entry at +Z, exit at -Z.
+  function buildRoomSet(def = {}) {
+    const root = new THREE.Group();
+    const size = def.size || [18, 9.5, 20];
+    const w = size[0], h = size[1], d = size[2];
+    const exterior = Boolean(def.exterior);
+    root.userData.sceneType = exterior ? 'EXTERIOR' : 'INTERIOR';
+    const floorCol = hexToInt(def.floor, exterior ? 0xd9d2c0 : 0xebeae4);
+    const wallCol = hexToInt(def.wall, 0xcfd8e2);
+    const ceilCol = hexToInt(def.ceiling, 0xf2f1eb);
+    const seed = def.seed || 8101;
+    const floor = createSketchProp(new THREE.PlaneGeometry(w, d, Math.max(2, Math.round(w / 3)), Math.max(2, Math.round(d / 3))), {
+      thresholdAngle: 1, passes: 1, opacity: 0.24, paperFill: 0xf2f1eb, colorFill: floorCol, doubleSide: true, seed
+    });
+    floor.rotation.x = -Math.PI / 2;
+    root.add(floor);
+    if (!exterior) {
+      if (def.ceiling !== false) {
+        const ceil = createSketchProp(new THREE.PlaneGeometry(w, d, Math.max(2, Math.round(w / 4)), Math.max(2, Math.round(d / 4))), {
+          thresholdAngle: 1, passes: 1, opacity: 0.22, colorFill: ceilCol, doubleSide: true, seed: seed + 1
+        });
+        ceil.rotation.x = Math.PI / 2;
+        ceil.position.set(0, h, 0);
+        root.add(ceil);
+      }
+      const walls = def.walls || ['back', 'left', 'right'];
+      walls.forEach((side, i) => {
+        const alongX = side === 'back' || side === 'front';
+        const wall = createSketchProp(alongX ? new THREE.BoxGeometry(w, h, 0.3) : new THREE.BoxGeometry(0.3, h, d), {
+          passes: 2, opacity: 0.36, paperFill: 0xeeede6, colorFill: wallCol, seed: seed + 10 + i
+        });
+        if (side === 'back') wall.position.set(0, h / 2, -d / 2);
+        else if (side === 'front') wall.position.set(0, h / 2, d / 2);
+        else if (side === 'left') wall.position.set(-w / 2, h / 2, 0);
+        else if (side === 'right') wall.position.set(w / 2, h / 2, 0);
+        else return;
+        root.add(wall);
+      });
+      if (def.sunbeam !== false) {
+        const beam = createVolumetricSunbeam(Math.min(6, w * 0.3), Math.min(13, h * 1.3));
+        beam.position.set(-w / 2 + 2.2, h * 0.55, -d * 0.1);
+        beam.rotation.set(-0.3, 0.15, -0.35);
+        root.add(beam);
+      }
+    }
+    return {
+      root,
+      type: root.userData.sceneType,
+      label: def.label || 'Custom Set',
+      anchors: { entry: [0, 0, d / 2], exit: [0, 0, -d / 2] },
+      bounds: { x: [-w / 2, w / 2], z: [-d / 2, d / 2], h },
+      footprints: []
+    };
+  }
+
+  // Entry/exit anchors, walkable bounds and furniture footprints for each preset.
+  const PRESET_INFO = {
+    hallway: {
+      entry: [0, 0, 14], exit: [0, 0, -34], bounds: { x: [-5.2, 5.2], z: [-34, 14], h: 9.5 },
+      footprints: [{ x: -4.45, z: -10, hx: 0.55, hz: 17.4, h: 5.4 }, { x: 4.45, z: -10, hx: 0.55, hz: 17.4, h: 5.4 }]
+    },
+    classroom: {
+      entry: [0, 0, 11], exit: [0, 0, -8.5], bounds: { x: [-12, 12], z: [-8.5, 11], h: 11 },
+      footprints: [[-4.2, -2.5], [0, -2.5], [4.2, -2.5], [-4.2, 2.2], [4.2, 2.2]].map(p => ({ x: p[0], z: p[1], hx: 1.2, hz: 0.75, h: 2.5 }))
+    },
+    beach: {
+      entry: [0, 0, 22], exit: [0, 0, -8], bounds: { x: [-30, 30], z: [-22, 22], h: 14 },
+      footprints: [[-10, 2.6, -14], [12, 3.2, -16], [18, 4.5, -20]].map(r => ({ x: r[0], z: r[2], hx: r[1] * 0.9, hz: r[1] * 0.9, h: r[1] * 1.5 }))
+    },
+    underwater: {
+      entry: [0, 0, 25], exit: [0, 0, -25], bounds: { x: [-25, 25], z: [-25, 25], h: 14 },
+      footprints: [[-7, 1.8, -6], [8, 2.2, -8], [0, 1.4, -10]].map(r => ({ x: r[0], z: r[2], hx: r[1] * 0.9, hz: r[1] * 0.9, h: r[1] * 1.5 }))
+    },
+    auditorium: {
+      entry: [0, 0, 12], exit: [0, 0, -7.5], bounds: { x: [-14, 14], z: [-7.5, 12], h: 12 },
+      footprints: [{ x: 0, z: -1.6, hx: 1.1, hz: 0.8, h: 3.6 }]
+    }
+  };
+
   global.SketchEnv = {
     createSketchProp,
     createSketchSegments,
     applyBoilingLine,
     applyMoodAndColor,
     createShaderSkybox,
+    createVolumetricSunbeam,
     buildSceneRegistry,
-    buildPresetSet
+    buildPresetSet,
+    hexToInt,
+    buildProp,
+    buildRoomSet,
+    buildDoorWall,
+    PROP_TYPES: Object.keys(PROPS),
+    PROP_INFO: Object.keys(PROPS).reduce((acc, k) => { acc[k] = { size: PROPS[k].size, solid: PROPS[k].solid !== false }; return acc; }, {}),
+    PRESET_INFO
   };
 })(window);

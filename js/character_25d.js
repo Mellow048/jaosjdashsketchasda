@@ -736,7 +736,14 @@
     if (w <= 0.001) return pA;
     if (w >= 0.999) return pB;
     const out = {};
-    for (const k in pA) out[k] = lerp(pA[k], pB[k], w);
+    for (const k in pA) {
+      const a = pA[k], b = pB[k];
+      // Joint angles are numbers and interpolate. Flags (gripMode) and names (handProp) are not:
+      // lerping them yields NaN / "magnifierNaN", so the hand prop would vanish for the whole
+      // blend and then pop in. They hand over at the midpoint instead.
+      if (k === 'gripMode' || typeof a !== 'number' || typeof b !== 'number') out[k] = w < 0.5 ? a : b;
+      else out[k] = lerp(a, b, w);
+    }
     return out;
   }
 
@@ -754,6 +761,8 @@
       this.prevAction = 'walk';
       this.blendWeight = 1.0;
       this.actionTime = 0;
+      this.prevActionTime = 0;
+      this.lastPose = null;
       this.colorProgress = 0;
       this.lastRenderedKey = '';
 
@@ -769,6 +778,7 @@
       const worldHeight = options.height || 5.85;
       const worldWidth = worldHeight * (this.canvasW / this.canvasH);
       this.worldHeight = worldHeight;
+      this.worldWidth = worldWidth;
 
       const geo = new THREE.PlaneGeometry(worldWidth, worldHeight);
       const mat = new THREE.MeshBasicMaterial({
@@ -1372,7 +1382,10 @@
       const fnA = HumanAnimations[this.prevAction] || HumanAnimations.idle;
       const fnB = HumanAnimations[this.action] || HumanAnimations.idle;
       const bp = this.beatProgress !== undefined ? this.beatProgress : 0.5;
-      const p = blendPoses(fnA(this.actionTime, facing, isFrontWalk, bp), fnB(this.actionTime, facing, isFrontWalk, bp), this.blendWeight);
+      // each side of a blend runs on its own clock: an idle pose keeps breathing while a walk
+      // cycle is driven by distance travelled (no foot sliding, no frozen mannequin)
+      const p = blendPoses(fnA(this.prevActionTime, facing, isFrontWalk, bp), fnB(this.actionTime, facing, isFrontWalk, bp), this.blendWeight);
+      this.lastPose = p;
 
       const shMidX = (p.shLX + p.shRX) * 0.5;
       const shMidY = (p.shLY + p.shRY) * 0.5;
@@ -1548,6 +1561,7 @@
       if (options.action) this.action = options.action;
       if (options.blendWeight !== undefined) this.blendWeight = options.blendWeight;
       if (options.time !== undefined) this.actionTime = options.time;
+      if (options.prevTime !== undefined) this.prevActionTime = options.prevTime;
       if (options.beatProgress !== undefined) this.beatProgress = options.beatProgress;
       this.coatWatch = Boolean(options.coatWatch);
       this.coatHole = Boolean(options.coatHole);
@@ -1564,8 +1578,24 @@
         this._renderArticulatedFrame(boilFrame);
         this.lastRenderedKey = renderKey;
       }
+      this.mesh.updateMatrixWorld(true);
 
       return this.getViewLabel();
+    }
+
+    /**
+     * World position of a hand in the last rendered pose — used to grip props in a real hand.
+     * `side` is 'L' (the prop hand) or 'R'. The result sits slightly in front of the billboard.
+     */
+    getHandWorld(side, target) {
+      const p = this.lastPose;
+      const out = target || new THREE.Vector3();
+      if (!p) return this.mesh.getWorldPosition(out);
+      const W = this.canvasW, H = this.canvasH;
+      const px = side === 'R' ? p.haRX : p.haLX, py = side === 'R' ? p.haRY : p.haLY;
+      const mirrored = (this.activeView === 'front-left' || this.activeView === 'back-left');
+      out.set(((mirrored ? W - px : px) / W - 0.5) * this.worldWidth, (0.5 - py / H) * this.worldHeight, 0.12);
+      return this.mesh.localToWorld(out);
     }
   }
 

@@ -1,0 +1,670 @@
+{
+  "version": 2,
+  "title": "The Door at the End of the Hall",
+  "fps": 24,
+  "duration": 17,
+  "aspect": "9:16",
+  "idea": {
+    "premise": "A principal walks the hallway toward the last door; behind it a shooter is aiming at a hostage.",
+    "world": "School hallway into a locked classroom",
+    "signature": "the door that opens onto the shooter"
+  },
+  "sets": {
+    "hall": {
+      "label": "Hallway",
+      "room": {
+        "size": [
+          13,
+          9.5,
+          34
+        ],
+        "wall": "#3e628c",
+        "floor": "#3b4d63",
+        "ceiling": "#2c3c52"
+      },
+      "extraActions": [
+        "inspect_magnifier",
+        "point_desk",
+        "trade_coins"
+      ],
+      "extras": [
+        {
+          "archetype": "student_boy",
+          "x": 3.9,
+          "z": 10.5,
+          "mode": "patrol",
+          "expr": "happy"
+        },
+        {
+          "archetype": "student_girl",
+          "x": -3.8,
+          "z": 6.0,
+          "action": "inspect_magnifier",
+          "expr": "happy"
+        },
+        {
+          "archetype": "student_boy",
+          "x": 4.3,
+          "z": 5.0,
+          "mode": "patrol",
+          "expr": "happy"
+        }
+      ],
+      "props": [
+        {
+          "type": "locker",
+          "at": [
+            -5.85,
+            0,
+            -14
+          ]
+        },
+        {
+          "type": "locker",
+          "at": [
+            -5.85,
+            0,
+            -11.1
+          ]
+        },
+        {
+          "type": "locker",
+          "at": [
+            -5.85,
+            0,
+            -8.2
+          ]
+        },
+        {
+          "type": "locker",
+          "at": [
+            -5.85,
+            0,
+            -5.3
+          ]
+        },
+        {
+          "type": "locker",
+          "at": [
+            -5.85,
+            0,
+            -2.4
+          ]
+        },
+        {
+          "type": "locker",
+          "at": [
+            -5.85,
+            0,
+            0.5
+          ]
+        },
+        {
+          "type": "locker",
+          "at": [
+            -5.85,
+            0,
+            3.4
+          ]
+        },
+        {
+          "type": "locker",
+          "at": [
+            -5.85,
+            0,
+            6.3
+          ]
+        },
+        {
+          "type": "locker",
+          "at": [
+            -5.85,
+            0,
+            9.2
+          ]
+        },
+        {
+          "type": "locker",
+          "at": [
+            -5.85,
+            0,
+            12.1
+          ]
+        },
+        {
+          "type": "locker",
+          "at": [
+            5.85,
+            0,
+            -14
+          ],
+          "color": "#8a3b3b"
+        },
+        {
+          "type": "locker",
+          "at": [
+            5.85,
+            0,
+            -11.1
+          ],
+          "color": "#8a3b3b"
+        },
+        {
+          "type": "locker",
+          "at": [
+            5.85,
+            0,
+            -8.2
+          ],
+          "color": "#8a3b3b"
+        },
+        {
+          "type": "locker",
+          "at": [
+            5.85,
+            0,
+            -5.3
+          ],
+          "color": "#8a3b3b"
+        },
+        {
+          "type": "locker",
+          "at": [
+            5.85,
+            0,
+            -2.4
+          ],
+          "color": "#8a3b3b"
+        },
+        {
+          "type": "locker",
+          "at": [
+            5.85,
+            0,
+            0.5
+          ],
+          "color": "#8a3b3b"
+        },
+        {
+          "type": "locker",
+          "at": [
+            5.85,
+            0,
+            3.4
+          ],
+          "color": "#8a3b3b"
+        },
+        {
+          "type": "locker",
+          "at": [
+            5.85,
+            0,
+            6.3
+          ],
+          "color": "#8a3b3b"
+        },
+        {
+          "type": "locker",
+          "at": [
+            5.85,
+            0,
+            9.2
+          ],
+          "color": "#8a3b3b"
+        },
+        {
+          "type": "locker",
+          "at": [
+            5.85,
+            0,
+            12.1
+          ],
+          "color": "#8a3b3b"
+        },
+        {
+          "type": "clock",
+          "at": [
+            0,
+            0,
+            16.7
+          ],
+          "rot": 180
+        },
+        {
+          "type": "picture",
+          "at": [
+            -3.6,
+            0,
+            16.7
+          ],
+          "rot": 180
+        },
+        {
+          "type": "picture",
+          "at": [
+            3.6,
+            0,
+            16.7
+          ],
+          "rot": 180,
+          "color": "#7db3cf"
+        },
+        {
+          "type": "plant",
+          "at": [
+            -5.0,
+            0,
+            15.4
+          ]
+        },
+        {
+          "type": "bench",
+          "at": [
+            4.3,
+            0,
+            15.9
+          ],
+          "rot": 180
+        }
+      ]
+    },
+    "room": {
+      "label": "Locked Classroom",
+      "room": {
+        "size": [
+          24,
+          9.5,
+          22
+        ],
+        "wall": "#cfd8e2",
+        "floor": "#c2b8a8",
+        "ceiling": "#f2f1eb"
+      },
+      "extras": [
+        {
+          "archetype": "student_girl",
+          "x": -7.0,
+          "z": -9.0,
+          "action": "crouch_reach",
+          "expr": "sad"
+        },
+        {
+          "archetype": "student_boy",
+          "x": 8.8,
+          "z": -8.4,
+          "action": "hands_up",
+          "expr": "shock"
+        }
+      ],
+      "props": [
+        {
+          "type": "board",
+          "at": [
+            -4.0,
+            0,
+            -10.4
+          ]
+        },
+        {
+          "type": "clock",
+          "at": [
+            6.4,
+            0,
+            -10.75
+          ]
+        },
+        {
+          "type": "desk",
+          "id": "desk1",
+          "at": [
+            -6.2,
+            0,
+            -5.2
+          ]
+        },
+        {
+          "type": "chair",
+          "at": [
+            -6.2,
+            0,
+            -6.8
+          ]
+        },
+        {
+          "type": "globe",
+          "on": "desk1",
+          "offset": [
+            -1.0,
+            0
+          ]
+        },
+        {
+          "type": "books",
+          "on": "desk1",
+          "offset": [
+            0.9,
+            0.1
+          ]
+        },
+        {
+          "type": "screen",
+          "at": [
+            7.6,
+            0,
+            -6.4
+          ],
+          "rot": -30
+        },
+        {
+          "type": "shelf",
+          "at": [
+            11.2,
+            0,
+            2
+          ],
+          "rot": -90
+        },
+        {
+          "type": "plant",
+          "at": [
+            -10.8,
+            0,
+            9.4
+          ]
+        },
+        {
+          "type": "round_table",
+          "at": [
+            9.4,
+            0,
+            7.6
+          ]
+        }
+      ]
+    }
+  },
+  "cast": {
+    "principal": {
+      "archetype": "principal",
+      "start": {
+        "set": "hall",
+        "x": 0,
+        "z": 12
+      },
+      "forward": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "shooter": {
+      "archetype": "shooter",
+      "start": {
+        "set": "room",
+        "x": -0.6,
+        "z": -6.0
+      },
+      "forward": [
+        0.258,
+        0,
+        0.966
+      ]
+    },
+    "hostage": {
+      "archetype": "student_girl",
+      "start": {
+        "set": "room",
+        "x": 0.6,
+        "z": -1.5
+      },
+      "forward": [
+        0,
+        0,
+        1
+      ]
+    }
+  },
+  "beats": [
+    {
+      "start": 0,
+      "end": 2,
+      "label": "Hallway Walk",
+      "set": "hall",
+      "mood": "neutral",
+      "words": [
+        "THE",
+        "PRINCIPAL",
+        "WALKS"
+      ],
+      "actors": [
+        {
+          "id": "principal",
+          "action": "walk",
+          "to": {
+            "set": "hall",
+            "x": 0,
+            "z": 6.3
+          }
+        }
+      ]
+    },
+    {
+      "start": 2,
+      "end": 4,
+      "label": "Low Hero",
+      "set": "hall",
+      "mood": "neutral",
+      "words": [
+        "DOWN",
+        "THE",
+        "HALLWAY"
+      ],
+      "camera": {
+        "move": "low_hero",
+        "subject": "principal"
+      },
+      "actors": [
+        {
+          "id": "principal",
+          "action": "walk",
+          "to": {
+            "set": "hall",
+            "x": 0,
+            "z": 0.6
+          },
+          "expr": "sad"
+        }
+      ]
+    },
+    {
+      "start": 4,
+      "end": 6,
+      "label": "Hallway Orbit",
+      "set": "hall",
+      "mood": "sadness",
+      "words": [
+        "TO",
+        "THE"
+      ],
+      "camera": {
+        "move": "orbit",
+        "subject": "principal",
+        "azimuth": -30,
+        "azimuthTo": 30
+      },
+      "actors": [
+        {
+          "id": "principal",
+          "action": "walk",
+          "to": {
+            "set": "hall",
+            "x": 0,
+            "z": -5.1
+          },
+          "expr": "sad"
+        }
+      ]
+    },
+    {
+      "start": 6,
+      "end": 10,
+      "label": "Through the Door",
+      "set": "room",
+      "mood": "fear",
+      "words": [
+        "LAST",
+        "DOOR"
+      ],
+      "highlight": "DOOR",
+      "camera": {
+        "move": "through_door",
+        "subject": "principal",
+        "size": "full",
+        "sizeTo": "medium"
+      },
+      "actors": [
+        {
+          "id": "principal",
+          "action": "walk",
+          "to": {
+            "set": "hall",
+            "x": 0,
+            "z": -15.5
+          },
+          "expr": "shock"
+        }
+      ]
+    },
+    {
+      "start": 10,
+      "end": 14,
+      "label": "The Shooter",
+      "set": "room",
+      "mood": "fear",
+      "words": [
+        "AND",
+        "THEN",
+        "HE",
+        "FINDS",
+        "A",
+        "SHOOTER"
+      ],
+      "highlight": "SHOOTER",
+      "camera": [
+        {
+          "move": "track",
+          "subject": "principal",
+          "azimuth": 0,
+          "azimuthTo": 0,
+          "size": "medium",
+          "dur": 1.7
+        },
+        {
+          "move": "whip",
+          "subject": "shooter",
+          "size": "full"
+        }
+      ],
+      "reveal": {
+        "word": "SHOOTER",
+        "lead": 0.45,
+        "camera": {
+          "size": "full",
+          "sizeTo": "medium",
+          "azimuth": 30,
+          "azimuthTo": 26,
+          "fov": 44,
+          "fovTo": 34
+        }
+      },
+      "actors": [
+        {
+          "id": "principal",
+          "action": "walk",
+          "to": {
+            "set": "room",
+            "x": 0.9,
+            "z": 8.6
+          },
+          "arriveAt": 11.5,
+          "actionAfter": "hands_up",
+          "exprAfter": "shock",
+          "exprAt": 11.2
+        },
+        {
+          "id": "shooter",
+          "action": "aim_pistol",
+          "expr": "angry_vein"
+        },
+        {
+          "id": "hostage",
+          "action": "kneel_hostage",
+          "expr": "neutral"
+        }
+      ]
+    },
+    {
+      "start": 14,
+      "end": 17,
+      "label": "The Hostage",
+      "set": "room",
+      "mood": "fear",
+      "words": [
+        "AIMING",
+        "AT",
+        "A",
+        "HOSTAGE"
+      ],
+      "highlight": "HOSTAGE",
+      "camera": {
+        "move": "orbit",
+        "subject": {
+          "set": "room",
+          "x": 0,
+          "z": -3.75,
+          "h": 6.3
+        },
+        "size": "medium",
+        "azimuth": 20,
+        "azimuthTo": 38,
+        "elevation": 4,
+        "elevationTo": 4,
+        "fov": 54
+      },
+      "reveal": {
+        "word": "HOSTAGE",
+        "lead": 0.45,
+        "subject": "hostage",
+        "camera": {
+          "size": "full",
+          "sizeTo": "close",
+          "fov": 54,
+          "fovTo": 40,
+          "azimuth": 30,
+          "azimuthTo": 30,
+          "elevation": 4,
+          "elevationTo": 4
+        }
+      },
+      "actors": [
+        {
+          "id": "shooter",
+          "action": "aim_pistol",
+          "expr": "angry_vein"
+        },
+        {
+          "id": "hostage",
+          "action": "kneel_hostage",
+          "expr": "neutral",
+          "exprAfter": "shock",
+          "exprAt": 15.5
+        },
+        {
+          "id": "principal",
+          "action": "hands_up",
+          "expr": "shock"
+        }
+      ]
+    }
+  ]
+}

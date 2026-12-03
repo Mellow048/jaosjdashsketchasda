@@ -3,6 +3,7 @@ name: Render Short (Chunked Matrix + Edge TTS)
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
     inputs:
       storyboard:
@@ -15,6 +16,24 @@ on:
         default: "9:16"
 
 jobs:
+  audit:
+    name: Audit Storyboards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Syntax check every module
+        run: npm run check
+
+      # Measured, frame-by-frame audit. v2 storyboards are gated (a banned violation or a
+      # storyboard that does not compile fails the job); legacy v1 specs are advisory only.
+      - name: Measured storyboard audit
+        run: npm run audit
+
   prepare:
     name: Generate Edge TTS & Storyboard
     runs-on: ubuntu-latest
@@ -43,7 +62,7 @@ jobs:
 
   render-chunk:
     name: Render Chunk ${{ matrix.chunk }}/6
-    needs: prepare
+    needs: [prepare, audit]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
