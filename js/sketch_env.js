@@ -1906,12 +1906,21 @@
     const pivot = new THREE.Group();
     pivot.position.set(-doorW / 2, 0, 0);
     part(pivot, B(doorW - 0.12, doorH - 0.1, 0.16), doorW / 2, doorH / 2, 0, leafColor, seed + 7, { passes: 4, opacity: 0.68, paperFill: 0xa9a5ad });
-    // Set the handle at an actionable human reach height, not near the middle of the door.
+    // Set the handle at an actionable human reach height and give it a visible lever that can turn.
     const handleY = Math.min(2.1, doorH * 0.29);
-    part(pivot, new THREE.SphereGeometry(0.16, 8, 8), doorW - 0.55, handleY, 0.2, 0xe6be67, seed + 8);
-    part(pivot, new THREE.SphereGeometry(0.16, 8, 8), doorW - 0.55, handleY, -0.2, 0xe6be67, seed + 9);
+    const handles = [];
+    [0.2, -0.2].forEach((side, i) => {
+      const handle = new THREE.Group();
+      handle.position.set(doorW - 0.55, handleY, side);
+      const rosette = part(handle, new THREE.CylinderGeometry(0.17, 0.17, 0.07, 10), 0, 0, 0, 0x8b7353, seed + 8 + i * 3);
+      rosette.rotation.x = Math.PI / 2;
+      part(handle, new THREE.SphereGeometry(0.13, 8, 8), 0, 0, side > 0 ? 0.06 : -0.06, 0xe6be67, seed + 9 + i * 3);
+      part(handle, B(0.46, 0.10, 0.09), -0.22, 0, side > 0 ? 0.08 : -0.08, 0xe6be67, seed + 10 + i * 3, { paperFill: 0xc9b78e });
+      pivot.add(handle);
+      handles.push(handle);
+    });
     root.add(pivot);
-    return { root, pivot, doorW, doorH, width, height };
+    return { root, pivot, handles, doorW, doorH, width, height };
   }
 
   // A parametric room (or open ground when `exterior`), so a short can have its

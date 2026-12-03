@@ -115,7 +115,7 @@
         wall.root.position.set(p.x, 0, p.z);
         if (!p.leaf) wall.pivot.visible = false;
         world.add(wall.root);
-        this.doors[p.id] = { pivot: wall.pivot, leaf: p.leaf, portal: p, root: wall.root };
+        this.doors[p.id] = { pivot: wall.pivot, handles: wall.handles || [], leaf: p.leaf, portal: p, root: wall.root };
       });
 
       Object.keys(M.dynProps).forEach((id, i) => {
@@ -209,7 +209,12 @@
         const d = this.doors[pid];
         const on = visible[d.portal.from] || visible[d.portal.to];
         d.root.visible = on;
-        d.pivot.rotation.y = M.doorOpen(pid, t) * 1.75;
+        const open = M.doorOpen(pid, t);
+        // Turn the handle first, pause at the latch, then swing the leaf for legible contact choreography.
+        const press = open > 0 && open < 0.22 ? Math.sin(Math.PI * open / 0.22) : 0;
+        const leafOpen = Math.max(0, Math.min(1, (open - 0.22) / 0.78));
+        d.handles.forEach(handle => { handle.rotation.z = -0.42 * press; });
+        d.pivot.rotation.y = leafOpen * 1.75;
         if (on) { SE.applyMoodAndColor(d.root, colorProgress, mood); if (boil) SE.applyBoilingLine(d.root, boilFrame, jitter); }
       });
       this.lastBoil = boilFrame;

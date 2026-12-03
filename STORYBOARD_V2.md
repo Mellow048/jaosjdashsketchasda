@@ -228,7 +228,8 @@ information only. A storyboard that throws is always a failure — never a silen
 `IDLE_ON_SCREEN`. They are the last line of defence — the audit works on the plan, the review on
 the pixels. In the plan audit, a named `actor`/`face` shot checks headroom for its focus actor;
 point/group shots still check every visible cast member. A `reach_door` action is intentional
-hand-to-handle contact (not a body collision), and fade transitions ignore transient occlusion.
+hand-to-handle contact (not a body collision), and fade transitions ignore transient occlusion. Animated doors
+turn a visible lever before the leaf swings, so a `reach_door` beat reads as handle contact.
 
 ---
 
