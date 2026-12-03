@@ -38,6 +38,9 @@ jobs:
       - name: Measured storyboard audit
         run: npm run audit
 
+      - name: Camera coverage regression test
+        run: npm run test:coverage
+
   v2-smoke:
     name: V2 Runtime Smoke (Fade & Expressions)
     needs: [audit]

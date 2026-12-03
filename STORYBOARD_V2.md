@@ -203,7 +203,7 @@ subject, projected head position, view angle of every framed actor, door state a
 
 **Warnings**: `HOOK_TOO_FAST` (hook changes faster than every 1.3 s), `REVEAL_EARLY`, `OVERSPEED`,
 `OUT_OF_BOUNDS` (built-in sets only), `WORD_TOO_FAST`, `THIN_WORLD` (fewer than 3 prop types),
-`HIGHLIGHT_NOT_FOUND`, `REPEAT_WORD`, `NO_EXIT` (a preset with no door: the next set change is a
+`HIGHLIGHT_NOT_FOUND`, `REPEAT_WORD`, `SUBJECT_MONOTONY` (one actor is the camera subject for at least 62% of a multi-beat/multi-set storyboard; different moves on the same target are not automatically new visual coverage), `WORD_TIMING_ESTIMATED` (one or more captioned beats lack exact `wordTimings` and use estimated spacing), `NO_EXIT` (a preset with no door: the next set change is a
 cut), `WHIP_WIDE` (a whip wider than 135°), plus `[FIXED]` notes for things the compiler repaired
 (e.g. it set a reaction face).
 

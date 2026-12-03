@@ -93,6 +93,7 @@
     UNKNOWN_SET: 'ban', UNKNOWN_ACTOR: 'ban', UNKNOWN_PROP: 'ban', OCCLUDED: 'ban', DOOR_BLOCKS_VIEW: 'ban',
     HOOK_TOO_FAST: 'warn', REVEAL_EARLY: 'warn', OVERSPEED: 'warn', OUT_OF_BOUNDS: 'warn',
     WORD_TOO_FAST: 'warn', THIN_WORLD: 'warn', HIGHLIGHT_NOT_FOUND: 'warn', REPEAT_WORD: 'warn',
+    SUBJECT_MONOTONY: 'warn', WORD_TIMING_ESTIMATED: 'warn',
     PROP_REACH: 'warn', NO_EXIT: 'warn', DOOR_MANUAL: 'warn', WHIP_WIDE: 'warn'
   };
 
@@ -1415,6 +1416,43 @@
     M.staticProps.forEach(p => { kitTypes[p.type] = 1; });
     if (Object.keys(kitTypes).length < RULES.minKitProps) viol('THIN_WORLD', { message: `Only ${Object.keys(kitTypes).length} distinct prop types in the world (want ${RULES.minKitProps}+).` });
     M.warnings.forEach(w => viol(w.code, { beat: w.beat, message: w.message }));
+
+    // ---- semantic camera coverage: movement around the same actor is not automatically a new story image
+    const actorFocus = new Map();
+    let totalShotTime = 0;
+    M.shots.forEach(shot => {
+      const dur = Math.max(0, shot.t1 - shot.t0);
+      totalShotTime += dur;
+      if (!shot.subject || (shot.subject.kind !== 'actor' && shot.subject.kind !== 'face')) return;
+      const id = shot.subject.id;
+      const row = actorFocus.get(id) || { duration: 0, shots: 0 };
+      row.duration += dur;
+      row.shots++;
+      actorFocus.set(id, row);
+    });
+    const dominantFocus = Array.from(actorFocus.entries()).sort((a, b) => b[1].duration - a[1].duration)[0];
+    if (dominantFocus && M.beats.length >= 4 && M.sets.length >= 2 && M.shots.length >= 8 && totalShotTime > 0) {
+      const [id, row] = dominantFocus;
+      const share = row.duration / totalShotTime;
+      if (share >= 0.62) {
+        viol('SUBJECT_MONOTONY', {
+          message: `Camera focus stays on actor "${id}" for ${(share * 100).toFixed(0)}% of the runtime (${row.shots}/${M.shots.length} shots). Orbits, pushes, and angle changes around the same person are not new story coverage; when the narration names other events, objects, places, or people, plan visible evidence for those too.`,
+          measured: { id, seconds: row.duration, share, shots: row.shots, totalShots: M.shots.length }
+        });
+      }
+    }
+
+    const estimatedTimingBeats = M.beats.filter(beat =>
+      (Array.isArray(beat.words) && beat.words.length > 0 || beat.narration || beat.text) &&
+      !(Array.isArray(beat.wordTimings) && beat.wordTimings.length > 0)
+    );
+    if (estimatedTimingBeats.length) {
+      const labels = estimatedTimingBeats.map(beat => beat.index).join(', ');
+      viol('WORD_TIMING_ESTIMATED', {
+        message: `Beat(s) ${labels} lack exact wordTimings; captions are distributed from beat duration and cannot be called audio-synchronized.`,
+        measured: { beats: estimatedTimingBeats.map(beat => beat.index) }
+      });
+    }
 
     // ---- captions
     const seenWord = {};
