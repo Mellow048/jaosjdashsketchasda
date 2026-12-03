@@ -1,16 +1,20 @@
-# Storyboard v2 — one continuous take, audited before it renders
+# Storyboard v2 — one declarative spec, audited before it renders
 
 `"version": 2` storyboards are compiled by `js/story_compiler.js` into continuous tracks
-(camera, actors, doors, props, captions) and rendered by `js/story_director.js` as **one take**:
-the camera never cuts unless you ask for a cut, actors keep walking between beats, doors swing
-on real crossing times. Before anything renders, the compiled model is **measured frame by
-frame** and refused when it breaks a continuity rule.
+(camera, actors, doors, props, captions) and rendered by `js/story_director.js` from **one spec**.
+Actor motion and camera handoffs remain continuous by default; an authored `fade` or motivated
+`cut` is allowed when the story needs it (the current audit permits at most one cut). Before anything renders, the compiled model is measured
+frame by frame and refused when it breaks a continuity rule. “One-shot” means one complete JSON
+spec/load, not one unbroken camera take. For the agent's prompt-to-storyboard planning method, see
+`AGENT_STORYTELLING_PLAYBOOK.md`.
 
 Legacy storyboards (no `version`) still use the v1 per-beat renderer — see `ONE_SHOT_SCHEMA.md`.
 
 ---
 
 ## 1. The loop an agent must follow
+
+Use `AGENT_STORYTELLING_PLAYBOOK.md` to plan the story contract, geography, beat intent, and camera jobs before encoding the spec.
 
 ```bash
 # 1. write storyboards/<name>.json  (start from storyboards/hallway_door.json)
