@@ -195,6 +195,7 @@ subject, projected head position, view angle of every framed actor, door state a
 | `CAMERA_CLIP` / `CAMERA_THROUGH_DOOR` | the lens passes through a prop, or through a door that is not open | move the prop, change the azimuth |
 | `CLIP` | an actor's path crosses furniture or a wall | move the prop or the path |
 | `DOOR_LATE` / `DOOR_CLIP` | a door is not open in time, or swings into an actor | `door.openAt` earlier |
+| `DOOR_CLOSE_LATE` | a manually scheduled door starts closing more than 1.25 s after the last cast/camera crossing, making the distant leaf swing read as unrelated | time `door.closeAt` shortly after the last crossing; include the camera crossing, not only the actors |
 | `GHOST_PROP` / `FLOATING_PROP` / `LOOSE_GRIP` / `PROP_UNATTENDED` | a prop fades, floats, is held by an open hand, or is left in mid-air | grip it, rest it, or drop it |
 | `FACE_FLAT` | the framed face does not react to the reveal | `expr` / `exprAfter` on the reveal |
 | `DUPLICATE_WORD` | the same caption word twice in a row | fix the narration |
