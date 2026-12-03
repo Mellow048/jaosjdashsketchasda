@@ -1824,6 +1824,47 @@
     guitar: { size: [0.5, 0.2, 3.0], make(g, c, s) {
       part(g, B(0.9, 1.1, 0.25), 0, 0.55, 0, c || 0xc98a4b, s(1));
       part(g, B(0.14, 1.9, 0.1), 0, 2.0, 0, WOOD_D, s(2));
+    } },
+    house_front: { size: [14, 0.5, 9.5], solid: false, make(g, c, s) {
+      const wall = c || 0xd9c7ad;
+      // Two facade wings leave the portal's real, animated door leaf unobstructed.
+      part(g, B(5.35, 9.0, 0.28), -4.275, 4.5, 0, wall, s(1));
+      part(g, B(5.35, 9.0, 0.28), 4.275, 4.5, 0, wall, s(2));
+      part(g, B(3.5, 1.75, 0.28), 0, 8.125, 0, wall, s(3));
+      // Warm trim, two picture windows, and a modest porch canopy make the approach read as home.
+      [-1.72, 1.72].forEach((x, i) => part(g, B(0.12, 7.25, 0.18), x, 3.62, 0.19, 0x765f51, s(4 + i)));
+      part(g, B(3.55, 0.13, 0.18), 0, 7.43, 0.19, 0x765f51, s(6));
+      [-4.15, 4.15].forEach((x, i) => {
+        part(g, B(1.85, 2.05, 0.10), x, 4.65, 0.19, 0x91b8c8, s(7 + i));
+        part(g, B(2.02, 0.12, 0.16), x, 4.65, 0.28, 0xf3e7d5, s(9 + i));
+        part(g, B(0.12, 2.16, 0.16), x, 4.65, 0.28, 0xf3e7d5, s(11 + i));
+      });
+      part(g, B(4.6, 0.22, 1.45), 0, 7.68, 0.72, 0x8b6d5a, s(13));
+      part(g, B(14.4, 0.28, 1.6), 0, 9.12, -0.34, 0x8d6470, s(14));
+    } },
+    neighbor_house: { size: [3.3, 0.65, 8.2], solid: false, make(g, c, s) {
+      const wall = c || 0xe7d5be;
+      part(g, B(6.2, 5.8, 1.1), 0, 3.0, 0, wall, s(1));
+      part(g, B(1.25, 2.8, 0.12), 0, 1.45, 0.61, 0x7d6554, s(2));
+      part(g, B(0.12, 0.12, 0.18), 0.42, 1.5, 0.72, 0xe6be67, s(3));
+      [-1.9, 1.9].forEach((x, i) => {
+        part(g, B(1.0, 1.2, 0.12), x, 3.6, 0.61, i ? 0xa8c9d9 : 0xb4c9df, s(4 + i));
+        part(g, B(1.1, 0.1, 0.2), x, 3.6, 0.72, 0xf2eee5, s(6 + i));
+        part(g, B(0.1, 1.25, 0.2), x, 3.6, 0.72, 0xf2eee5, s(8 + i));
+      });
+      const left = part(g, B(4.0, 0.18, 2.2), -1.35, 6.55, 0, c || 0x8d6470, s(10)); left.rotation.z = 0.48;
+      const right = part(g, B(4.0, 0.18, 2.2), 1.35, 6.55, 0, c || 0x8d6470, s(11)); right.rotation.z = -0.48;
+      part(g, B(0.28, 1.6, 2.1), 0, 7.3, -0.2, 0xb97963, s(12));
+    } },
+    flower_bed: { size: [1.45, 0.62, 1.25], make(g, c, s) {
+      part(g, B(2.8, 0.34, 1.2), 0, 0.18, 0, c || 0x9a7558, s(1));
+      const colors = [0xe66e83, 0xf1c75b, 0xb87fcb, 0xf18b55, 0xe9d9e7, 0xd95d71];
+      for (let i = 0; i < 6; i++) {
+        const x = -1.08 + (i % 3) * 0.88, z = i < 3 ? -0.32 : 0.32, h = 0.62 + (i % 2) * 0.16;
+        part(g, C(0.035, 0.035, h, 5), x, 0.34 + h * 0.5, z, 0x628b50, s(2 + i));
+        part(g, SPH(0.22), x, 0.34 + h, z, colors[i], s(9 + i));
+        part(g, SPH(0.075), x, 0.34 + h, z, 0xf7e7a1, s(15 + i));
+      }
     } }
   };
 
@@ -1850,7 +1891,7 @@
     const doorW = opts.doorW || 3.4;
     const doorH = Math.min(opts.doorH || 7.4, height - 0.4);
     const wallColor = hexToInt(opts.color, 0xcfd8e2);
-    const leafColor = hexToInt(opts.leafColor, 0x8a6f5a);
+    const leafColor = hexToInt(opts.leafColor, 0x6b3f55);
     const seed = opts.seed || 7001;
     const root = new THREE.Group();
     const sideW = Math.max(0.2, (width - doorW) / 2);
@@ -1864,9 +1905,11 @@
     part(root, B(doorW + 0.7, 0.3, 0.44), 0, doorH + 0.15, 0, 0x5c4a3e, seed + 6);
     const pivot = new THREE.Group();
     pivot.position.set(-doorW / 2, 0, 0);
-    part(pivot, B(doorW - 0.12, doorH - 0.1, 0.16), doorW / 2, doorH / 2, 0, leafColor, seed + 7, { passes: 4, opacity: 0.68 });
-    part(pivot, new THREE.SphereGeometry(0.16, 8, 8), doorW - 0.55, doorH * 0.42, 0.2, 0xe6be67, seed + 8);
-    part(pivot, new THREE.SphereGeometry(0.16, 8, 8), doorW - 0.55, doorH * 0.42, -0.2, 0xe6be67, seed + 9);
+    part(pivot, B(doorW - 0.12, doorH - 0.1, 0.16), doorW / 2, doorH / 2, 0, leafColor, seed + 7, { passes: 4, opacity: 0.68, paperFill: 0xa9a5ad });
+    // Set the handle at an actionable human reach height, not near the middle of the door.
+    const handleY = Math.min(2.1, doorH * 0.29);
+    part(pivot, new THREE.SphereGeometry(0.16, 8, 8), doorW - 0.55, handleY, 0.2, 0xe6be67, seed + 8);
+    part(pivot, new THREE.SphereGeometry(0.16, 8, 8), doorW - 0.55, handleY, -0.2, 0xe6be67, seed + 9);
     root.add(pivot);
     return { root, pivot, doorW, doorH, width, height };
   }

@@ -409,6 +409,12 @@
       fxCtx.fillRect(0, 0, W, H);
       fxCtx.restore();
     }
+    if (o.transitionAlpha > 0) {
+      fxCtx.save();
+      fxCtx.fillStyle = `rgba(12, 12, 16, ${Math.max(0, Math.min(1, o.transitionAlpha))})`;
+      fxCtx.fillRect(0, 0, W, H);
+      fxCtx.restore();
+    }
   }
 
   function setStoryBackground(mood, colorProgress) {
@@ -510,7 +516,27 @@
 
     if (splashAge >= 0 && splashAge < 1.65) {
       const cx = W * 0.5, cy = H * 0.48;
-      if (splashAge < 0.22) {
+      if (envFx === 'party_confetti') {
+        const p = Math.min(1, splashAge / 1.2);
+        const maxR = Math.hypot(W, H) * 0.62;
+        const colors = ['255, 211, 79', '231, 111, 81', '75, 177, 132', '89, 156, 214', '207, 132, 183'];
+        const rng = createRNG(44107);
+        for (let i = 0; i < 54; i++) {
+          const angle = (i / 54) * Math.PI * 2 + (rng() - 0.5) * 0.16;
+          const travel = maxR * p * (0.42 + rng() * 0.7);
+          const x = cx + Math.cos(angle) * travel;
+          const y = cy + Math.sin(angle) * travel + p * p * H * 0.12;
+          const size = 7 + rng() * 13;
+          fxCtx.save();
+          fxCtx.translate(x, y);
+          fxCtx.rotate(angle + p * (i % 2 ? 5 : -5));
+          fxCtx.fillStyle = `rgba(${colors[i % colors.length]}, ${(0.9 * (1 - p * 0.55)).toFixed(3)})`;
+          if (i % 4 === 0) {
+            fxCtx.beginPath(); fxCtx.arc(0, 0, size * 0.48, 0, Math.PI * 2); fxCtx.fill();
+          } else { fxCtx.fillRect(-size * 0.5, -size * 0.18, size, size * 0.36); }
+          fxCtx.restore();
+        }
+      } else if (splashAge < 0.22) {
         const dropP = smoothstep(0, 0.22, splashAge);
         const dy = lerp(H * 0.08, cy, dropP * dropP);
         const dropR = lerp(11, 20, dropP);
