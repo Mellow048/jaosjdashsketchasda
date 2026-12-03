@@ -5,11 +5,11 @@ This document supports the reusable authoring workflow in `AGENT_STORYTELLING_PL
 ## 1. Story-first decisions
 
 - Make actions and discoveries visible: choose an image that communicates the important verb, object, or relationship in the line.
-- Give each shot one clear job. Prefer a motivated hold when contact, anticipation, or emotion needs time; change framing only when visual information or attention should change.
+- Give each shot one clear job tied to visible evidence for the line. Camera movement around the same actor is not automatically new coverage; show the relevant place, object, interaction, event, or consequence when that carries the information. Prefer a motivated hold when contact, anticipation, or emotion needs time; change framing when the image's information or attention should change.
 - Choose camera angle, distance, and movement to support geography, agency, suspense, or emotion. Front/three-quarter views help read expressions; rear, profile, POV, high, or low views can be valid when they serve the brief and the renderer/audit permits them.
 - Keep the action legible: frame hands and relevant props for contact, preserve screen direction across a move, and return to a readable face when reaction matters.
 - Let the brief determine cast, background life, pacing, color, effects, subtitles, and tone. Do not add a stock hook, extra actors, confetti, paint splash, emotion effect, or kinetic caption treatment by default.
-- Keep sound and image aligned. If a recorded track exists, use its actual word timings; do not invent a different reveal cue or emotional response.
+- Keep sound and image aligned. If a recorded track exists, use its actual word timings; without audio or exact timings, call captions provisional and do not claim narration synchronization.
 
 ## 2. Production integrity
 
