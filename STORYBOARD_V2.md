@@ -102,6 +102,10 @@ An actor that is not mentioned in a beat simply keeps doing what it was doing, w
 `camera`, `reveal`, `focus` (default subject), `actors`, `props`, `door`, `fx`, `speedLines`,
 `flashAt`, `speaker`, `valuation` / `valuationFrom` / `valuationTo`.
 
+`wordTimings` is `[ { "word", "start", "end" } ]` in **absolute seconds**: use it to pin the
+captions to a recorded voice track. The hero word's `start` is also the reveal time, so keep it
+where the voice says it. A caption stays on screen until the next word starts.
+
 **Beat actor**: `id`, `action`, `to` (and `from`, `via`), `arriveAt` + `actionAfter` / `actionAt`
 (walk, then do something on arrival), `expr` / `exprAfter` / `exprAt`, `forward`, `blendDur`,
 `mouth`, `fireAt`. A "parked" action (`hands_up`, `kneel_hostage`, `aim_pistol`, …) on a moving
@@ -134,6 +138,12 @@ word. Override with top-level `"splashAt": <seconds>`.
 * `azimuthTo` / `elevationTo` / `sizeTo` / `fovTo` are the values at the end of the shot; `blend`
   is how long the camera takes to arrive from the previous shot's live pose (that is what makes
   the film one take); `dur` / `at` place a shot inside a beat when `camera` is a list.
+* `headroom` (default `0.06`) is the fraction of the frame height kept above the subject's head.
+  Raise it when a taller actor stands behind the subject; the `hold` that follows a reveal keeps
+  the reveal's value. `ease` overrides the move's easing (`inout`, `out`, `outExpo`, `in`,
+  `linear`).
+* `reveal.camera` may override `size` / `fov` freely — a snap zoom does not have to push in: a
+  fast pull-back to `wide` is a reveal too (it is how `surprise_party.json` shows the whole room).
 * `camera: "auto"` (or omitted) lets the planner choose; a beat longer than 2.6 s is split into
   several moves.
 
@@ -226,3 +236,9 @@ the pixels.
 (track, low hero, orbit), the camera goes through the door and looks back at him (`through_door`),
 he steps in with his hands up, a whip lands on the shooter, a snap zoom hits the word `SHOOTER`,
 then a two-shot and a snap zoom on the hostage. It scores 100/100 with no cuts.
+
+`storyboards/surprise_party.json` — 17 s, six beats, landing → living room: Mia walks home alone
+(wide track, low hero, orbit), the camera goes through her front door and looks back at her, she
+walks in, and a pull-back reveals the friends who were hiding by the door as the colour arrives on
+`SURPRISE`. It also scores 100/100 with no cuts. Its voice track is `audio/surprise_party.mp3`;
+the captions follow it through `wordTimings`.

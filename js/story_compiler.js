@@ -988,7 +988,7 @@
           if (te - beat.start >= 0.7) {
             trim(te);
             const last = parts[parts.length - 1];
-            if (beat.end - te >= 0.5) parts.push(normalizeShot(M, beat, Object.assign({ move: 'hold', subject: rsubj, t0: te, t1: beat.end, azimuth: last.az1, azimuthTo: last.az1 + 4, elevation: last.el1, fov: last.fov1, size: last.size1 }, MOVES.hold)));
+            if (beat.end - te >= 0.5) parts.push(normalizeShot(M, beat, Object.assign({ move: 'hold', subject: rsubj, t0: te, t1: beat.end, azimuth: last.az1, azimuthTo: last.az1 + 4, elevation: last.el1, fov: last.fov1, size: last.size1, headroom: last.headroom }, MOVES.hold)));
           } else M.warnings.push({ code: 'REVEAL_LATE', beat: bi, message: `Reveal word in beat ${bi} lands too early for the door move; move the word later.` });
         } else {
           const ts = te - 0.36;
@@ -996,7 +996,7 @@
             trim(ts);
             const snap = normalizeShot(M, beat, Object.assign({ move: 'snap_zoom', subject: rsubj, t0: ts, t1: te }, MOVES.snap_zoom, rover));
             parts.push(snap);
-            if (beat.end - te >= 0.5) parts.push(normalizeShot(M, beat, Object.assign({ move: 'hold', subject: rsubj, t0: te, t1: beat.end, azimuth: snap.az1, azimuthTo: snap.az1 + 4, elevation: snap.el1, fov: snap.fov1, size: snap.size1 }, MOVES.hold)));
+            if (beat.end - te >= 0.5) parts.push(normalizeShot(M, beat, Object.assign({ move: 'hold', subject: rsubj, t0: te, t1: beat.end, azimuth: snap.az1, azimuthTo: snap.az1 + 4, elevation: snap.el1, fov: snap.fov1, size: snap.size1, headroom: snap.headroom }, MOVES.hold)));
           } else M.warnings.push({ code: 'REVEAL_LATE', beat: bi, message: `Reveal word in beat ${bi} lands too early for a snap zoom; move the word later.` });
         }
         beat.revealLead = lead;
