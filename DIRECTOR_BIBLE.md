@@ -1,75 +1,34 @@
-# Procedural 2.5D Sketch Engine — Director's Bible & Quality Rules
+# Director's Bible — Story and Render Guardrails
 
-This document is the authoritative production guide for any AI agent or human creator producing YouTube Shorts / Reels / documentary explainers with the **Procedural 2.5D Sketch Engine**. Follow every rule below strictly so every generated short matches or exceeds top-tier retention standards (Zack D. Films / Zelva style).
+This document supports the reusable authoring workflow in `AGENT_STORYTELLING_PLAYBOOK.md`. The user's brief is the story contract; house style and examples are optional. Reuse camera/storytelling techniques, never a sample's characters, props, locations, sequence, or reveal unless the user asked for them.
 
----
+## 1. Story-first decisions
 
-## 1. HARD BANS (Zero Tolerance)
+- Make actions and discoveries visible: choose an image that communicates the important verb, object, or relationship in the line.
+- Give each shot one clear job. Prefer a motivated hold when contact, anticipation, or emotion needs time; change framing only when visual information or attention should change.
+- Choose camera angle, distance, and movement to support geography, agency, suspense, or emotion. Front/three-quarter views help read expressions; rear, profile, POV, high, or low views can be valid when they serve the brief and the renderer/audit permits them.
+- Keep the action legible: frame hands and relevant props for contact, preserve screen direction across a move, and return to a readable face when reaction matters.
+- Let the brief determine cast, background life, pacing, color, effects, subtitles, and tone. Do not add a stock hook, extra actors, confetti, paint splash, emotion effect, or kinetic caption treatment by default.
+- Keep sound and image aligned. If a recorded track exists, use its actual word timings; do not invent a different reveal cue or emotional response.
 
-1. **BAN Boring Slow Linear Zooms (Retention Killers)**
-   - **NEVER** let a camera sit on a flat slow `lerp` zoom-in or zoom-out across a 3–6 second beat.
-   - **INSTEAD**: Use purposeful documentary camera language — orbital parallax sweeps, low-angle hero push-ins, crisp angle cuts between wide two-shots and tight macro reveals, dramatic snap-zooms on plot twists, and motion-matched tracking shots that follow character momentum.
+## 2. Production integrity
 
-2. **BAN Floating / Ghost Objects (The "Who Is Holding It?" Rule)**
-   - **NEVER** animate a prop hovering, rotating, or sliding in midair by itself (no floating magnifying glasses, no floating coins, no paintings gliding off a table before a hand touches them).
-   - **RULE**: Every moving object MUST either:
-     - Be physically gripped by an articulated character's 5-finger hand (e.g., `inspect_magnifier`, `trade_coins`, `hold_painting`, `walk_hold`), OR
-     - Obey gravity and physical contact (e.g., a newspaper wrap peeling off and fluttering down onto the floor — NEVER instantly vanishing via opacity fade).
+- Avoid clipping, interpenetration, unsupported contact, floating props, and walking through closed doors or walls. Model a used doorway as a portal and time the door opening before a crossing.
+- Choreograph action as cause and effect: a reach meets the handle, the handle turns, the leaf opens, and the actor crosses only when the opening permits it. Use the engine's supported actions and dynamic-prop rules.
+- Make animation deterministic through `Engine.seekToFrame(n)` so the same frame renders consistently in preview and export.
+- Effects and color changes are optional. Use them only when requested or motivated by a visible story cause, and synchronize them to the intended cue.
 
-3. **BAN Phasing & Clipping**
-   - Hands must NEVER phase through the middle of a painting canvas — grip the **outer wooden frame edges** (`gripMode: 1`) with clean depth separation.
-   - Paintings must NEVER phase through knees or tables during kneel/lift transitions — lock painting world coordinates 1-to-1 with the character's rise curve.
-   - Characters must NEVER walk through closed doors or walls — swing hinged doors **wide outward** BEFORE the character reaches the threshold.
-   - Props in scaled scenes (e.g., `1.85x` London street) must be checked in **world coordinates** so characters never spawn inside chalkboards, easels, or furniture.
+## 3. Engine constraints are not creative rules
 
-4. **BAN Static "Believe Me Bro" Mannequins**
-   - Narration is the manga; the animation is the studio adapting it.
-   - **NEVER** leave a character standing frozen while the narrator describes an action. If the narrator says *"bought it from a street vendor"*, show Uncle actively holding up and inspecting the painting while the Vendor holds out coins and nods. If the narrator says *"experts found the evidence"*, show the Expert leaning forward with a magnifying glass IN HER HAND sweeping across the painting.
+The v2 compiler currently has hard audit gates for matters including camera jumps, back/profile views held beyond its limits, actor/prop collisions, door crossings, long still spans, hook gaps, reveal timing, and empty room sets. See the audit table in `STORYBOARD_V2.md` and the actual report from `node scripts/audit_storyboard.mjs <file> --plan`.
 
-5. **BAN Cropped Heads, Flat 90° Side Profiles, & Accidental Black Back-Views**
-   - Always frame characters with generous headroom above their hair and room for subtitles below their waist.
-   - Favor **Front (`±28°`)** and **3/4 Front (`28°..128°`)** angles. Never force ugly flat 90° side profiles, and verify forward vectors relative to the camera so a walking character never accidentally snaps to `back` view mid-stride.
+Treat an audit ban as a renderer constraint, not proof that the story choice is bad. If a hard gate conflicts with the user's brief, do not silently change the story to earn a passing score: find a compliant staging that preserves intent, use a supported non-strict path only when appropriate, or report that the engine/audit needs a change. An audit pass checks measured constraints; it does not certify storytelling quality.
 
-6. **BAN Generic Unchanging Faces & Duplicate Subtitle Words**
-   - Characters must react emotionally to story twists (`:O` shock on discovering `"Picasso"` or `$25,000,000`, warm smiles on happy memories, tears on sad beats).
-   - Audit `NARRATOR_SCRIPT` word arrays so no word is ever duplicated on screen.
+## 4. Final review
 
-
-7. **BAN Static Hooks & >2-Second Still Frames**
-   - Every opening hook and still-frame beat MUST cut to a fresh camera angle or visual subject **at least every 2.0 seconds** so retention never drops.
-8. **1-Word Kinetic Subtitles Only**
-   - Render captions **1 spoken word at a time** (bold uppercase, crisp dark outline, pop animation, hero-word gold highlight) updated cleanly via `textContent` so subtitles change on every beat and never glitch.
-9. **Minecraft-Shader Realistic Lighting + Skybox (Keeping Hand-Drawn Sketch Style)**
-   - Combine 12-FPS boiling-line graphite strokes with `MeshStandardMaterial` paper-textured occluders, `PCFSoftShadowMap` directional sunlight, `HemisphereLight` sky bounce, volumetric golden sunbeams, and a procedural golden-hour 3D skybox dome.
-
----
-
-## 2. WHAT WORKS BEST (Creator Preferences & Signature Style)
-
-- **12-FPS Boiling Line Graphite Aesthetic**: Warm `#f4f4f0` paper, multi-pass graphite strokes, deterministic 12-FPS vertex jitter, and hidden-line removal (opaque paper-textured depth occluders — zero X-ray wireframe bleed).
-- **Organic Paint-Drop Color Splash**: Start negative/mystery hooks in moody monochrome graphite, then drop a falling paint droplet that splashes into **watercolor-textured** color on the exact reveal word (keeping the sketchy, wiggly hand-drawn linework intact — never flat/bland vector fills).
-- **Distinct Character Silhouettes (Male & Female)**:
-  - Female characters (`gender: 'female'`) MUST look unmistakably female (tapered oval jawline, arched brows, winged eyelashes, soft lips, tailored hairstyles like `silver_bob`, `shoulder_brown`, `ponytail`, narrower shoulders, tapered waist, optional A-line skirt) — never a reskinned male rig.
-  - Male archetypes support distinct silhouettes (`ref_guy` groomed beard + striped shirt + emerald jacket, `uncle` bald 1940s suit, `vendor` British flat cap + tweed jacket).
-- **Reusable Expression Templates with Built-In Anime/Sketch VFX** (`window.Engine.setExpression(id)`):
-  - `neutral`: Expressive baseline with live lip-sync and periodic blinking.
-  - `happy`: Curved joyful eyes, bright grin, and **minimal floating pastel flowers & sparkles**.
-  - `sad`: Drooping inner brows, glistening eyes, quivering frown, and **animated falling blue teardrops**.
-  - `shock`: Wide eyes with pinprick pupils, bold **`:O`** open mouth, **radial comic shock lines**, and sweat drop.
-  - `angry_vein`: Furrowed V-brows, red face blush, gritted teeth, and **pulsing anime `#` anger vein** on the temple.
-  - `angry_steam`: Deep red flushed face, fierce glare, and **twin animated steam puffs** blowing out from both ears.
-- **100% Deterministic Headless Playwright Export**:
-  - Every visual change, boiling frame, expression VFX, and physics motion MUST be a pure function of `(frameNumber / fps)` via `window.Engine.seekToFrame(n)` with zero external `.png`/`.gltf` dependencies.
-
----
-
-## 3. PRE-DELIVERY SELF-AUDIT CHECKLIST
-
-Before shipping any short built on this framework, verify:
-- [ ] Every scene has active character motion matching the narration beat.
-- [ ] Zero floating props (every tool, coin, and painting is physically held or obeys gravity).
-- [ ] Zero boring slow zooms (every shot uses purposeful framing, parallax, or crisp cuts).
-- [ ] Heads are never cropped off the top of the viewport; subtitles never collide with faces.
-- [ ] Female and male characters use distinct gender-appropriate anatomy and hairstyles.
-- [ ] Shocking / emotional beats trigger the matching expression template (`shock`, `happy`, `sad`, `angry_vein`, `angry_steam`).
-- [ ] All 6 JS modules pass `node --check` and the bundled HTML passes validation cleanly.
+- [ ] The scene communicates the requested action, geography, and reveal without relying on narration alone.
+- [ ] Every camera move has an intended subject, purpose, and readable landing.
+- [ ] No important information appears before its cue or disappears before it can register.
+- [ ] Actions, door states, props, and actor positions remain physically coherent.
+- [ ] Framing and pacing follow the brief, not an inherited style recipe.
+- [ ] The audit passes, and rendered frames have been inspected at important event boundaries.

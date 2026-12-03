@@ -1,38 +1,26 @@
-# Zelva Storytelling, Anticipatory Framing & Background Life Guide
+# Reference Notes: Anticipation, Attention, and Background Life
 
-This guide documents the exact storytelling mechanics observed in top-performing animated Shorts (Zelva / Zack D. Films) so every agent using the **Procedural 2.5D Sketch Engine** achieves maximum retention and narration-to-visual lock.
+For the reusable, story-first workflow, start with `AGENT_STORYTELLING_PLAYBOOK.md`. These notes describe transferable techniques—not a formula, benchmark guarantee, or storyboard to reproduce. The sample names and story details in older material are not requirements.
 
----
+## Anticipation and reveal timing
 
-## 1. THE GOLDEN RULE: ANTICIPATORY VISUAL FRAMING ("0.5s Lead")
+- Establish a question or meaningful change only when it belongs in the user's story.
+- Let the viewer see a relevant cue just before or on the narration's key word when timing supports it; avoid revealing a payoff so early that it loses meaning or so late that the line has passed.
+- Withhold information deliberately. Use framing, occlusion, actor visibility, or a doorway to control what the protagonist and audience can see.
+- A reveal is a sequence of readable information: orient the viewer, show the new fact, then give important reactions enough time to register. The exact order and number of shots depend on the brief.
 
-Never wait until *after* the narrator finishes a key word to show it. Show the visual payoff **0.3s–0.6s BEFORE** the narrator lands on the word:
+## Background life and negative space
 
-- **Example (Zelva Principal Video)**:
-  - *"The man walking in is the **principal**."* -> Cut to the doorway and frame the principal **before** the word *"principal"* is spoken.
-  - *"The rifle points right at his **head**."* -> Cut to the rifle barrel aimed at his temple **as** *"points"* begins, so *"head"* lands with full impact.
-  - *"He walks straight toward a gunman, **while everyone else runs the other way**."* -> Show him striding forward first, then cut to background students sprinting past him in the opposite direction **on** *"while everyone..."*.
+- Background action can add context, contrast, scale, or anticipation, but only when it supports the scene.
+- A quiet or empty background can be intentional. Do not populate a set just to make it feel busy or to imitate an example.
+- Stage each visible extra with a purpose and keep background movement from competing with the principal action.
+- Note that the current v2 audit may require background extras in room sets (`EMPTY_WORLD`). If that technical gate conflicts with deliberate negative space, preserve the user's intent and report or address the gate rather than adding arbitrary activity.
 
-### How to Implement in This Engine:
-1. **Hook Anticipation (0.0s–4.0s)**: Never hold a single static shot. Cut every **1.3s–2.0s**:
-   - Cut 1 (`0.0–1.35s`): Tight emotional close-up on the speaker (`sad` tears / `shock` / urgency).
-   - Cut 2 (`1.35–2.65s`): Two-shot / reaction cut as she points toward the target.
-   - Cut 3 (`2.65–4.0s`): Low-angle push **under** the sewing machine revealing the hidden newspaper-wrapped object **before** Scene 2 begins.
-2. **Word-Level Sync**: Trigger camera snaps, prop lifts, and `:O` shock expressions **0.35s ahead** of the highlight word (`painting.`, `signature.`, `Picasso`, `$25,000,000!`).
+## Attention and pacing
 
----
+- Change the image when the subject, action, information, or emotional emphasis changes—not just to satisfy a fixed cut interval.
+- A brief hold can make contact, suspense, a facial reaction, or a visual payoff legible. Avoid both dead air and gratuitous motion.
+- Use camera movement to guide attention or reveal spatial relationships; give every move a clear destination and a stable landing.
+- Contrast shot scale or viewpoint when it clarifies a change in power, knowledge, or geography. A technique is useful only if the viewer can read its result.
 
-## 2. LIVING BACKGROUND CHARACTERS (No Dead Empty Worlds)
-
-A single character in an empty room feels like a test render. Populate scenes with purposeful background actors using `secondaryChar` and `bgChar`:
-- **Exterior Street**: Add a background pedestrian walking past along the sidewalk (`walk` cycle) while the main deal happens in the foreground.
-- **Interior Lab / Museum / Classroom**: Add a background colleague/curator reviewing an easel or notes so the space feels real and lived-in.
-- **Emotional Anchors**: Background characters should react or move naturally (never frozen T-poses).
-
----
-
-## 3. 1-WORD KINETIC BOUNCE CAPTIONS
-
-- Display **1 word at a time** in bold uppercase with a crisp dark outline.
-- Trigger a snappy **spring bounce** (`scale(0.76) -> scale(1.14) -> scale(1.0)`) on every single word change so the eye stays locked to the narration rhythm.
-- Highlight reveal words (`painting.`, `signature.`, `Picasso`, `$25,000,000!`) in gold (`#ffd54f`) at a slightly larger scale.
+Always check actual narration timing and rendered frames. A pacing heuristic is a starting point, not a substitute for the brief, the audio, or visual review.

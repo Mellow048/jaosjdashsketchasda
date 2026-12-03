@@ -1,6 +1,8 @@
 # One-Shot Declarative Storyboard API (`window.Engine.loadStoryboard`)
 
-Any AI agent can now **one-shot** both Zack D. Films-style explainers and Zelva-style multi-actor action Shorts without modifying engine JS—just pass one JSON spec to `window.Engine.loadStoryboard(spec)` or run:
+“One-shot” means an agent authors one complete v2 JSON spec and submits it once; it does not mean a single camera take, and the API is not a prose-to-storyboard model. For the reusable camera/storytelling method agents should follow, see `AGENT_STORYTELLING_PLAYBOOK.md`.
+
+An agent can author a declarative storyboard without modifying engine JS—pass one JSON spec to `window.Engine.loadStoryboard(spec)` or run:
 
 ```bash
 node playwright_export_example.mjs --aspect=9:16 --storyboard=example_zelva_storyboard.json --audio=narration.mp3
