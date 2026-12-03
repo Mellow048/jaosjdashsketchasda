@@ -2,5 +2,7 @@ node_modules/
 frames_out/
 output/
 *.mp4
+# Published shorts stay in the repo so they can be watched on GitHub.
+!videos/*.mp4
 __pycache__/
 .DS_Store
