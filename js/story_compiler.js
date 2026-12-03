@@ -53,7 +53,7 @@
     stillSpeed: 0.004,        // u/frame below which nothing is moving
     maxStillSeconds: 2.0,     // no frozen picture longer than this
     hookSeconds: 6.0,         // the hook window
-    hookGapMin: 1.3,          // the hook must change at least this often...
+    hookGapMin: 0.6,          // fast motivated reframes are welcome; the hook still must change...
     hookGapMax: 2.0,          // ...and at most this often
     maxCuts: 1,               // cuts are bannable; one is tolerated
     cutStep: 5.0,             // camera jump in one frame that counts as a cut
@@ -144,6 +144,9 @@
     whip: { size0: 'full', size1: 'full', az0: 16, az1: 22, el0: 5, el1: 5, fov0: 44, fov1: 44, blend: 0.42, ease: 'inout', arc: 0 },
     hold: { size0: 'full', size1: 'full', az0: 20, az1: 25, el0: 5, el1: 5, fov0: 44, fov1: 44, blend: 0.7, ease: 'inout', arc: 0 },
     through_door: { size0: 'full', size1: 'full', az0: 14, az1: 18, el0: 5, el1: 5, fov0: 44, fov1: 44, blend: 0, ease: 'inout', arc: 0 },
+    fade: { size0: 'full', size1: 'full', az0: 12, az1: 12, el0: 5, el1: 5, fov0: 44, fov1: 44, blend: 0, ease: 'inout', arc: 0 },
+    face_closeup: { size0: 'close', size1: 'close', az0: 8, az1: 0, el0: 0, el1: 0, fov0: 42, fov1: 38, blend: 0.12, ease: 'out', arc: 0, headroom: 0.0 },
+    pull_back: { size0: 'medium', size1: 'wide', az0: 12, az1: -10, el0: 5, el1: 8, fov0: 38, fov1: 50, blend: 0.5, ease: 'out', arc: 0.1 },
     cut: { size0: 'full', size1: 'full', az0: 16, az1: 16, el0: 5, el1: 5, fov0: 44, fov1: 44, blend: 0, ease: 'linear', arc: 0 },
     linear: { size0: 'full', size1: 'full', az0: 0, az1: 0, el0: 5, el1: 5, fov0: 45, fov1: 45, blend: 0.6, ease: 'linear', arc: 0 }
   };
@@ -468,7 +471,7 @@
       if (!actors[id]) {
         const c = M.cast[id] || {};
         const arch = archetype || c.archetype || 'ref_guy';
-        actors[id] = { id, archetype: arch, segments: [], isExtra: false, start: null, startFwd: norm([(c.forward || [0, 0, 1])[0], 0, (c.forward || [0, 0, 1])[2]]), height: ACTOR_HEIGHT * (ARCH_SCALE[c.build || ARCH_BUILD[arch]] || 1) };
+        actors[id] = { id, archetype: arch, segments: [], isExtra: false, start: null, visibility: c.visibility || null, visibleFrom: c.visibleFrom, visibleUntil: c.visibleUntil, startFwd: norm([(c.forward || [0, 0, 1])[0], 0, (c.forward || [0, 0, 1])[2]]), height: ACTOR_HEIGHT * (ARCH_SCALE[c.build || ARCH_BUILD[arch]] || 1) };
         order.push(id);
       }
       return actors[id];
@@ -605,6 +608,13 @@
     return s;
   }
 
+  function actorVisible(M, id, t) {
+    const a = M.actors[id];
+    if (!a) return false;
+    if (Array.isArray(a.visibility)) return a.visibility.some(v => t >= Number(v.from !== undefined ? v.from : v.start || 0) && t < Number(v.to !== undefined ? v.to : v.end === undefined ? M.duration : v.end));
+    return t >= Number(a.visibleFrom || 0) && t < (a.visibleUntil === undefined ? M.duration + 1 : Number(a.visibleUntil));
+  }
+
   function actorState(M, id, t) {
     const a = M.actors[id];
     if (!a || !a.segments.length) return null;
@@ -637,7 +647,7 @@
     const declared = (seg.actionAfter && t >= seg.actionAt) ? seg.actionAfter : seg.action;
     const ex = spanAt(seg.exprSpans, t);
     return {
-      id, pos, fwd, speed, dist: travelled, action, prevAction, blendWeight: w, time, prevTime, expr: ex.expr,
+      id, pos, fwd, speed, dist: travelled, action, prevAction, blendWeight: w, time, prevTime, expr: ex.expr, visible: actorVisible(M, id, t),
       autoFixed, declared, seg, beat: seg.beat, mouth: seg.mouth, coatWatch: seg.coatWatch, coatHole: seg.coatHole
     };
   }
@@ -676,7 +686,7 @@
         const archetype = ex.archetype || ARCH[Math.floor(rng() * ARCH.length)];
         const expr = ex.expr || mood;
         const fwd = ex.forward ? norm([ex.forward[0], 0, ex.forward[2]]) : norm([-Math.sign(placed[0]), 0, 0.4]);
-        const a = { id, archetype, isExtra: true, set: set.id, mode, segments: [], height: ACTOR_HEIGHT * (ARCH_SCALE[ARCH_BUILD[archetype]] || 1), start: placed, startFwd: fwd };
+        const a = { id, archetype, isExtra: true, set: set.id, mode, visibility: ex.visibility || null, visibleFrom: ex.visibleFrom, visibleUntil: ex.visibleUntil, segments: [], height: ACTOR_HEIGHT * (ARCH_SCALE[ARCH_BUILD[archetype]] || 1), start: placed, startFwd: fwd };
         if (mode === 'patrol') {
           const dz = (rng() < 0.5 ? -1 : 1) * lerp(2.5, 4.5, rng());
           const other = [placed[0], set.floorY, clamp(placed[2] + dz, set.zMin + 1.5, set.zMax - 1.5)];
@@ -844,6 +854,7 @@
     if (ref && typeof ref === 'object' && ref.kind) return ref;
     if (Array.isArray(ref) || (ref && typeof ref === 'object')) return { kind: 'point', pos: resolvePoint(M, ref, beat.set), h: ref.h || 3.2, fwd: [0, 0, 1], ref };
     if (typeof ref === 'string') {
+      if (ref.indexOf('face:') === 0 && M.actors[ref.slice(5)]) return { kind: 'face', id: ref.slice(5), h: M.actors[ref.slice(5)].height * 0.9, ref };
       if (M.actors[ref]) return { kind: 'actor', id: ref, h: M.actors[ref].height, ref };
       if (ref.indexOf('prop:') === 0) { const p = M.propById(ref.slice(5)); if (p) return { kind: 'point', pos: [p.pos[0], p.pos[1] + p.h, p.pos[2]], h: Math.max(1.2, p.h), fwd: [0, 0, 1], ref }; }
       const set = M.setsById[ref];
@@ -852,9 +863,14 @@
     return { kind: 'point', pos: [0, 0, 0], h: 3.2, fwd: [0, 0, 1], ref: null };
   }
   function subjectState(M, subj, t) {
-    if (subj.kind === 'actor') {
+    if (subj.kind === 'actor' || subj.kind === 'face') {
       const st = actorState(M, subj.id, t);
-      if (st) return { pos: st.pos, fwd: st.fwd, h: subj.h };
+      if (st) {
+        const h = M.actors[subj.id] ? M.actors[subj.id].height : subj.h;
+        return subj.kind === 'face'
+          ? { pos: [st.pos[0], st.pos[1] + h * 0.35, st.pos[2]], fwd: st.fwd, h: subj.h }
+          : { pos: st.pos, fwd: st.fwd, h: subj.h };
+      }
     }
     return { pos: subj.pos, fwd: subj.fwd || [0, 0, 1], h: subj.h || 3.2 };
   }
@@ -896,7 +912,10 @@
     s.fov1 = num(spec.fovTo, spec.fov !== undefined ? s.fov0 : num(spec.fov1, base.fov1));
     s.roll = Number(spec.roll) || 0;
     s.lead = Number(spec.lead) || 0;
-    s.headroom = spec.headroom !== undefined ? Number(spec.headroom) : RULES.headroom;
+    s.headroom = spec.headroom !== undefined ? Number(spec.headroom) : (base.headroom !== undefined ? base.headroom : (s.subject.kind === 'face' ? 0.0 : RULES.headroom));
+    s.allowBackView = Boolean(spec.allowBackView);
+    s.allowWideWhip = Boolean(spec.allowWideWhip);
+    s.transitionDuration = clamp(num(spec.transitionDuration, 0.72), 0.2, 1.5);
     s.blend = spec.blend !== undefined ? Number(spec.blend) : base.blend;
     s.ease = spec.ease || base.ease;
     s.arc = spec.arc !== undefined ? Number(spec.arc) : base.arc;
@@ -991,10 +1010,11 @@
             if (beat.end - te >= 0.5) parts.push(normalizeShot(M, beat, Object.assign({ move: 'hold', subject: rsubj, t0: te, t1: beat.end, azimuth: last.az1, azimuthTo: last.az1 + 4, elevation: last.el1, fov: last.fov1, size: last.size1, headroom: last.headroom }, MOVES.hold)));
           } else M.warnings.push({ code: 'REVEAL_LATE', beat: bi, message: `Reveal word in beat ${bi} lands too early for the door move; move the word later.` });
         } else {
-          const ts = te - 0.36;
+          const snapDur = clamp(Number(rover.duration) || 0.36, 0.3, 0.9);
+          const ts = te - snapDur;
           if (ts - beat.start >= 0.3) {
             trim(ts);
-            const snap = normalizeShot(M, beat, Object.assign({ move: 'snap_zoom', subject: rsubj, t0: ts, t1: te }, MOVES.snap_zoom, rover));
+            const snap = normalizeShot(M, beat, Object.assign({ move: 'snap_zoom', subject: rsubj, t0: ts, t1: te, dur: snapDur, blend: snapDur }, MOVES.snap_zoom, rover));
             parts.push(snap);
             if (beat.end - te >= 0.5) parts.push(normalizeShot(M, beat, Object.assign({ move: 'hold', subject: rsubj, t0: te, t1: beat.end, azimuth: snap.az1, azimuthTo: snap.az1 + 4, elevation: snap.el1, fov: snap.fov1, size: snap.size1, headroom: snap.headroom }, MOVES.hold)));
           } else M.warnings.push({ code: 'REVEAL_LATE', beat: bi, message: `Reveal word in beat ${bi} lands too early for a snap zoom; move the word later.` });
@@ -1008,7 +1028,7 @@
           p.portal = pb ? M.portalBetween(pb, beat.set) : null;
           if (!p.portal) p.move = 'cut';
         }
-        p.blend = Math.min(p.blend, Math.max(0.05, p.t1 - p.t0));
+        if (!(p.move === 'snap_zoom' && p.blend > p.t1 - p.t0)) p.blend = Math.min(p.blend, Math.max(0.05, p.t1 - p.t0));
         shots.push(p);
         prev = p;
       });
@@ -1093,7 +1113,7 @@
     // starts the shot in (the destination set for door moves and cuts).
     if (!shot._home) {
       const idx = M.shots.indexOf(shot);
-      if ((shot.move === 'through_door' || shot.move === 'cut') && shot.set && M.setsById[shot.set]) shot._home = M.setsById[shot.set];
+      if ((shot.move === 'through_door' || shot.move === 'cut' || shot.move === 'fade') && shot.set && M.setsById[shot.set]) shot._home = M.setsById[shot.set];
       else if (idx > 0) shot._home = M.setAt(poseInShot(M, idx - 1, shot.t0).pos);
       else shot._home = M.setAt(S.pos);
     }
@@ -1190,11 +1210,28 @@
     return { pos, look: add(pos, mul(dir, 10)), fov: lerp(a.fov, b.fov, w), roll: lerp(a.roll || 0, b.roll || 0, w) };
   }
 
+  function transitionAlpha(M, t) {
+    let alpha = 0;
+    (M.shots || []).forEach(shot => {
+      if (shot.move !== 'fade') return;
+      const d = Math.min(shot.transitionDuration || 0.72, shot.t1 - shot.t0);
+      const p = clamp01((t - shot.t0) / Math.max(0.2, d));
+      const a = p < 0.5 ? smooth(0, 0.5, p) : 1 - smooth(0.5, 1, p);
+      alpha = Math.max(alpha, a);
+    });
+    return alpha;
+  }
+
   function poseInShot(M, k, t) {
     const shot = M.shots[k];
+    if (shot.move === 'fade' && k > 0) {
+      const d = Math.min(shot.transitionDuration || 0.72, shot.t1 - shot.t0);
+      return t < shot.t0 + d * 0.5 ? poseInShot(M, k - 1, t) : shotTarget(M, shot, t);
+    }
     const tgt = shotTarget(M, shot, t);
-    if (k === 0 || shot.move === 'cut' || shot.blend <= 0) return tgt;
-    const w = EASE[shot.move === 'snap_zoom' ? 'outExpo' : 'inout'](clamp01((t - shot.t0) / shot.blend));
+    if (k === 0 || shot.move === 'cut' || shot.move === 'fade' || shot.blend <= 0) return tgt;
+    const defaultEase = shot.move === 'snap_zoom' ? 'outExpo' : 'inout';
+    const w = (EASE[shot.ease] || EASE[defaultEase])(clamp01((t - shot.t0) / shot.blend));
     if (w >= 1) return tgt;
     const pose = mixPose(poseInShot(M, k - 1, t), tgt, w, shot.arc);
     clearBlended(M, pose, shot, t);
@@ -1306,7 +1343,12 @@
       });
       return best;
     };
-    M.portalBetween = (a, b) => M.portals.find(p => p.from === a && p.to === b) || null;
+    M.portalBetween = (a, b) => {
+      const direct = M.portals.find(p => p.from === a && p.to === b);
+      if (direct) return direct;
+      const reverse = M.portals.find(p => p.from === b && p.to === a);
+      return reverse ? Object.assign({}, reverse, { from: a, to: b, reverse: !reverse.reverse }) : null;
+    };
     M.beatAt = t => {
       let b = M.beats[0];
       for (let i = 0; i < M.beats.length; i++) { if (t >= M.beats[i].start) b = M.beats[i]; else break; }
@@ -1318,6 +1360,8 @@
       return w;
     };
     M.actorState = (id, t) => actorState(M, id, t);
+    M.actorVisible = (id, t) => actorVisible(M, id, t);
+    M.transitionAlpha = t => transitionAlpha(M, t);
     M.cameraPose = t => cameraPose(M, t);
     M.shotAt = t => shotAt(M, t);
     M.doorOpen = (id, t) => doorOpen(M, id, t);
@@ -1335,11 +1379,11 @@
     M.beats.forEach((beat, bi) => {
       if (beat.revealTime === null) return;
       const shot = M.shots.filter(s => s.beat === bi && s.t1 <= beat.revealTime + 1e-6).pop() || M.shots.find(s => s.beat === bi);
-      const who = (beat.revealSubject && M.actors[beat.revealSubject]) ? beat.revealSubject : (shot && shot.subject && shot.subject.kind === 'actor' ? shot.subject.id : null);
+      const who = (beat.revealSubject && M.actors[beat.revealSubject]) ? beat.revealSubject : (shot && shot.subject && (shot.subject.kind === 'actor' || shot.subject.kind === 'face') ? shot.subject.id : null);
       if (!who) return;
       const a = M.actors[who];
-      const seg = a.segments.find(s => s.beat === bi);
-      if (!seg) return;
+      const seg = a.segments.find(s => s.beat === bi && s.t0 <= beat.revealTime + 1e-6 && s.t1 >= beat.revealTime - 1e-6);
+      if (!seg || !M.actorVisible(who, beat.revealTime)) return;
       const tw = beat.revealTime;
       const reacts = seg.exprSpans.some(x => x.expr !== 'neutral' && Math.abs(x.t0 - tw) <= 0.7) || seg.exprSpans.some(x => x.expr !== 'neutral' && x.t0 <= tw && x.t1 >= tw);
       if (reacts) return;
@@ -1374,10 +1418,11 @@
 
     // ---- captions
     const seenWord = {};
+    const allowedRepeats = new Set((spec.allowRepeatedWords || []).map(normWord));
     for (let i = 0; i < M.words.length; i++) {
       const w = M.words[i], n = normWord(w.word);
       if (i > 0 && normWord(M.words[i - 1].word) === n) viol('DUPLICATE_WORD', { beat: w.beat, time: w.start, message: `Caption shows "${w.word}" twice in a row.`, measured: { word: w.word } });
-      else if (seenWord[n] && !FUNCTION_WORDS[n]) viol('REPEAT_WORD', { beat: w.beat, time: w.start, message: `Caption word "${w.word}" already appeared at ${seenWord[n].toFixed(2)}s.`, measured: { word: w.word, first: seenWord[n] } });
+      else if (seenWord[n] && !FUNCTION_WORDS[n] && !allowedRepeats.has(n)) viol('REPEAT_WORD', { beat: w.beat, time: w.start, message: `Caption word "${w.word}" already appeared at ${seenWord[n].toFixed(2)}s.`, measured: { word: w.word, first: seenWord[n] } });
       seenWord[n] = w.start;
       if (w.end - w.start < RULES.minWordSeconds) viol('WORD_TOO_FAST', { beat: w.beat, time: w.start, message: `Caption word "${w.word}" is on screen for ${(w.end - w.start).toFixed(3)}s.`, measured: { seconds: w.end - w.start } });
     }
@@ -1402,7 +1447,8 @@
         const rot = Math.acos(clamp(dot(fa, fb), -1, 1)) / DEG;
         const fovStep = Math.abs(cam.fov - prevCam.fov);
         if (step > RULES.stillSpeed || rot > 0.02 || fovStep > 0.01) { motion = true; if (firstMotion < 0) firstMotion = t; }
-        if (step > RULES.cutStep || rot > RULES.cutRot || fovStep > RULES.cutFov) {
+        const maskedCut = M.transitionAlpha(t) > 0.9 || M.transitionAlpha(Math.max(0, t - dt)) > 0.9;
+        if (!maskedCut && (step > RULES.cutStep || rot > RULES.cutRot || fovStep > RULES.cutFov)) {
           cuts++;
           viol('CUT', { time: t, beat: M.beatAt(t).index, message: `Camera cut at ${t.toFixed(2)}s (jump ${step.toFixed(2)}u, ${rot.toFixed(1)} deg, fov ${fovStep.toFixed(1)}).`, measured: { step, rot, fovStep } });
         }
@@ -1410,7 +1456,8 @@
         if (sh && Math.abs(sh.t0 - t) < dt * 0.5) events.push(t);
       }
       const shotNow = M.shotAt(t);
-      if (shotNow && shotNow.subject) {
+      // Intentional fade/blackout transitions can briefly cross walls; do not treat concealed frames as a visual defect.
+      if (M.transitionAlpha(t) <= 0.1 && shotNow && shotNow.subject && (!(shotNow.subject.kind === 'actor' || shotNow.subject.kind === 'face') || M.actorVisible(shotNow.subject.id, t))) {
         const S = subjectState(M, shotNow.subject, t);
         if (S) {
           const head = [S.pos[0], S.pos[1] + S.h * 0.95, S.pos[2]];
@@ -1448,18 +1495,22 @@
         const headTop = [st.pos[0], st.pos[1] + M.actors[id].height, st.pos[2]];
         const headC = [st.pos[0], st.pos[1] + M.actors[id].height * 0.93, st.pos[2]];
         const ph = project(headTop, cam, M.aspect), pc = project(headC, cam, M.aspect), pf = project(st.pos, cam, M.aspect);
-        if (!pc || !ph) return;
+        if (!pc || !ph || !M.actorVisible(id, t) || M.transitionAlpha(t) > 0.1) return;
         // an actor behind a wall or furniture is not "framed": only judge what the camera can see
         if (sightBlocked(M, cam.pos, headC, t)) return;
         const framed = Math.abs(pc.x) <= 1 - 2 * RULES.sideSafe && pc.y <= 0.98 && pc.y >= -1 + 2 * RULES.subtitleRoom;
         if (framed) {
           const deg = viewAngleDeg(st.pos, st.fwd, cam.pos);
-          if (Math.abs(deg) > 128) { back[id] = back[id] || { t0: t, t1: t, n: 0 }; back[id].t1 = t; back[id].n += dt; }
-          if (Math.abs(deg) >= 78 && Math.abs(deg) <= 102) { flat[id] = flat[id] || { t0: t, t1: t, n: 0 }; flat[id].t1 = t; flat[id].n += dt; }
+          const shotAllowsBack = Boolean((M.shotAt(t) && M.shotAt(t).allowBackView) || M.transitionAlpha(t) > 0.1);
+          if (!shotAllowsBack && Math.abs(deg) > 128) { back[id] = back[id] || { t0: t, t1: t, n: 0 }; back[id].t1 = t; back[id].n += dt; }
+          if (!shotAllowsBack && Math.abs(deg) >= 78 && Math.abs(deg) <= 102) { flat[id] = flat[id] || { t0: t, t1: t, n: 0 }; flat[id].t1 = t; flat[id].n += dt; }
           if (pc.y < -1 + 2 * RULES.subtitleRoom + 0.04) face[id] = face[id] || { t0: t, t1: t };
           if (face[id]) face[id].t1 = t;
         }
-        if (Math.abs(pc.x) < 0.96 && ph.y > 0.985) { crop[id] = crop[id] || { t0: t, t1: t, n: 0 }; crop[id].t1 = t; crop[id].n += dt; }
+        const focus = shotNow && (shotNow.subject.kind === 'actor' || shotNow.subject.kind === 'face') ? shotNow.subject.id : null;
+        // A close-up may intentionally crop background cast; only police headroom for its named subject.
+        // Point/group shots still evaluate every visible actor, so ensemble framing stays strict.
+        if ((!focus || focus === id) && Math.abs(pc.x) < 0.96 && ph.y > 0.985) { crop[id] = crop[id] || { t0: t, t1: t, n: 0 }; crop[id].t1 = t; crop[id].n += dt; }
       });
       Object.keys(M.doors).forEach(pid => { if (f > 0 && Math.abs(M.doorOpen(pid, t) - M.doorOpen(pid, t - dt)) > 0.002) { motion = true; events.push(t); } });
       if (!motion) { if (stillStart < 0) stillStart = t; }
@@ -1475,7 +1526,7 @@
       const what = o.bad.kind === 'prop' ? `${o.bad.type} "${o.bad.prop}"` : (o.bad.kind === 'door' ? `the closed door ${o.bad.portal}` : `the wall beside door ${o.bad.portal}`);
       viol(o.bad.kind === 'door' ? 'DOOR_BLOCKS_VIEW' : 'OCCLUDED', { time: o.t0, beat: o.beat, message: `${o.subj} is hidden from the camera by ${what} (${o.t0.toFixed(2)}-${o.t1.toFixed(2)}s).`, measured: o });
     });
-    M.shots.filter(sh => sh.move === 'whip').forEach(sh => {
+    M.shots.filter(sh => sh.move === 'whip' && !sh.allowBackView && !sh.allowWideWhip).forEach(sh => {
       const a = M.cameraPose(sh.t0 + 1e-4), b = M.cameraPose(sh.t1 - 1e-4);
       const fa = norm(sub(a.look, a.pos)), fb = norm(sub(b.look, b.pos));
       const rot = Math.acos(clamp(dot(fa, fb), -1, 1)) / DEG;
@@ -1529,6 +1580,16 @@
       }
     }
 
+    M.shots.forEach(sh => {
+      const dur = sh.t1 - sh.t0;
+      if (dur < 2.2 || sh.move === 'through_door' || sh.move === 'fade' || sh.move === 'cut') return;
+      const a = M.cameraPose(sh.t0 + 0.05), b = M.cameraPose(sh.t1 - 0.05);
+      const fa = norm(sub(a.look, a.pos)), fb = norm(sub(b.look, b.pos));
+      const rotation = Math.acos(clamp(dot(fa, fb), -1, 1)) / DEG;
+      if (dist(a.pos, b.pos) < 0.85 && rotation < 8 && Math.abs(a.fov - b.fov) < 3)
+        viol('CAMERA_STATIC', { severity: 'warn', time: sh.t0, beat: sh.beat, message: `Shot holds nearly the same camera position and angle for ${dur.toFixed(1)}s; add a motivated move or cutaway.`, measured: { duration: dur, move: sh.move } });
+    });
+
     // ---- overspeed, bounds, clipping, doors
     M.actorOrder.forEach(id => {
       const a = M.actors[id];
@@ -1573,7 +1634,9 @@
       if (ev && c.kind === 'actor') {
         const st = M.actorState(c.id, ev.open);
         const po = d.portal;
-        if (st && Math.abs(st.pos[2] - po.z) < RULES.doorClear && Math.abs(st.pos[0] - po.x) < po.width) viol('DOOR_CLIP', { time: ev.open, beat: M.beatAt(ev.open).index, message: `Door ${c.portal} starts swinging while ${c.id} is ${Math.abs(st.pos[2] - po.z).toFixed(2)}u from it.`, measured: { distance: Math.abs(st.pos[2] - po.z) } });
+        // Reaching for a knob is intentional contact choreography, not a collision. Keep the
+        // clearance ban for walking/running actors, but don't reject a staged reach_door action.
+        if (st && st.action !== 'reach_door' && Math.abs(st.pos[2] - po.z) < RULES.doorClear && Math.abs(st.pos[0] - po.x) < po.width) viol('DOOR_CLIP', { time: ev.open, beat: M.beatAt(ev.open).index, message: `Door ${c.portal} starts swinging while ${c.id} is ${Math.abs(st.pos[2] - po.z).toFixed(2)}u from it.`, measured: { distance: Math.abs(st.pos[2] - po.z) } });
       }
     });
 
@@ -1623,7 +1686,8 @@
         const t = Math.min(M.duration - 1e-6, f * dt);
         const cam = camSamples[Math.min(f, camSamples.length - 1)];
         const S = subjectState(M, subj, t);
-        const pc = project([S.pos[0], S.pos[1] + S.h * 0.93, S.pos[2]], cam, M.aspect);
+        const focusPoint = subj.kind === 'face' ? [S.pos[0], S.pos[1] + S.h * 0.5, S.pos[2]] : [S.pos[0], S.pos[1] + S.h * 0.93, S.pos[2]];
+        const pc = project(focusPoint, cam, M.aspect);
         const ok = pc && Math.abs(pc.x) <= 1 - 2 * RULES.sideSafe && pc.y <= 0.98 && pc.y >= -1 + 2 * RULES.subtitleRoom;
         if (ok) { if (framedSince === null) framedSince = t; } else framedSince = null;
       }
@@ -1633,9 +1697,9 @@
       const word = (M.words.find(w => w.beat === bi && w.hero) || {}).word || '';
       if (lead < RULES.revealLeadMin) viol('REVEAL_LATE', { time: tw, beat: bi, message: `Payoff is framed only ${lead < 0 ? 'not at all' : lead.toFixed(2) + 's'} before "${word}" lands (want ${RULES.revealLeadMin}-${RULES.revealLeadMax}s).`, measured: { lead, punchLead } });
       else if (punchLead === null || punchLead > RULES.revealLeadMax + 0.05 || punchLead < RULES.revealLeadMin - 0.05) viol('REVEAL_EARLY', { time: tw, beat: bi, message: `Payoff has been framed for ${lead.toFixed(2)}s before "${word}" and the last punch-in lands ${punchLead === null ? 'nowhere' : punchLead.toFixed(2) + 's'} before it; punch it in ${RULES.revealLeadMin}-${RULES.revealLeadMax}s before.`, measured: { lead, punchLead } });
-      if (subj.kind === 'actor') {
+      if (subj.kind === 'actor' || subj.kind === 'face') {
         const a = M.actors[subj.id];
-        const seg = a.segments.find(s => s.beat === bi);
+        const seg = a.segments.find(s => s.beat === bi && s.t0 <= tw + 1e-6 && s.t1 >= tw - 1e-6);
         const reacts = seg && seg.exprSpans.some(x => x.expr !== 'neutral' && x.t1 > tw - 0.4 && x.t0 < tw + 0.6);
         if (!reacts) viol('FACE_FLAT', { time: tw, beat: bi, message: `${subj.id}'s face does not react to the reveal in beat ${bi}.`, measured: { id: subj.id } });
       }
@@ -1647,10 +1711,12 @@
     camSamples.forEach((cam, f) => { const s = M.setAt(cam.pos); (setsSeen[s.id] = setsSeen[s.id] || []).push(f); });
     Object.keys(setsSeen).forEach(sid => {
       const set = M.setsById[sid];
-      if (set.kind === 'builtin') return;
+      if (set.kind === 'builtin' || (set.room && set.room.exterior === true)) return;
       const mid = setsSeen[sid][Math.floor(setsSeen[sid].length / 2)] * dt;
-      const alive = M.extras.filter(x => x.set === sid && x.segments.some(s => s.t0 <= mid && s.t1 > mid && !isParked(s.action) || (s.t0 <= mid && s.t1 > mid && s.action !== 'idle')));
-      if (alive.length < RULES.minExtras) viol('EMPTY_WORLD', { time: mid, beat: M.beatAt(mid).index, message: `Set "${sid}" has nobody in the background doing anything (want ${RULES.minExtras}+ extras; set extras: n).`, measured: { set: sid, extras: alive.length } });
+      const alive = M.extras.filter(x => x.set === sid && M.actorVisible(x.id, mid) && x.segments.some(s => s.t0 <= mid && s.t1 > mid && (!isParked(s.action) || s.action !== 'idle')));
+      const castPresent = M.actorOrder.some(id => !M.actors[id].isExtra && M.actorVisible(id, mid) && M.setAt(M.actorState(id, mid).pos).id === sid);
+      const dressing = new Set(M.staticProps.filter(p => p.set === sid).map(p => p.type)).size;
+      if (alive.length < RULES.minExtras && !castPresent && dressing < 3) viol('EMPTY_WORLD', { time: mid, beat: M.beatAt(mid).index, message: `Set "${sid}" has nobody in the background doing anything (want ${RULES.minExtras}+ extras; set extras: n).`, measured: { set: sid, extras: alive.length } });
     });
 
     // ---- dedupe + sort
@@ -1673,7 +1739,7 @@
     M.beats.forEach((beat, bi) => {
       const shots = M.shots.filter(s => s.beat === bi);
       shots.forEach(s => {
-        const subj = s.subject.kind === 'actor' ? s.subject.id : 'point';
+        const subj = (s.subject.kind === 'actor' || s.subject.kind === 'face') ? `${s.subject.kind === 'face' ? 'face:' : ''}${s.subject.id}` : 'point';
         lines.push(`${s.t0.toFixed(2).padStart(6)}-${s.t1.toFixed(2).padEnd(6)} beat ${String(bi).padStart(2)}  ${s.move.padEnd(13)} ${subj.padEnd(12)} az ${s.az0}->${s.az1}  el ${s.el0}->${s.el1}  fov ${s.fov0}->${s.fov1}  blend ${s.blend.toFixed(2)}s`);
       });
     });

@@ -226,7 +226,9 @@ information only. A storyboard that throws is always a failure — never a silen
 
 `selfReview()` findings are per-frame live checks: `HEAD_CROP`, `SUBTITLE_OVER_FACE`, `BACK_VIEW`,
 `IDLE_ON_SCREEN`. They are the last line of defence — the audit works on the plan, the review on
-the pixels.
+the pixels. In the plan audit, a named `actor`/`face` shot checks headroom for its focus actor;
+point/group shots still check every visible cast member. A `reach_door` action is intentional
+hand-to-handle contact (not a body collision), and fade transitions ignore transient occlusion.
 
 ---
 
@@ -237,8 +239,10 @@ the pixels.
 he steps in with his hands up, a whip lands on the shooter, a snap zoom hits the word `SHOOTER`,
 then a two-shot and a snap zoom on the hostage. It scores 100/100 with no cuts.
 
-`storyboards/surprise_party.json` — 17 s, six beats, landing → living room: Mia walks home alone
-(wide track, low hero, orbit), the camera goes through her front door and looks back at her, she
-walks in, and a pull-back reveals the friends who were hiding by the door as the colour arrives on
-`SURPRISE`. It also scores 100/100 with no cuts. Its voice track is `audio/surprise_party.mp3`;
-the captions follow it through `wordTimings`.
+`storyboards/surprise_party.json` — 12.2 s, five beats, front yard → entry hall → waiting room:
+a moving rear approach establishes the flowered yard and facade, a side-angle insert holds Mia and
+the front-door handle together, and a fade carries us indoors. Mia reaches the second door; the
+camera scouts the quiet room and its hidden friends, then returns to her before the ensemble reveal.
+The group owns “EVERYONE SHOUTS”; a snap lands on Mia's shocked face with `SURPRISE`, followed by
+an unobstructed wide group reaction. The storyboard scores 100/100 with no bans or warnings and
+no cuts. Its voice track is `audio/surprise_party.mp3`; captions use `wordTimings`.

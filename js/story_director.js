@@ -223,7 +223,7 @@
         const slot = this.slots[id];
         const a = env.getActor(slot, actor.archetype);
         const st = M.actorState(id, t);
-        if (!st) { a.mesh.visible = false; return; }
+        if (!st || !st.visible) { a.mesh.visible = false; return; }
         const set = M.setAt(st.pos);
         const d = Math.hypot(st.pos[0] - camPos[0], st.pos[1] - camPos[1], st.pos[2] - camPos[2]);
         if (!visible[set.id] || d > 80) { a.mesh.visible = false; return; }
@@ -293,7 +293,7 @@
       const lead = M.actorOrder.length ? M.actorState(M.actorOrder[0], t) : null;
       const leadActor = lead ? this.actorInfo[M.actorOrder[0]] : null;
       const telemetry = {
-        frame, time: Number(t.toFixed(4)), boilFrame, sceneId: camSet.id, sceneType: camSet.kind === 'room' ? 'INTERIOR' : (camSet.kind === 'builtin' ? 'BUILT-IN' : 'PRESET'),
+        frame, time: Number(t.toFixed(4)), boilFrame, sceneId: camSet.id, sceneType: camSet.kind === 'room' ? (camSet.room && camSet.room.exterior ? 'EXTERIOR' : 'INTERIOR') : (camSet.kind === 'builtin' ? 'BUILT-IN' : 'PRESET'),
         mood, action: lead ? lead.action : 'idle', colorProgress,
         cam: [Number(cam.position.x.toFixed(2)), Number(cam.position.y.toFixed(2)), Number(cam.position.z.toFixed(2))], fov: Number(pose.fov.toFixed(1)),
         activeView: leadActor ? leadActor.a.getViewLabel() : 'FRONT',

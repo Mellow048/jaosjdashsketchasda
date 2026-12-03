@@ -694,6 +694,19 @@
       });
     },
 
+    reach_door(t) {
+      const settle = Math.sin(t * 3.0) * 3;
+      const reach = 1 - Math.exp(-Math.max(0, t) * 4.5);
+      return makePose({
+        hipX: 256, hipY: 566, torsoLean: 0.07,
+        shLX: 184, shLY: 278, shRX: 330, shRY: 278,
+        elLX: 156, elLY: 414, haLX: 190, haLY: 462,
+        elRX: 394 + settle, elRY: 332 - reach * 34, haRX: 462 + settle, haRY: 302 - reach * 42,
+        headOffX: 2, headOffY: -3 + settle * 0.25,
+        gripMode: 0
+      });
+    },
+
     hold_painting(t) {
       const b = Math.sin(t * 2.5) * 4;
       return makePose({
