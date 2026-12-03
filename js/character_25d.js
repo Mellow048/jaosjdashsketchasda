@@ -1195,7 +1195,7 @@
       }
 
       // Expressive Brows
-      const browLift = (expr === 'shock' || this.eyeState === 'wide') ? -7 : (expr === 'sad' ? 2 : (this.eyeState === 'squint' ? 3 : 0));
+      const browLift = (expr === 'shock' || this.eyeState === 'wide') ? -7 : (expr === 'excited' ? -4 : (expr === 'sad' ? 2 : (this.eyeState === 'squint' ? 3 : 0)));
       const browW = isFemale ? 1.5 : 2.3;
       const browArch = isFemale ? -16 : -13;
       if (expr === 'angry_vein' || expr === 'angry_steam') {
@@ -1230,7 +1230,7 @@
         drawGraphiteBezier(ctx, hx - 24 + shiftX, hy + 2, hx - 15 + shiftX, hy + 6, hx - 10 + shiftX, hy + 6, hx - 5 + shiftX, hy + 2, { passes: 3, width: 1.8, alpha: 0.80, steps: 5, rng });
         drawGraphiteBezier(ctx, hx + 8 + shiftX, hy + 2, hx + 15 + shiftX, hy + 6, hx + 22 + shiftX, hy + 6, hx + 27 + shiftX, hy + 2, { passes: 3, width: 1.8, alpha: 0.80, steps: 5, rng });
       } else {
-        const openH = this.eyeState === 'wide' ? 7.5 : (isFemale ? 5.6 : 4.6);
+        const openH = this.eyeState === 'wide' ? 7.5 : (expr === 'excited' ? 6.8 : (isFemale ? 5.6 : 4.6));
         drawGraphiteBezier(ctx, hx - 24 + shiftX, hy + 2, hx - 16 + shiftX, hy + 2 - openH, hx - 10 + shiftX, hy + 2 - openH, hx - 5 + shiftX, hy + 2, { passes: 3, width: isFemale ? 2.1 : 1.9, alpha: 0.84, steps: 5, rng });
         drawGraphiteBezier(ctx, hx + 8 + shiftX, hy + 2, hx + 15 + shiftX, hy + 2 - openH, hx + 22 + shiftX, hy + 2 - openH, hx + 27 + shiftX, hy + 2, { passes: 3, width: isFemale ? 2.1 : 1.9, alpha: 0.84, steps: 5, rng });
         if (isFemale) {
@@ -1272,6 +1272,15 @@
         ctx.moveTo(mx - 15, my - 2);
         ctx.quadraticCurveTo(mx, my + 15, mx + 15, my - 2);
         ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      } else if (expr === 'excited') {
+        ctx.save();
+        ctx.fillStyle = '#2a181c'; ctx.strokeStyle = '#18181e'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(mx, my + 2, 13, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.moveTo(mx - 9, my - 3); ctx.quadraticCurveTo(mx, my - 6, mx + 9, my - 3); ctx.lineTo(mx + 7, my + 2); ctx.lineTo(mx - 7, my + 2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#dc7480';
+        ctx.beginPath(); ctx.ellipse(mx, my + 7, 4.5, 2.4, 0, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       } else if (expr === 'sad') {
         drawGraphiteBezier(ctx, mx - 12, my + 5, mx - 4, my - 4, mx + 4, my - 4, mx + 12, my + 5, { passes: 3, width: 1.9, alpha: 0.82, steps: 5, rng });
@@ -1363,6 +1372,15 @@
           }
           ctx.fillStyle = '#fff59d';
           ctx.beginPath(); ctx.arc(fx, fy, 3.2, 0, Math.PI * 2); ctx.fill();
+        });
+      } else if (expr === 'excited') {
+        // A lively, distinct sparkle burst; deterministic for the current action time.
+        const pulse = 0.8 + 0.2 * Math.sin(tAnim * 8);
+        ctx.strokeStyle = '#f2b632'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+        [[hx - 58, hy - 36], [hx + 60, hy - 30], [hx + 48, hy + 40]].forEach(([sx, sy], i) => {
+          const r = (7 + (i % 2) * 2) * pulse;
+          ctx.beginPath(); ctx.moveTo(sx - r, sy); ctx.lineTo(sx + r, sy); ctx.moveTo(sx, sy - r); ctx.lineTo(sx, sy + r); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(sx - r * 0.65, sy - r * 0.65); ctx.lineTo(sx + r * 0.65, sy + r * 0.65); ctx.moveTo(sx - r * 0.65, sy + r * 0.65); ctx.lineTo(sx + r * 0.65, sy - r * 0.65); ctx.stroke();
         });
       }
       ctx.restore();
@@ -1583,10 +1601,17 @@
       if (options.eyeState) this.eyeState = options.eyeState;
       if (options.expression) this.expression = options.expression;
 
-      const bpKey = (this.action === 'tuck_watch' || this.action === 'pull_watch' || this.action === 'kneel_impact' || this.action === 'aim_pistol')
-        ? Math.round((this.beatProgress || 0) * 24)
+      // Keep the graphite boil keyed at 12 FPS, but redraw moving poses at the storyboard FPS;
+      // otherwise walk/reach/actionTime animation silently freezes on every other 24-FPS frame.
+      const animationFps = Math.max(1, Number(options.fps) || 24);
+      const animatedExpression = ['happy', 'sad', 'excited', 'angry_steam'].includes(this.expression);
+      const poseTimeKey = (this.action !== 'idle' || this.prevAction !== 'idle' || animatedExpression)
+        ? Math.round(this.actionTime * animationFps)
         : 0;
-      const renderKey = `${this.archetypeId}|${this.activeView}|${this.prevAction}>${this.action}:${Math.round(this.blendWeight * 10)}:${bpKey}|${boilFrame}|${this.mouthState}|${this.eyeState}|${this.expression}|${this.coatWatch ? 1 : 0}${this.coatHole ? 1 : 0}|${Math.round(this.colorProgress * 20)}`;
+      const bpKey = (this.action === 'tuck_watch' || this.action === 'pull_watch' || this.action === 'kneel_impact' || this.action === 'aim_pistol')
+        ? Math.round((this.beatProgress || 0) * animationFps)
+        : 0;
+      const renderKey = `${this.archetypeId}|${this.activeView}|${this.prevAction}>${this.action}:${Math.round(this.blendWeight * 10)}:${bpKey}|${boilFrame}:${poseTimeKey}|${this.mouthState}|${this.eyeState}|${this.expression}|${this.coatWatch ? 1 : 0}${this.coatHole ? 1 : 0}|${Math.round(this.colorProgress * 20)}`;
       if (renderKey !== this.lastRenderedKey) {
         this._renderArticulatedFrame(boilFrame);
         this.lastRenderedKey = renderKey;

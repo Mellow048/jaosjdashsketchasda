@@ -104,7 +104,8 @@ An actor that is not mentioned in a beat simply keeps doing what it was doing, w
 **Beat**: `start`, `end`, `set`, `label`, `mood` (`neutral sadness fear positive`), captions
 (`words`, or `narration` / `text`, or exact `wordTimings`), `highlight` (the hero word),
 `camera`, `reveal`, `focus` (default subject), `actors`, `props`, `door`, `fx`, `speedLines`,
-`flashAt`, `speaker`, `valuation` / `valuationFrom` / `valuationTo`.
+`flashAt`, `impactAt` / `impactScreen`, `broll` / `brollLabel`, `speaker`, `valuation` / `valuationFrom` / `valuationTo`.
+`impactAt` is an absolute time in seconds and `impactScreen` is normalized `[x, y]` (default `[0.52, 0.44]`); `broll` selects the existing rendered cutaway overlay for that beat, while `"scene"` or omission keeps the main scene visible.
 
 `wordTimings` is `[ { "word", "start", "end" } ]` in **absolute seconds**: use it to pin the
 captions to a recorded voice track. The hero word's `start` is also the reveal time, so keep it
@@ -113,7 +114,7 @@ where the voice says it. A caption stays on screen until the next word starts.
 **Beat actor**: `id`, `action`, `to` (and `from`, `via`), `arriveAt` + `actionAfter` / `actionAt`
 (walk, then do something on arrival), `expr` / `exprAfter` / `exprAt`, `forward`, `blendDur`,
 `mouth`, `fireAt`. A "parked" action (`hands_up`, `kneel_hostage`, `aim_pistol`, …) on a moving
-path is a violation: walk first, then act.
+path is a violation: walk first, then act. Moving character poses and animated expressions redraw at the storyboard FPS; the graphite boil remains intentionally 12 FPS.
 
 **Dynamic props** (`beats[].props` or top-level `props`) are gripped, resting or falling — never
 faded: `{ "id", "type", "heldBy", "hand": "L" | "R" }`, `{ "id", "type", "on": "<propId>" | "floor", "at" }`,
@@ -181,7 +182,7 @@ subject, projected head position, view angle of every framed actor, door state a
 |---|---|---|
 | `MISSING_IDEA` | no `idea.premise` + `idea.signature` | write the idea block |
 | `TEMPLATE_REUSE` | no custom room set, or a signature reused by another storyboard | build a real room |
-| `EMPTY_WORLD` | a room set with nobody in the background doing anything | add `extras` |
+| `EMPTY_WORLD` | at a sampled time, a room set has fewer than the required extras, no cast actor present, and fewer than 3 dressing props | add motivated extras, put an actor in the set, or furnish it; do not add arbitrary background activity just to silence the gate |
 | `CUT` | more than one cut, or a jump > 5 u / 45° / 14° fov in a frame | use a move; let a whip land on the next shot |
 | `TELEPORT` | an actor moves > 0.42 u in one frame | give the walk enough time |
 | `PARKED_SLIDE` | a parked pose is sliding | walk first, then act (`arriveAt` + `actionAfter`) |
